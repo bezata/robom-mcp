@@ -1,7 +1,14 @@
 import { basename } from "node:path";
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { badge, checkResult, payloads, sha256, virusTotal } from "../scripts/virustotal.mjs";
 
+// Keep simulated analysis results out of the real release logs.
+beforeEach(() => {
+  vi.spyOn(console, "log").mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 const stats = { malicious: 0, suspicious: 0, undetected: 61, harmless: 1 };
 const hash = "a".repeat(64);
 const result = (sha, overrides = {}) => ({

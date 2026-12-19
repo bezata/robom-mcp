@@ -15,6 +15,11 @@ on:
         required: true
         type: boolean
         default: false
+      github_only:
+        description: "Create the version tag and GitHub release from main without publishing to npm"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,7 +64,7 @@ jobs:
     needs: bundle
     if: >-
       github.event_name == 'push' ||
-      (github.ref == 'refs/heads/main' && (inputs.publish_npm || inputs.scan_only))
+      (github.ref == 'refs/heads/main' && (inputs.publish_npm || inputs.scan_only || inputs.github_only))
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -91,7 +96,9 @@ jobs:
           retention-days: 7
 
   github-release:
-    if: github.event_name == 'push'
+    if: >-
+      github.event_name == 'push' ||
+      (github.ref == 'refs/heads/main' && inputs.github_only && !inputs.scan_only && !inputs.publish_npm)
     needs: virustotal
     runs-on: ubuntu-latest
     permissions:
@@ -107,6 +114,7 @@ jobs:
           name: verified-npm
           path: verified
       - name: Attach binaries, bundles, npm archive and checksums
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -115,15 +123,33 @@ jobs:
           cd release
           test "$(find . -type f | wc -l)" -eq 11
           jq -r '.reports[] | select(.file != "cli.js") | "\(.sha256)  \(.file)"' ../verified/virustotal.json | sha256sum -c -
+          for bundle in ./*.mcpb; do
+            binary="${bundle%.mcpb}"
+            entry="dist/robom-mcp"
+            if [[ "$binary" == *-windows-* ]]; then
+              binary="$binary.exe"
+              entry="$entry.exe"
+            fi
+            unzip -p "$bundle" "$entry" | cmp - "$binary"
+          done
           sha256sum ./* > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" ./* ../verified/virustotal.json --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --notes-file ../verified/virustotal.md
+          tag="v$(jq -er .version ../verified/virustotal.json)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            test "$GITHUB_REF_NAME" = "$tag"
+            args=(--verify-tag)
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" | jq -e --arg tag "$tag" 'all(.[]; .ref != ("refs/tags/" + $tag))'
+            args=(--target "$GITHUB_SHA")
+          fi
+          gh release create "$tag" ./* ../verified/virustotal.json --repo "$GITHUB_REPOSITORY" "${args[@]}" --generate-notes --notes-file ../verified/virustotal.md
 
   npm-publish:
     needs: [virustotal, github-release]
     if: >-
       !cancelled() && needs.virustotal.result == 'success' &&
-      (needs.github-release.result == 'success' ||
-      (github.event_name == 'workflow_dispatch' && inputs.publish_npm && !inputs.scan_only && github.ref == 'refs/heads/main'))
+      ((github.event_name == 'push' && needs.github-release.result == 'success') ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish_npm && !inputs.scan_only && !inputs.github_only && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     permissions:
       contents: read

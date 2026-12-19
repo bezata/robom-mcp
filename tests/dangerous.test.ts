@@ -113,6 +113,8 @@ it.each(["sandbox", "production"] as const)(
     expect(await reviews.call("company.get", {})).toHaveProperty("reviewId");
     expect(execute).toHaveBeenCalledTimes(tools.length + 1);
   },
+  // Each environment exercises all 56 tools and rechecks the vault on disk.
+  45_000,
 );
 
 it("rejects malformed starts, mismatched environments and stop tickets", async () => {
