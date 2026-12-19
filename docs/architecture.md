@@ -6,6 +6,8 @@
 
 ## Kurulum ve çalışma zamanı
 
+Robom MCP, [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) protokolünü ve eski istemciler için uyumlu çağrı akışını destekler. Protokol tarihi, npm paket sürümünden bağımsızdır.
+
 `robom-mcp setup` şifreli profili oluşturur ve seçilen istemcilere kullanıcı düzeyinde `robom` kaydı ekler. Codex, Claude Code, Gemini CLI ve Antigravity (`agy`) kendi `mcp add` komutlarıyla kaydedilir. Günlük kullanımda istemci kendi `stdio` sürecini başlatır. İnceleme sayfasını da bu süreç sunar. Ayrı servis veya açık terminal gerekmez.
 
 [![Robom MCP’nin yerel istemciden Robom API’ye bağlantısı](images/architecture.png)](diagrams/architecture.html)

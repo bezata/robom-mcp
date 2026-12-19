@@ -2,10 +2,15 @@
 
 # Robom MCP
 
-[![npm](https://img.shields.io/npm/v/robom-mcp?logo=npm)](https://www.npmjs.com/package/robom-mcp)
-[![VirusTotal](https://img.shields.io/endpoint?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2Frobom-mcp%40latest%2Fdocs%2Fvirustotal.json)](https://www.npmjs.com/package/robom-mcp#virustotal)
-
 **Faturanı sohbette bul, taslağını incele, her işlemi kendin onayla.**
+
+[![Robom MCP · npm](https://img.shields.io/npm/v/robom-mcp?label=Robom%20MCP&logo=npm&logoColor=white&labelColor=181d27&color=175cd3)](https://www.npmjs.com/package/robom-mcp)
+[![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-175cd3?logo=modelcontextprotocol&logoColor=white&labelColor=181d27)](https://modelcontextprotocol.io/specification/2026-07-28)
+[![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-0c795f?logo=nodedotjs&logoColor=white&labelColor=181d27)](https://nodejs.org/)
+
+[![56 MCP aracı](https://img.shields.io/badge/MCP%20ara%C3%A7lar%C4%B1-56-175cd3?labelColor=181d27)](docs/tool-inventory.json)
+[![CI](https://img.shields.io/github/actions/workflow/status/bezata/robom-mcp/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white&labelColor=181d27)](https://github.com/bezata/robom-mcp/actions/workflows/ci.yml)
+[![VirusTotal](https://img.shields.io/endpoint?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2Frobom-mcp%40latest%2Fdocs%2Fvirustotal.json)](https://www.npmjs.com/package/robom-mcp#virustotal)
 
 Codex · Claude Code · Gemini CLI · Antigravity
 

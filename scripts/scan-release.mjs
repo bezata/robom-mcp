@@ -12,7 +12,7 @@ if (!readme.includes(marker)) throw Error("Missing VirusTotal report section");
 const reports = await scan(payloads);
 const status = badge(version, reports);
 const bundledStatus = "docs/virustotal.json";
-const publicBadge = `https://img.shields.io/static/v1?label=VirusTotal&message=${encodeURIComponent(status.message)}&color=${status.color}&logo=virustotal&logoColor=white`;
+const publicBadge = `https://img.shields.io/static/v1?label=VirusTotal&message=${encodeURIComponent(status.message)}&color=${status.color}&labelColor=${status.labelColor}&logo=virustotal&logoColor=white`;
 const packageReadme = readme
   .replace(marker, reportTable(reports))
   .replace(/https:\/\/img\.shields\.io\/endpoint\?url=[^)\s]+/, publicBadge)

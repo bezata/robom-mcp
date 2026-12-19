@@ -50,6 +50,7 @@ export function badge(version, reports) {
   return {
     schemaVersion: 1,
     label: "VirusTotal",
+    labelColor: "181d27",
     message: `0 tespit · ${reports.length}/${payloads.length} · v${version}`,
     color: "0c795f",
     namedLogo: "virustotal",
