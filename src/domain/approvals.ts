@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Profile } from "../config/env.ts";
 import type { Result } from "../lib/robom-api-client.ts";
+import { reviewableDraft } from "../schema/sales.ts";
 import { Failure, type Plan, plan } from "./plan.ts";
 export type Prompt = (p: Plan, preview: string | undefined, signal: AbortSignal) => Promise<boolean>;
 export type Execute = (p: Plan, signal: AbortSignal) => Promise<Result>;
@@ -41,20 +42,12 @@ export class Gate {
       if (name === "sales.get") this.snapshots.delete(p.id);
       const result = await this.execute(p, signal);
       if (name === "sales.get") {
-        const d = result.data as Record<string, unknown>;
-        if (
-          result.success === true &&
-          d?.status === "not_formalized" &&
-          String(d.id) === p.id &&
-          d.customer &&
-          d.totals &&
-          Array.isArray(d.lines) &&
-          d.lines.length
-        ) {
+        const draft = reviewableDraft.safeParse(result.data);
+        if (result.success === true && draft.success && String(draft.data.id) === p.id) {
           const ticket = randomUUID();
           this.snapshots.set(p.id, {
             ticket,
-            details: JSON.stringify(d, null, 2),
+            details: JSON.stringify(result.data, null, 2),
             until: this.now() + TTL,
           });
           return { ...result, snapshot: ticket };

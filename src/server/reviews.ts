@@ -132,7 +132,9 @@ export class Reviews {
           "content-type": "text/html; charset=utf-8",
           "Cache-Control": "no-store",
           "X-Content-Type-Options": "nosniff",
-          "Referrer-Policy": "no-referrer",
+          // A stricter no-referrer policy also strips Origin from browser
+          // form POSTs. Keep it locally, without sending the review URL off-site.
+          "Referrer-Policy": "same-origin",
           "Content-Security-Policy":
             "default-src 'none'; style-src 'unsafe-inline'; font-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
         })

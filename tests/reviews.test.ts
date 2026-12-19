@@ -27,9 +27,13 @@ it("only an authenticated local browser can execute the exact request once", asy
       reviewId: string;
     };
     const origin = new URL(url).origin;
+    const login = await fetch(url);
+    expect(login.headers.get("referrer-policy")).toBe("same-origin");
+    expect(await login.text()).toContain('rel="noopener noreferrer"');
     const post = (fields: Record<string, string>, source = origin) =>
       fetch(url, { method: "POST", headers: { Origin: source }, body: new URLSearchParams(fields) });
     expect((await post({ pass }, "https://example.org")).status).toBe(403);
+    expect((await post({ pass }, "null")).status).toBe(403);
     expect((await post({ decision: "allow" })).status).toBe(403);
     expect(await reviews.call("sales.get", input, reviewId)).toEqual({ url, reviewId });
     const html = await (await post({ pass })).text();

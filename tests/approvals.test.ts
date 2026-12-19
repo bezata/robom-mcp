@@ -64,6 +64,29 @@ describe("mandatory human review", () => {
     );
     expect(send).toHaveBeenCalledTimes(2);
   });
+  it.each([
+    { customer: {} },
+    { customer: { name: " " } },
+    { totals: {} },
+    { totals: { ...details.data.totals, total: "?" } },
+    { lines: [{}] },
+    { id: 43 },
+    { status: "formalized" },
+    { currency: null },
+    { issue_date: null },
+  ])("does not enable issuing an incomplete or mismatched record (%j)", async (changed) => {
+    const gate = new Gate(
+      profile,
+      async () => true,
+      async () => ({
+        success: true,
+        data: { ...details.data, ...changed },
+      }),
+    );
+    const result = await gate.run("sales.get", { id: 42 }, signal);
+    expect(result.success).toBe(true);
+    expect(result).not.toHaveProperty("snapshot");
+  });
   it("stops expired approvals and ignores aborted answers", async () => {
     let now = 0;
     const send = vi.fn(async () => details);

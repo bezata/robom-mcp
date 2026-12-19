@@ -62,7 +62,7 @@ tests/                     Sözleşme ve davranış testleri
 | Adım | MCP’nin uyguladığı kontrol |
 | --- | --- |
 | `sales.createDraft` | Gövdeye `mode: "draft"` ekler. Verilmişse çağrının UUID’sini korur, aksi halde üretir. Modüle göre ödeme alanını denetler. |
-| `sales.get` | Kimliği eşleşen, müşteri, toplam ve satır bilgisi bulunan `not_formalized` kaydı için `snapshot` üretir. Önizlemeyi aynı süreçte en çok 120 saniye tutar. |
+| `sales.get` | Kimliği eşleşen `not_formalized` kaydında alıcı adı, belge türü, tarih, para birimi, satırlar, KDV ve toplamları doğrular. Eksikse kaydı gösterir ancak `snapshot` üretmez. Önizlemeyi aynı süreçte en çok 120 saniye tutar. |
 | `sales.issue` | Aynı kayıt kimliği ve geçerli `snapshot` ister. Saklanan ayrıntıları yeni bir karara sunar. Onay süresi önizlemenin geçerliliğini aşamaz. |
 | Sonuç kontrolü | `formalizing` sürerken kullanıcı yeni bir `sales.get` ile güncel durumu sorgular. Otomatik tekrar yoktur. |
 
@@ -83,6 +83,12 @@ Bir yazma isteğinin sonucu belirsizse önce Robom panelinden kaydı kontrol et.
 ## Geliştirme ve doğrulama
 
 Yeni bir araç eklerken `src/server/tools/` altında ilgili tanımı, doğrulama şemasını ve kaynak bağlantısını ekle. Onay, ret, süre aşımı ve hatalı parametre davranışlarını test et. `bun run inventory` ile envanteri güncelle. `bun run check` türleri, biçim kurallarını, derlemeyi, testleri ve envanter tutarlılığını denetler.
+
+Linux CI çalışmasında Chrome gerçek form gönderimiyle yerel parola, onay ve ret adımlarını sınar. Robom yanıtları örnek verilerden gelir. Yerelde aynı testi çalıştırmak için `ROBOM_TEST_CHROME` değişkenine Chrome veya Chromium’un çalıştırılabilir dosya yolunu ver. Değişken tanımsızsa yalnızca bu tarayıcı testi atlanır.
+
+```sh
+ROBOM_TEST_CHROME="$(command -v google-chrome)" bun run check
+```
 
 ---
 

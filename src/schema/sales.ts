@@ -20,6 +20,27 @@ export const invoiceType = z.enum([
   "e_archive_internet",
   "e_smm",
 ]);
+// Keep the complete upstream response for review. This schema only decides
+// whether the user has enough information to consider issuing a draft.
+const amount = z.union([z.string().regex(/^\d{1,18}(?:\.\d{1,6})?$/), z.number().nonnegative()]);
+export const reviewableDraft = z.object({
+  id,
+  status: z.literal("not_formalized"),
+  type: invoiceType,
+  issue_date: day,
+  currency,
+  customer: z.object({ name: z.string().trim().min(1) }),
+  totals: z.object({ total: amount, gross_total: amount, vat: amount }),
+  lines: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1),
+        quantity: amount.refine((v) => Number(v) > 0),
+        unit_price: amount,
+      }),
+    )
+    .min(1),
+});
 const discount = obj({ rate: z.number().min(0).max(99).optional(), amount: money.optional() }).refine(
   (x) => (x.rate != null) !== (x.amount != null),
 );

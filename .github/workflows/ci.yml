@@ -28,6 +28,11 @@ jobs:
         with:
           bun-version: "1.4.5"
       - run: bun install --frozen-lockfile
+      - name: Enable offline approval tests in the runner's Chrome
+        if: runner.os == 'Linux'
+        run: |
+          browser="$(command -v google-chrome)"
+          echo "ROBOM_TEST_CHROME=$browser" >> "$GITHUB_ENV"
       - run: bun run check
       - name: Verify the npm archive
         if: runner.os == 'Linux'

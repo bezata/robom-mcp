@@ -53,8 +53,11 @@ export const details = {
   data: {
     id: 42,
     status: "not_formalized",
-    lines: draft.lines,
-    customer: { id: "42" },
-    totals: { total: "120.00" },
+    currency: draft.currency,
+    type: draft.type,
+    issue_date: draft.issue_date,
+    lines: draft.lines.map((line) => ({ ...line, name: "Danışmanlık" })),
+    customer: { id: "42", name: "Örnek Alıcı" },
+    totals: { gross_total: "100.00", vat: "20.00", total: "120.00" },
   },
 };
