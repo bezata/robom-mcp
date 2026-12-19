@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robom MCP · Tahsilat ve ödeme</title>
+  <script>
+    function language() {
+      const german = location.hash === "#de";
+      document.documentElement.lang = german ? "de" : "tr";
+      document.title = "Robom MCP · " + (german ? "Ein- und Auszahlungen" : "Tahsilat ve ödeme");
+    }
+    language();
+    window.addEventListener("hashchange", language);
+  </script>
+  <link rel="stylesheet" href="flows.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3l2.3 1.5L9.7 3 12 4.5 14.3 3l2.4 1.5L19 3v18l-2.3-1.5-2.4 1.5-2.3-1.5L9.7 21l-2.4-1.5L5 21Zm4-12h6m-6 4h4"/></svg></span><span>Robom <b>MCP</b></span></div>
+      <nav aria-label="Dil · Sprache">
+        <a href="#tr" hreflang="tr" aria-label="Türkçe">TR</a>
+        <a href="#de" hreflang="de" aria-label="Deutsch">DE</a>
+      </nav>
+    </header>
+    <h1><span lang="tr">Tahsilat ve ödeme</span><span lang="de">Ein- und Auszahlungen</span></h1>
+    <p class="intro"><span lang="tr">Cari Hesap Takibi modülünde bir satışa tahsilat veya bir gidere ödeme kaydet.</span><span lang="de">Erfasse im Modul „Cari Hesap Takibi“ einen Zahlungseingang zu einem Verkauf oder eine Zahlung zu einer Ausgabe.</span></p>
+    <div class="map stages">
+      <section class="card">
+        <span class="icon">01</span>
+        <h2><span lang="tr">Kaydı kontrol et</span><span lang="de">Buchungen prüfen</span></h2>
+        <p><span lang="tr">Satış veya gider kimliğiyle önceki hareketleri getir. Aynı işlemin daha önce kaydedilmediğinden emin ol.</span><span lang="de">Rufe die bisherigen Buchungen über die Verkaufs- oder Ausgaben-ID ab. Schließe eine doppelte Erfassung aus.</span></p>
+        <code>collections.list · payments.list</code>
+      </section>
+      <div class="arrow" aria-hidden="true"></div>
+      <section class="card primary">
+        <span class="icon">02</span>
+        <h2><span lang="tr">Hareketi hazırla</span><span lang="de">Buchung vorbereiten</span></h2>
+        <p><span lang="tr">Hesabı, tutarı, para birimini ve tarihi doğrula. Tahsilat ile ödeme yönünü karıştırma.</span><span lang="de">Prüfe Konto, Betrag, Währung und Datum. Achte auf die Richtung der Zahlung.</span></p>
+        <code>bank_account_id · amount</code>
+      </section>
+      <div class="arrow" aria-hidden="true"></div>
+      <section class="card green">
+        <span class="icon">03</span>
+        <h2><span lang="tr">Kaydı onayla</span><span lang="de">Buchung freigeben</span></h2>
+        <p><span lang="tr">Satışta tahsilatı, giderde ödemeyi onayla. Sonucu sohbette kontrol et.</span><span lang="de">Bestätige den Zahlungseingang für einen Verkauf oder die Zahlung für eine Ausgabe. Prüfe das Ergebnis im Chat.</span></p>
+        <code>collections.add · payments.add</code>
+      </section>
+    </div>
+    <aside class="note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22q-9-4-9-12V5l9-3 9 3v5q0 8-9 12ZM8.5 11.5l2.5 2.5 5-5"/></svg><div><span lang="tr">Silme işlemi diğer belgelere ayrılan payları da kaldırabilir. İşlem kesilirse yeniden kaydetmeden önce listeyi kontrol et.</span><span lang="de">Beim Löschen können auch Anteile anderer Belege entfallen. Prüfe nach einem Abbruch die Liste, bevor du erneut buchst.</span></div></aside>
+    <details class="browse">
+      <summary><span lang="tr">Diğer akışlar</span><span lang="de">Weitere Abläufe</span></summary>
+      <div class="menu">
+        <a class="" lang="tr" href="setup.html">İlk kurulum</a><a class="" lang="de" href="setup.html#de">Einrichtung</a>
+        <a class="" lang="tr" href="architecture.html">Sistem mimarisi</a><a class="" lang="de" href="architecture.html#de">Systemarchitektur</a>
+        <a class="" lang="tr" href="approval.html">Onay akışı</a><a class="" lang="de" href="approval.html#de">Freigabeablauf</a>
+        <a class="" lang="tr" href="retrieval.html">Fatura bulma ve indirme</a><a class="" lang="de" href="retrieval.html#de">Rechnungen abrufen</a>
+        <a class="" lang="tr" href="draft.html">Taslak oluşturma</a><a class="" lang="de" href="draft.html#de">Entwurf erstellen</a>
+        <a class="" lang="tr" href="issue.html">Fatura resmileştirme</a><a class="" lang="de" href="issue.html#de">Rechnung ausstellen</a>
+        <a class="" lang="tr" href="incoming.html">Gelen e-faturalar</a><a class="" lang="de" href="incoming.html#de">Eingangsrechnungen</a>
+        <a class="" lang="tr" href="release.html">Sürüm yayını</a><a class="" lang="de" href="release.html#de">Veröffentlichung</a>
+        <a class="" lang="tr" href="dangerous.html">Tehlikeli Mod</a><a class="" lang="de" href="dangerous.html#de">Gefahrenmodus</a>
+      </div>
+    </details>
+    <footer>
+      <div class="links">
+        <a class="home" lang="tr" href="index.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Tüm akışlar</a><a class="home" lang="de" href="index.html#de"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Alle Abläufe</a>
+        <a class="more" lang="tr" href="release.html">Sürüm yayını<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a class="more" lang="de" href="release.html#de">Veröffentlichung<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <a href="https://github.com/bezata" rel="noreferrer">@bezata</a>
+    </footer>
+  </main>
+</body>
+</html>

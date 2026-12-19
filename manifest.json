@@ -3,7 +3,7 @@
   "name": "robom-mcp",
   "display_name": "Robom MCP",
   "version": "0.1.0",
-  "description": "Robom fatura ve muhasebe işlemleri. Her işlem için ayrı kullanıcı onayı gerekir.",
+  "description": "Robom fatura ve muhasebe işlemleri. Varsayılan olarak her işlem ayrı onay gerektirir.",
   "author": {
     "name": "bezata",
     "url": "https://github.com/bezata"

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robom MCP · Tehlikeli Mod</title>
+  <script>
+    function language() {
+      const german = location.hash === "#de";
+      document.documentElement.lang = german ? "de" : "tr";
+      document.title = "Robom MCP · " + (german ? "Gefahrenmodus" : "Tehlikeli Mod");
+    }
+    language();
+    window.addEventListener("hashchange", language);
+  </script>
+  <link rel="stylesheet" href="flows.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3l2.3 1.5L9.7 3 12 4.5 14.3 3l2.4 1.5L19 3v18l-2.3-1.5-2.4 1.5-2.3-1.5L9.7 21l-2.4-1.5L5 21Zm4-12h6m-6 4h4"/></svg></span><span>Robom <b>MCP</b></span></div>
+      <nav aria-label="Dil · Sprache">
+        <a href="#tr" hreflang="tr" aria-label="Türkçe">TR</a>
+        <a href="#de" hreflang="de" aria-label="Deutsch">DE</a>
+      </nav>
+    </header>
+    <h1><span lang="tr">Tehlikeli Mod</span><span lang="de">Gefahrenmodus</span></h1>
+    <p class="intro"><span lang="tr">Varsayılan olarak her işlemi ayrı onaylarsın. Tehlikeli Mod, seçilen süre boyunca tüm işlemleri otomatik onaylar.</span><span lang="de">Standardmäßig gibst du jeden Vorgang einzeln frei. Der Gefahrenmodus bestätigt für die gewählte Dauer alle Vorgänge automatisch.</span></p>
+    <aside class="note risk"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20Zm-4-10h8"/></svg><div><span lang="tr"><strong>Canlı fatura kesme, iptal ve silme de otomatik onaylanır.</strong> Aynı stdio sürecini paylaşan diğer sohbetler de etkilenebilir.</span><span lang="de"><strong>Auch das Ausstellen echter Rechnungen, Stornieren und Löschen wird automatisch freigegeben.</strong> Das kann alle Chats im selben stdio-Prozess betreffen.</span></div></aside>
+    <div class="map stages">
+      <section class="card">
+        <span class="icon">01</span>
+        <h2><span lang="tr">Ortamı ve süreyi seç</span><span lang="de">Umgebung und Dauer wählen</span></h2>
+        <p><span lang="tr">Yalnızca stdio üzerinden 1–15 dakika seç. Açıkça belirttiğin sandbox veya production ortamı, şifreli profilinle eşleşmeli.</span><span lang="de">Wähle über stdio eine Dauer von 1 bis 15 Minuten und ausdrücklich sandbox oder production. Die Umgebung muss zum verschlüsselten Profil passen.</span></p>
+        <code>session.startDangerous</code>
+      </section>
+      <div class="arrow" aria-hidden="true"></div>
+      <section class="card primary">
+        <span class="icon">02</span>
+        <h2><span lang="tr">Tarayıcıda etkinleştir</span><span lang="de">Im Browser aktivieren</span></h2>
+        <p><span lang="tr">Yerel parolanı gir, riskleri kabul ettiğini belirten kutuyu işaretle ve etkinleştirmeyi onayla. Taslaklarda sales.get önizleme kontrolü sürer.</span><span lang="de">Gib dein lokales Passwort ein, bestätige das Risiko per Kontrollkästchen und gib die Aktivierung frei. Bei Entwürfen bleibt die Snapshot-Prüfung über sales.get aktiv.</span></p>
+        <code>Dangerous Mode</code>
+      </section>
+      <div class="arrow" aria-hidden="true"></div>
+      <section class="card green">
+        <span class="icon">03</span>
+        <h2><span lang="tr">Normal moda dön</span><span lang="de">Standardmodus herstellen</span></h2>
+        <p><span lang="tr">İstediğin an oturumu sonlandır. Süre dolduğunda veya süreç kapandığında da otomatik onay sona erer.</span><span lang="de">Beende die Sitzung jederzeit. Die automatische Freigabe endet auch bei Zeitablauf oder wenn der Prozess beendet wird.</span></p>
+        <code>session.stopDangerous</code>
+      </section>
+    </div>
+    <details class="browse">
+      <summary><span lang="tr">Diğer akışlar</span><span lang="de">Weitere Abläufe</span></summary>
+      <div class="menu">
+        <a lang="tr" href="setup.html">İlk kurulum</a><a lang="de" href="setup.html#de">Einrichtung</a>
+        <a class="" lang="tr" href="architecture.html">Sistem mimarisi</a><a class="" lang="de" href="architecture.html#de">Systemarchitektur</a>
+        <a class="" lang="tr" href="approval.html">Onay akışı</a><a class="" lang="de" href="approval.html#de">Freigabeablauf</a>
+        <a class="" lang="tr" href="retrieval.html">Fatura bulma ve indirme</a><a class="" lang="de" href="retrieval.html#de">Rechnungen abrufen</a>
+        <a class="" lang="tr" href="draft.html">Taslak oluşturma</a><a class="" lang="de" href="draft.html#de">Entwurf erstellen</a>
+        <a class="" lang="tr" href="issue.html">Fatura resmileştirme</a><a class="" lang="de" href="issue.html#de">Rechnung ausstellen</a>
+        <a class="" lang="tr" href="incoming.html">Gelen e-faturalar</a><a class="" lang="de" href="incoming.html#de">Eingangsrechnungen</a>
+        <a class="" lang="tr" href="collections.html">Tahsilat ve ödeme</a><a class="" lang="de" href="collections.html#de">Ein- und Auszahlungen</a>
+        <a class="" lang="tr" href="release.html">Sürüm yayını</a><a class="" lang="de" href="release.html#de">Veröffentlichung</a>
+      </div>
+    </details>
+    <footer>
+      <div class="links">
+        <a class="home" lang="tr" href="index.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Tüm akışlar</a><a class="home" lang="de" href="index.html#de"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Alle Abläufe</a>
+        <a class="more" lang="tr" href="architecture.html">Sistem mimarisi<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a class="more" lang="de" href="architecture.html#de">Systemarchitektur<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <a href="https://github.com/bezata" rel="noreferrer">@bezata</a>
+    </footer>
+  </main>
+</body>
+</html>

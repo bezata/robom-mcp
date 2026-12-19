@@ -43,6 +43,34 @@ const obj = (v: unknown): Record<string, unknown> =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 const row = (key: string, value: unknown) =>
   `<div class="row"><span>${esc(key)}</span><b>${esc(value)}</b></div>`;
+export function dangerousForm(profile: Profile, minutes: number, nonce: string) {
+  const live = profile.environment === "production";
+  return page(
+    `<div class="danger-heading">${info} Yüksek risk</div>
+    <h1>Dangerous Mode</h1>
+    <p>Bu süre boyunca bu MCP sürecini kullanan tüm sohbetlerde, her işlem otomatik onaylanır.</p>
+    <section class="receipt inside">${row("Firma etiketi", profile.company)}${row("Ortam", live ? "Canlı · production" : "Test · sandbox")}${row("Süre", `${minutes} dakika`)}</section>
+    <div class="warning-block"><strong>${live ? "Gerçek fatura kesilebilir." : "Test kayıtların değişebilir."}</strong>
+    ${live ? "GİB’e bildirim yapılabilir ve kontör harcanabilir." : ""} Fatura iptali, kayıt silme, ödeme ve tahsilat işlemleri için tekrar onay istenmez. Veriler istemciyle paylaşılabilir.</div>
+    <p>Süre dolmadan kapatmak için aynı sohbette “Dangerous Mode’u durdur” yaz. Kapatmak gönderilmiş işlemleri geri almaz.</p>
+    <form method="post">
+    <input type="hidden" name="nonce" value="${esc(nonce)}">
+    <label class="risk"><input type="checkbox" name="risk" value="accepted" required><span>${live ? "Canlı ortamda" : "Test ortamında"} ${minutes} dakika boyunca tüm işlemlere otomatik onay veriyorum.</span></label>
+    <div class="actions"><button name="decision" value="deny" formnovalidate>Vazgeç</button>
+    <button class="enable" name="decision" value="allow">${minutes} dakika aç</button></div>
+    </form>`,
+    profile.environment,
+  );
+}
+export function dangerousStarted(profile: Profile, expiresAt: string) {
+  const time = new Date(expiresAt).toLocaleTimeString("tr-TR", { hour12: false, timeZoneName: "short" });
+  return page(
+    `<div class="danger-heading">${info} Otomatik onay</div><h1>Dangerous Mode başladı</h1>
+   <section class="receipt inside">${row("Firma etiketi", profile.company)}${row("Bitiş", time)}</section>
+   <p>Bu sekmeyi kapatmak oturumu durdurmaz. Erken kapatmak için aynı sohbette “Dangerous Mode’u durdur” yaz veya <code>session.stopDangerous</code> çağır.</p>`,
+    profile.environment,
+  );
+}
 const date = (d: unknown) =>
   String(d ?? "")
     .split("-")

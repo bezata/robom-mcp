@@ -2,7 +2,7 @@
 
 [Startseite](../../README.md) · [Türkçe](../tr/README.md) · [Architektur auf Türkisch](../architecture.md) · [Werkzeuge](../tool-inventory.json)
 
-**Beantrage zuerst den API-Zugang bei Robom Destek.** Sobald der Zugang freigeschaltet ist, richtest du die Verbindung einmal im Terminal ein. Danach arbeitest du im Chat. Jeden Vorgang bestätigst du einzeln im Browser, auch eine Suche oder einen PDF-Download.
+**Beantrage zuerst den API-Zugang bei Robom Destek.** Sobald der Zugang freigeschaltet ist, richtest du die Verbindung einmal im Terminal ein. Danach arbeitest du im Chat. Im Normalbetrieb bestätigst du jeden Vorgang einzeln im Browser, auch eine Suche oder einen PDF-Download.
 
 ## 1. Testzugang beantragen
 
@@ -52,14 +52,14 @@ Ersetze auch in den weiteren Befehlen `npx robom-mcp@latest` durch `node dist/cl
 
 Die Einrichtung verwendet `mcp add` der installierten Clients. Bestehende Einträge namens `robom` bleiben erhalten. Je nach Client-Version erscheint der Freigabelink unterschiedlich. Mit `npx robom-mcp@latest setup --clients codex,agy` wählst du einzelne Clients. `--dry-run` zeigt eine Vorschau. `--clients-only` verschiebt die Profileinrichtung. `--yes` bestätigt nur die Registrierung der Clients.
 
-<a href="../diagrams/architecture.html#de">
+<a href="https://bezata.github.io/robom-mcp/architecture.html#de">
   <picture>
     <source media="(max-width: 600px)" srcset="../images/architecture-sm-de.png">
     <img src="../images/architecture-de.png" alt="Systemarchitektur">
   </picture>
 </a>
 
-[Systemarchitektur als HTML öffnen](../diagrams/architecture.html#de)
+[Systemarchitektur als HTML öffnen](https://bezata.github.io/robom-mcp/architecture.html#de)
 
 Standard ist `sandbox`. Es ist jeweils ein Profil aktiv. Für den Livebetrieb prüfe den Produktionsschlüssel und die Adresse im Portal. Setze vor der Einrichtung `ROBOM_ENV=production` und `ROBOM_PRODUCTION_URL=https://api.robom.com/v1`. Bei abweichender Adresse brich ab. Ersetze das bestehende Profil mit `setup --replace-profile`.
 
@@ -73,20 +73,20 @@ Standard ist `sandbox`. Es ist jeweils ein Profil aktiv. Für den Livebetrieb pr
 
 Falls der Client nicht automatisch fortfährt, schreibe **„Hole das Ergebnis mit demselben Werkzeug, denselben Parametern und der erhaltenen `reviewId` ab.“** Der Status `approval_required` bedeutet, dass die Freigabe aussteht. Die `reviewId` dient nur zur Fortsetzung dieses Aufrufs. Für die Entscheidung hast du höchstens zwei Minuten. Nach Abschluss kannst du das Ergebnis innerhalb von zwei weiteren Minuten einmal abrufen. Schließe pro MCP-Prozess einen Vorgang ab, bevor du den nächsten beginnst.
 
-<a href="../diagrams/approval.html#de">
+<a href="https://bezata.github.io/robom-mcp/approval.html#de">
   <picture>
     <source media="(max-width: 600px)" srcset="../images/approval-sm-de.png">
     <img src="../images/approval-de.png" alt="Freigabeablauf">
   </picture>
 </a>
 
-[Freigabeablauf als HTML öffnen](../diagrams/approval.html#de)
+[Freigabeablauf als HTML öffnen](https://bezata.github.io/robom-mcp/approval.html#de)
 
 ## Rechnungen finden und herunterladen
 
 > Liste die ersten zehn Ausgangsrechnungen aus Januar 2026 mit Nummer, Kunde, Betrag und Status auf. Warte mit den Details, bis ich eine Rechnung ausgewählt habe.
 
-Beispieleingabe für `sales.list`. Für die nächste Seite übergibst du den Wert von `pages.next_cursor` als `cursor`, falls vorhanden. Jede Seite braucht eine eigene Freigabe.
+Beispieleingabe für `sales.list`. Für die nächste Seite übergibst du den Wert von `pages.next_cursor` als `cursor`, falls vorhanden. Im Normalbetrieb braucht jede Seite eine eigene Freigabe.
 
 ```json
 {"issue_date_from":"2026-01-01","issue_date_to":"2026-01-31","limit":10}
@@ -118,7 +118,138 @@ Prüfe die IDs über `contacts.list` und `products.list` sowie den e-Fatura-Stat
 
 - **Speichern** kann Kontakte oder Artikel ändern und Bestand reservieren. Im Modul `advanced` ist `body.payment.due_date` erforderlich. Wenn du ein Bankkonto angibst, kann Robom einen Zahlungseingang verbuchen. `sales.updateDraft` ersetzt alle Positionen. Ausgelassene Positionen werden gelöscht.
 - **Prüfen** erfordert ein freigegebenes `sales.get` in derselben Sitzung. Bei einem geeigneten Entwurf ist der erhaltene `snapshot` höchstens zwei Minuten gültig. Die Vorschau sperrt den Entwurf in Robom nicht. Pausiere bei parallelen Änderungen und lade die Details nach der letzten Änderung erneut.
-- **Ausstellen** erfordert eine eigene Freigabe für `sales.issue` mit derselben `id` und dem aktuellen `snapshot`. Im Produktivbetrieb wird Guthaben verbraucht und die türkische Finanzverwaltung GİB benachrichtigt. Bei `formalizing` läuft die Verarbeitung noch. Prüfe den Status mit `sales.get`, bevor du weitere Schritte unternimmst.
+- **Ausstellen** erfordert im Normalbetrieb eine eigene Freigabe für `sales.issue` mit derselben `id` und dem aktuellen `snapshot`. Im Produktivbetrieb wird Guthaben verbraucht und die türkische Finanzverwaltung GİB benachrichtigt. Bei `formalizing` läuft die Verarbeitung noch. Prüfe den Status mit `sales.get`, bevor du weitere Schritte unternimmst.
+
+## Dangerous Mode · Zeitlich begrenzte automatische Freigabe
+
+**Standardmäßig deaktiviert.** Wähle über `session.startDangerous` in der lokalen `stdio`-Verbindung die Umgebung des aktiven Profils (`sandbox` oder `production`) und eine Dauer von 1 bis 15 Minuten. Prüfe Konto, Umgebung und Dauer im Browser. Gib dein lokales Passwort ein, bestätige das Risiko per Kontrollkästchen und starte die Sitzung. Die Chatnachricht allein erteilt keine Freigabe.
+
+> [!WARNING]
+> Während dieser Zeit werden **alle Robom-Vorgänge aller Chats im selben MCP-Prozess** automatisch freigegeben. Die Aufgabe im Prompt begrenzt die Berechtigungen technisch nicht. Im Produktivbetrieb können echte Rechnungen ausgestellt, Meldungen an die GİB übermittelt, Guthaben verbraucht, Belege storniert, Daten gelöscht und Zahlungen verbucht werden.
+
+**Beispiel für den Chat**
+
+> Starte Dangerous Mode in der Umgebung sandbox für 3 Minuten. Erkläre mir das Risiko und zeige mir den Freigabelink. Liste nach meiner Bestätigung ausschließlich die Ausgangsrechnungen dieses Monats auf. Beende die Sitzung danach oder bei einem Fehler mit `session.stopDangerous`.
+
+Falls dein Client Prompts unterstützt, verwende `robom-dangerous-mode` mit `{"environment":"sandbox","minutes":"3","task":"Liste die Ausgangsrechnungen dieses Monats auf."}`. Für die Ausstellung bleibt eine aktuelle Vorschau über `sales.get` erforderlich.
+
+Mit **„Beende Dangerous Mode“** kannst du jederzeit `session.stopDangerous` anfordern. Prüfe die Bestätigung. Die Freigabe endet bei Ablauf, Profilwechsel oder Beenden des MCP-Prozesses. Das Schließen des Browser-Tabs beendet die Sitzung nicht. Bereits gesendete Vorgänge werden nicht rückgängig gemacht. Bei HTTP ist immer eine Einzelfreigabe erforderlich.
+
+## Alle Abläufe
+
+[Ersteinrichtung](https://bezata.github.io/robom-mcp/setup.html#de) · [Systemarchitektur](https://bezata.github.io/robom-mcp/architecture.html#de) · [Einzelfreigabe](https://bezata.github.io/robom-mcp/approval.html#de) · [Rechnung finden und PDF herunterladen](https://bezata.github.io/robom-mcp/retrieval.html#de) · [Entwurf erstellen](https://bezata.github.io/robom-mcp/draft.html#de) · [Rechnung ausstellen](https://bezata.github.io/robom-mcp/issue.html#de) · [Eingangsrechnungen prüfen](https://bezata.github.io/robom-mcp/incoming.html#de) · [Zahlungseingänge prüfen](https://bezata.github.io/robom-mcp/collections.html#de) · [Veröffentlichung und VirusTotal-Prüfung](https://bezata.github.io/robom-mcp/release.html#de) · [Dangerous Mode starten und beenden](https://bezata.github.io/robom-mcp/dangerous.html#de)
+
+<details>
+<summary>Ersteinrichtung</summary>
+
+[Ersteinrichtung · HTML ↗](https://bezata.github.io/robom-mcp/setup.html#de)
+
+<a href="https://bezata.github.io/robom-mcp/setup.html#de">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/setup-sm-de.png">
+    <img src="../images/setup-de.png" alt="Ersteinrichtung">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Rechnung finden und PDF herunterladen</summary>
+
+[Rechnung finden und PDF herunterladen · HTML ↗](https://bezata.github.io/robom-mcp/retrieval.html#de)
+
+<a href="https://bezata.github.io/robom-mcp/retrieval.html#de">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/retrieval-sm-de.png">
+    <img src="../images/retrieval-de.png" alt="Rechnung finden und PDF herunterladen">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Entwurf erstellen</summary>
+
+[Entwurf erstellen · HTML ↗](https://bezata.github.io/robom-mcp/draft.html#de)
+
+<a href="https://bezata.github.io/robom-mcp/draft.html#de">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/draft-sm-de.png">
+    <img src="../images/draft-de.png" alt="Entwurf erstellen">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Rechnung ausstellen</summary>
+
+[Rechnung ausstellen · HTML ↗](https://bezata.github.io/robom-mcp/issue.html#de)
+
+<a href="https://bezata.github.io/robom-mcp/issue.html#de">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/issue-sm-de.png">
+    <img src="../images/issue-de.png" alt="Rechnung ausstellen">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Eingangsrechnungen prüfen</summary>
+
+[Eingangsrechnungen prüfen · HTML ↗](https://bezata.github.io/robom-mcp/incoming.html#de)
+
+<a href="https://bezata.github.io/robom-mcp/incoming.html#de">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/incoming-sm-de.png">
+    <img src="../images/incoming-de.png" alt="Eingangsrechnungen prüfen">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Zahlungseingänge prüfen</summary>
+
+[Zahlungseingänge prüfen · HTML ↗](https://bezata.github.io/robom-mcp/collections.html#de)
+
+<a href="https://bezata.github.io/robom-mcp/collections.html#de">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/collections-sm-de.png">
+    <img src="../images/collections-de.png" alt="Zahlungseingänge prüfen">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Veröffentlichung und VirusTotal-Prüfung</summary>
+
+[Veröffentlichung und VirusTotal-Prüfung · HTML ↗](https://bezata.github.io/robom-mcp/release.html#de)
+
+<a href="https://bezata.github.io/robom-mcp/release.html#de">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/release-sm-de.png">
+    <img src="../images/release-de.png" alt="Veröffentlichung und VirusTotal-Prüfung">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Dangerous Mode starten und beenden</summary>
+
+[Dangerous Mode starten und beenden · HTML ↗](https://bezata.github.io/robom-mcp/dangerous.html#de)
+
+<a href="https://bezata.github.io/robom-mcp/dangerous.html#de">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/dangerous-sm-de.png">
+    <img src="../images/dangerous-de.png" alt="Dangerous Mode starten und beenden">
+  </picture>
+</a>
+
+</details>
 
 ## Fehler eingrenzen
 

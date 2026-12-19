@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robom MCP · Gelen e-faturalar</title>
+  <script>
+    function language() {
+      const german = location.hash === "#de";
+      document.documentElement.lang = german ? "de" : "tr";
+      document.title = "Robom MCP · " + (german ? "Eingangsrechnungen" : "Gelen e-faturalar");
+    }
+    language();
+    window.addEventListener("hashchange", language);
+  </script>
+  <link rel="stylesheet" href="flows.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3l2.3 1.5L9.7 3 12 4.5 14.3 3l2.4 1.5L19 3v18l-2.3-1.5-2.4 1.5-2.3-1.5L9.7 21l-2.4-1.5L5 21Zm4-12h6m-6 4h4"/></svg></span><span>Robom <b>MCP</b></span></div>
+      <nav aria-label="Dil · Sprache">
+        <a href="#tr" hreflang="tr" aria-label="Türkçe">TR</a>
+        <a href="#de" hreflang="de" aria-label="Deutsch">DE</a>
+      </nav>
+    </header>
+    <h1><span lang="tr">Gelen e-faturalar</span><span lang="de">Eingangsrechnungen</span></h1>
+    <p class="intro"><span lang="tr">Gelen belgeleri bul, incele ve gerekiyorsa ticari faturaya yanıt ver.</span><span lang="de">Finde und prüfe eingehende Belege. Antworte bei Bedarf auf eine kommerzielle e-Fatura.</span></p>
+    <div class="map stages">
+      <section class="card">
+        <span class="icon">01</span>
+        <h2><span lang="tr">Gelenleri ara</span><span lang="de">Eingang durchsuchen</span></h2>
+        <p><span lang="tr">Tarih ve duruma göre filtrele. Arşivdeki belgeler için ayrı bir arama yap.</span><span lang="de">Filtere nach Datum und Status. Durchsuche archivierte Belege separat.</span></p>
+        <code>incoming.list</code>
+      </section>
+      <div class="arrow" aria-hidden="true"></div>
+      <section class="card primary">
+        <span class="icon">02</span>
+        <h2><span lang="tr">Belgeyi incele</span><span lang="de">Beleg prüfen</span></h2>
+        <p><span lang="tr">Kimliğiyle belgeyi getir. Gerekirse PDF’i ayrıca indir. Satıcıyı ve tutarı doğrula.</span><span lang="de">Rufe den Beleg per ID ab. Lade bei Bedarf das PDF separat herunter. Prüfe Lieferant und Betrag.</span></p>
+        <code>incoming.get · incoming.pdf</code>
+      </section>
+      <div class="arrow" aria-hidden="true"></div>
+      <section class="card green">
+        <span class="icon">03</span>
+        <h2><span lang="tr">Yanıtı seç</span><span lang="de">Antwort wählen</span></h2>
+        <p><span lang="tr">Ticari e-faturayı kabul veya ret kararı geri alınamaz. Yalnızca incelemek istiyorsan burada dur.</span><span lang="de">Annahme oder Ablehnung einer kommerziellen e-Fatura ist endgültig. Für eine reine Prüfung ist keine Antwort nötig.</span></p>
+        <code>incoming.confirm</code>
+      </section>
+    </div>
+    <aside class="note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22q-9-4-9-12V5l9-3 9 3v5q0 8-9 12ZM8.5 11.5l2.5 2.5 5-5"/></svg><div><span lang="tr">Giderlere aktarma ayrı bir işlemdir. <code>incoming.moveToExpenses</code> stok ve bakiyeyi değiştirebilir.</span><span lang="de">Die Übernahme als Ausgabe ist ein eigener Vorgang. <code>incoming.moveToExpenses</code> kann Bestand und Saldo ändern.</span></div></aside>
+    <details class="browse">
+      <summary><span lang="tr">Diğer akışlar</span><span lang="de">Weitere Abläufe</span></summary>
+      <div class="menu">
+        <a class="" lang="tr" href="setup.html">İlk kurulum</a><a class="" lang="de" href="setup.html#de">Einrichtung</a>
+        <a class="" lang="tr" href="architecture.html">Sistem mimarisi</a><a class="" lang="de" href="architecture.html#de">Systemarchitektur</a>
+        <a class="" lang="tr" href="approval.html">Onay akışı</a><a class="" lang="de" href="approval.html#de">Freigabeablauf</a>
+        <a class="" lang="tr" href="retrieval.html">Fatura bulma ve indirme</a><a class="" lang="de" href="retrieval.html#de">Rechnungen abrufen</a>
+        <a class="" lang="tr" href="draft.html">Taslak oluşturma</a><a class="" lang="de" href="draft.html#de">Entwurf erstellen</a>
+        <a class="" lang="tr" href="issue.html">Fatura resmileştirme</a><a class="" lang="de" href="issue.html#de">Rechnung ausstellen</a>
+        <a class="" lang="tr" href="collections.html">Tahsilat ve ödeme</a><a class="" lang="de" href="collections.html#de">Ein- und Auszahlungen</a>
+        <a class="" lang="tr" href="release.html">Sürüm yayını</a><a class="" lang="de" href="release.html#de">Veröffentlichung</a>
+        <a class="" lang="tr" href="dangerous.html">Tehlikeli Mod</a><a class="" lang="de" href="dangerous.html#de">Gefahrenmodus</a>
+      </div>
+    </details>
+    <footer>
+      <div class="links">
+        <a class="home" lang="tr" href="index.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Tüm akışlar</a><a class="home" lang="de" href="index.html#de"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Alle Abläufe</a>
+        <a class="more" lang="tr" href="collections.html">Tahsilat ve ödeme<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a class="more" lang="de" href="collections.html#de">Ein- und Auszahlungen<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <a href="https://github.com/bezata" rel="noreferrer">@bezata</a>
+    </footer>
+  </main>
+</body>
+</html>

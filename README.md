@@ -8,7 +8,7 @@
 [![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-175cd3?logo=modelcontextprotocol&logoColor=white&labelColor=181d27)](https://modelcontextprotocol.io/specification/2026-07-28)
 [![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-0c795f?logo=nodedotjs&logoColor=white&labelColor=181d27)](https://nodejs.org/)
 
-[![56 MCP aracı](https://img.shields.io/badge/MCP%20ara%C3%A7lar%C4%B1-56-175cd3?labelColor=181d27)](docs/tool-inventory.json)
+[![56 API aracı](https://img.shields.io/badge/API%20ara%C3%A7lar%C4%B1-56-175cd3?labelColor=181d27)](docs/tool-inventory.json)
 [![CI](https://img.shields.io/github/actions/workflow/status/bezata/robom-mcp/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white&labelColor=181d27)](https://github.com/bezata/robom-mcp/actions/workflows/ci.yml)
 [![VirusTotal](https://img.shields.io/endpoint?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2Frobom-mcp%40latest%2Fdocs%2Fvirustotal.json)](https://www.npmjs.com/package/robom-mcp#virustotal)
 
@@ -20,7 +20,7 @@ Codex · Claude Code · Gemini CLI · Antigravity
 
 > “Ocak ayındaki satış faturalarımı listele. Birini seçtiğimde PDF’ini indir.”
 
-Robom MCP, [Robom API v1](https://dev.robom.com/) ile çalışan bağımsız bir Model Context Protocol sunucusudur. İstemcin onu bilgisayarında otomatik başlatır. Terminali yalnızca kurulumda kullanırsın. **Listeleme ve PDF indirme dahil her işlem için tarayıcıda ayrı onay gerekir.**
+Robom MCP, [Robom API v1](https://dev.robom.com/) ile çalışan bağımsız bir Model Context Protocol sunucusudur. İstemcin onu bilgisayarında otomatik başlatır. Terminali yalnızca kurulumda kullanırsın. **Varsayılan modda listeleme ve PDF indirme dahil her işlem için tarayıcıda ayrı onay gerekir.**
 
 ## Bir kez kur
 
@@ -42,7 +42,7 @@ npx robom-mcp@latest setup --dry-run
 npx robom-mcp@latest setup --clients codex,agy
 ```
 
-`--clients-only` profil oluşturmayı erteler. `--yes` yalnızca kurulum sorusunu yanıtlar. Her Robom işlemi için ayrı onay gerekir.
+`--clients-only` profil oluşturmayı erteler. `--yes` yalnızca kurulum sorusunu yanıtlar. Otomatik işlem onayını etkinleştirmez.
 
 </details>
 
@@ -61,7 +61,7 @@ node dist/cli.js setup
 
 Varsayılan ortam `sandbox`. Canlı kullanım için Robom panelinde canlı anahtarını ve adresi doğrula. Kurulumda `ROBOM_ENV=production` ile `ROBOM_PRODUCTION_URL` birlikte ayarlanır. İzin verilen canlı adres `https://api.robom.com/v1`. Aynı anda tek profil etkin olur. Mevcut profili değiştirmek için `setup --replace-profile` kullan. Sohbetten ortam değiştirilemez.
 
-## Onay ekranı
+## Normal modda onay ekranı
 
 İstemcinin sunduğu bağlantıyı aynı bilgisayarda aç. Yerel parolanla işlem ayrıntılarını görüntüle. Ortamı, hesabı, alıcıyı ve tutarı kontrol et. **Bir kez onayla** seçildiğinde istek başlar. **Reddet** seçilirse veya karar süresi dolarsa Robom’a istek gitmez.
 
@@ -75,7 +75,7 @@ Varsayılan ortam `sandbox`. Canlı kullanım için Robom panelinde canlı anaht
 <p align="center">
   <a href="docs/images/approval-mobile.png">Mobil görünüm</a> ·
   <a href="docs/images/approval-desktop.png">Masaüstü görünümü</a> ·
-  <a href="docs/diagrams/approval.html">Onay akışı · HTML</a>
+  <a href="https://bezata.github.io/robom-mcp/approval.html">Onay akışı · HTML</a>
 </p>
 
 Ekran görüntüsündeki bilgiler örnektir. Onay sayfası dar ekranlara uyarlanır ve yalnızca sunucunun çalıştığı cihazdan açılır. Bağlantı en fazla iki dakika geçerlidir.
@@ -94,16 +94,120 @@ Taslak oluşturma ve resmileştirme ayrı işlemlerdir. `sales.issue` aynı fatu
 
 [12 alandaki 56 aracın](docs/tool-inventory.json) 37’si okuma, 19’u yazma işlemi yapar. Bunların 14’ü `advanced` modülü gerektirir. [Robom becerisi](skills/robom/SKILL.md) API erişimi ve fatura adımları için istemciye rehberlik eder.
 
-## Nasıl çalışır?
+Yerel `stdio` sunucusu ayrıca iki oturum aracı ve bir MCP istem şablonu sunar.
 
-<picture>
-  <source media="(max-width: 600px)" srcset="docs/images/architecture-sm.png">
-  <img src="docs/images/architecture.png" alt="MCP istemcisi ve Robom MCP aynı bilgisayarda çalışır. Yerel onaydan sonra Robom API’ye HTTPS ile bağlanılır.">
-</picture>
+## Dangerous Mode · Süreli otomatik onay
 
-[Mimari · HTML](docs/diagrams/architecture.html) · [Onay akışı · HTML](docs/diagrams/approval.html) · [Kod düzeni ve veri akışı](docs/architecture.md)
+**Varsayılan olarak kapalıdır.** Yerel `stdio` bağlantısında `session.startDangerous` ile etkin profilin ortamını (`sandbox` veya `production`) ve 1–15 dakika arasında bir süre seç. Tarayıcıda hesabı, ortamı ve süreyi kontrol et. Yerel parolanı girip risk kutusunu işaretleyerek oturumu başlat. Sohbetteki istek tek başına yetki vermez.
 
-İki dildeki HTML diyagramlarını indirdiğin depoda doğrudan tarayıcıyla açabilirsin. Diyagramlar çevrimdışı çalışır.
+> [!WARNING]
+> Süre boyunca aynı MCP sürecini paylaşan **tüm sohbetlerin tüm Robom işlemleri** otomatik onaylanır. Yazdığın görev asistana talimat verir, araç yetkisini sınırlamaz. Canlı ortamda gerçek fatura kesilebilir, GİB’e bildirim yapılabilir, kontör harcanabilir, belge iptal edilebilir, kayıt silinebilir veya ödeme ve tahsilat kaydedilebilir.
+
+**Örnek istem**
+
+> Robom’da sandbox ortamında 3 dakikalık Dangerous Mode başlat. Önce riski açıkla ve onay bağlantısını bana göster. Ben etkinleştirince yalnızca bu ayın satış faturalarını listele. Bitince veya hata olursa `session.stopDangerous` ile kapat.
+
+İstemci destekliyorsa `robom-dangerous-mode` şablonunu `{"environment":"sandbox","minutes":"3","task":"Bu ayın satış faturalarını listele."}` ile çağır. Resmileştirme için güncel `sales.get` önizlemesi hâlâ gerekir.
+
+Oturumu hemen sonlandırmak için **“Dangerous Mode’u kapat”** yaz ve `session.stopDangerous` sonucunu kontrol et. Süre dolduğunda, profil değiştiğinde veya MCP süreci kapandığında otomatik onay sona erer. Tarayıcı sekmesini kapatmak oturumu sonlandırmaz. Gönderilmiş işlemler geri alınmaz. HTTP bağlantısında her işlem ayrı onay ister.
+
+## İşlem akışları
+
+[Tüm akışları tarayıcıda aç ↗](https://bezata.github.io/robom-mcp/) · [Deutsch](https://bezata.github.io/robom-mcp/#de) · [Kod düzeni ve veri akışı](docs/architecture.md)
+
+[İlk kurulum](https://bezata.github.io/robom-mcp/setup.html) · [Sistem mimarisi](https://bezata.github.io/robom-mcp/architecture.html) · [Tek seferlik onay](https://bezata.github.io/robom-mcp/approval.html) · [Fatura bulma ve PDF indirme](https://bezata.github.io/robom-mcp/retrieval.html) · [Taslak hazırlama](https://bezata.github.io/robom-mcp/draft.html) · [Faturayı resmileştirme](https://bezata.github.io/robom-mcp/issue.html) · [Gelen faturaları inceleme](https://bezata.github.io/robom-mcp/incoming.html) · [Tahsilat takibi](https://bezata.github.io/robom-mcp/collections.html) · [Sürüm ve VirusTotal taraması](https://bezata.github.io/robom-mcp/release.html) · [Dangerous Mode ve oturumu kapatma](https://bezata.github.io/robom-mcp/dangerous.html)
+
+### [İlk kurulum ↗](https://bezata.github.io/robom-mcp/setup.html)
+
+<a href="https://bezata.github.io/robom-mcp/setup.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/setup-sm.png">
+    <img src="docs/images/setup.png" alt="İlk kurulum">
+  </picture>
+</a>
+
+### [Sistem mimarisi ↗](https://bezata.github.io/robom-mcp/architecture.html)
+
+<a href="https://bezata.github.io/robom-mcp/architecture.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/architecture-sm.png">
+    <img src="docs/images/architecture.png" alt="Sistem mimarisi">
+  </picture>
+</a>
+
+### [Tek seferlik onay ↗](https://bezata.github.io/robom-mcp/approval.html)
+
+<a href="https://bezata.github.io/robom-mcp/approval.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/approval-sm.png">
+    <img src="docs/images/approval.png" alt="Tek seferlik onay">
+  </picture>
+</a>
+
+### [Fatura bulma ve PDF indirme ↗](https://bezata.github.io/robom-mcp/retrieval.html)
+
+<a href="https://bezata.github.io/robom-mcp/retrieval.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/retrieval-sm.png">
+    <img src="docs/images/retrieval.png" alt="Fatura bulma ve PDF indirme">
+  </picture>
+</a>
+
+### [Taslak hazırlama ↗](https://bezata.github.io/robom-mcp/draft.html)
+
+<a href="https://bezata.github.io/robom-mcp/draft.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/draft-sm.png">
+    <img src="docs/images/draft.png" alt="Taslak hazırlama">
+  </picture>
+</a>
+
+### [Faturayı resmileştirme ↗](https://bezata.github.io/robom-mcp/issue.html)
+
+<a href="https://bezata.github.io/robom-mcp/issue.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/issue-sm.png">
+    <img src="docs/images/issue.png" alt="Faturayı resmileştirme">
+  </picture>
+</a>
+
+### [Gelen faturaları inceleme ↗](https://bezata.github.io/robom-mcp/incoming.html)
+
+<a href="https://bezata.github.io/robom-mcp/incoming.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/incoming-sm.png">
+    <img src="docs/images/incoming.png" alt="Gelen faturaları inceleme">
+  </picture>
+</a>
+
+### [Tahsilat takibi ↗](https://bezata.github.io/robom-mcp/collections.html)
+
+<a href="https://bezata.github.io/robom-mcp/collections.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/collections-sm.png">
+    <img src="docs/images/collections.png" alt="Tahsilat takibi">
+  </picture>
+</a>
+
+### [Sürüm ve VirusTotal taraması ↗](https://bezata.github.io/robom-mcp/release.html)
+
+<a href="https://bezata.github.io/robom-mcp/release.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/release-sm.png">
+    <img src="docs/images/release.png" alt="Sürüm ve VirusTotal taraması">
+  </picture>
+</a>
+
+### [Dangerous Mode ve oturumu kapatma ↗](https://bezata.github.io/robom-mcp/dangerous.html)
+
+<a href="https://bezata.github.io/robom-mcp/dangerous.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/dangerous-sm.png">
+    <img src="docs/images/dangerous.png" alt="Dangerous Mode ve oturumu kapatma">
+  </picture>
+</a>
+
+## Verilerin nerede saklanır?
 
 - Profil `~/.robom-mcp/profile.enc` dosyasına şifreli kaydedilir. API anahtarı istemci ayarlarına yazılmaz.
 - Onaylanan sorgunun sonucu kullandığın yapay zekâ istemcisine iletilir. PDF’ler `~/.robom-mcp/pdf/` altında şifrelenmeden saklanır.

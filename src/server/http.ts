@@ -9,7 +9,7 @@ export function httpServer(bearer: string) {
     throw new Error("ROBOM_HTTP_TOKEN için en az 32 rastgele karakter belirleyin.");
   const reviews = new Reviews();
   const handle = toNodeHandler(
-    createMcpHandler(() => createServer(reviews)),
+    createMcpHandler(() => createServer(reviews, "http")),
     { maxRequestBodySize: 524288 },
   );
   const server = http((req, res) => {

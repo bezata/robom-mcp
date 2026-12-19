@@ -50,3 +50,9 @@ footer svg{width:15px;height:15px}
  button{font-size:14px}.pill{font-size:11px;padding:6px 9px}.notice{font-size:12.5px}footer{margin-top:9px}
 }
 @media(max-width:355px){.actions{grid-template-columns:1fr}.total{flex-wrap:wrap;gap:4px}.item{flex-direction:column;gap:1px}.brand{font-size:18px}}
+.danger-heading{display:flex;align-items:center;gap:6px;color:#ab3119;font-size:13px;font-weight:750;margin-bottom:12px}
+.warning-block{background:#fff4ed;border:1px solid #ffdec9;border-radius:14px;color:#863819;padding:15px 17px;font-size:14px;margin-bottom:14px}
+.warning-block strong{display:block;margin-bottom:5px}
+.risk{display:flex;align-items:flex-start;gap:11px;cursor:pointer;line-height:1.55}
+.risk input{width:20px;height:20px;min-height:20px;flex:none;margin:2px 0;accent-color:#b83216}
+button.enable{background:#b83216;border-color:#b83216}button.enable:hover{background:#94290f}

@@ -27,6 +27,18 @@ const required = new Set([
   "docs/de/README.md",
   "docs/diagrams/architecture.html",
   "docs/diagrams/approval.html",
+  "docs/diagrams/flows.css",
+  ...[
+    "index",
+    "setup",
+    "dangerous",
+    "draft",
+    "issue",
+    "retrieval",
+    "incoming",
+    "collections",
+    "release",
+  ].map((file) => `docs/diagrams/${file}.html`),
 ]);
 for (const { path } of pack.files) {
   if (required.delete(path) || path === "CHANGELOG.md") continue;

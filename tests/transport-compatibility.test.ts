@@ -66,7 +66,24 @@ it.each([
         );
       }
       const { tools } = await client.listTools();
-      expect(tools).toHaveLength(56);
+      expect(tools).toHaveLength(kind === "stdio" ? 58 : 56);
+      if (kind === "stdio") {
+        expect(
+          tools
+            .filter((t) => !t.name.startsWith("session."))
+            .every((t) => t.description?.includes("Dangerous Mode")),
+        ).toBe(true);
+        expect((await client.listPrompts()).prompts.map((p) => p.name)).toContain(
+          "robom-dangerous-mode",
+        );
+        const template = await client.getPrompt({
+          name: "robom-dangerous-mode",
+          arguments: { environment: "sandbox", minutes: "2", task: "Faturalarımı listele" },
+        });
+        expect(JSON.stringify(template.messages)).toContain("session.stopDangerous");
+        const stop = await client.callTool({ name: "session.stopDangerous", arguments: {} });
+        expect(stop.structuredContent).toMatchObject({ success: true, data: { dangerousMode: false } });
+      } else expect(tools.some((t) => t.name.startsWith("session."))).toBe(false);
       expect(
         tools.every((t) => t.inputSchema.type === "object" && t.outputSchema?.type === "object"),
       ).toBe(true);

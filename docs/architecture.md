@@ -2,7 +2,7 @@
 
 [Ana sayfa](../README.md) · [Türkçe kılavuz](tr/README.md) · [Deutscher Leitfaden](de/README.md) · [Araç envanteri](tool-inventory.json)
 
-**Her Robom işlemi için karar kullanıcıya ait.** İstemci aracı ve parametreleri seçer. MCP isteği doğrular, yerel tarayıcıda incelemeye sunar ve yalnızca kullanıcı o işlemi onayladığında Robom’a bağlanır. Listeleme, her ek sayfa, ayrıntı ve PDF indirme aynı denetimden geçer.
+**Normal modda her Robom işlemi için karar kullanıcıya ait.** İstemci aracı ve parametreleri seçer. MCP isteği doğrular, yerel tarayıcıda incelemeye sunar ve yalnızca kullanıcı o işlemi onayladığında Robom’a bağlanır. Listeleme, her ek sayfa, ayrıntı ve PDF indirme aynı denetimden geçer.
 
 ## Kurulum ve çalışma zamanı
 
@@ -10,22 +10,30 @@ Robom MCP, [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-0
 
 `robom-mcp setup` şifreli profili oluşturur ve seçilen istemcilere kullanıcı düzeyinde `robom` kaydı ekler. Codex, Claude Code, Gemini CLI ve Antigravity (`agy`) kendi `mcp add` komutlarıyla kaydedilir. Günlük kullanımda istemci kendi `stdio` sürecini başlatır. İnceleme sayfasını da bu süreç sunar. Ayrı servis veya açık terminal gerekmez.
 
-[![Robom MCP’nin yerel istemciden Robom API’ye bağlantısı](images/architecture.png)](diagrams/architecture.html)
+[![Robom MCP’nin yerel istemciden Robom API’ye bağlantısı](images/architecture.png)](https://bezata.github.io/robom-mcp/architecture.html)
 
-[Mimariyi HTML olarak aç](diagrams/architecture.html) · [Systemarchitektur auf Deutsch](diagrams/architecture.html#de)
+[Mimariyi HTML olarak aç](https://bezata.github.io/robom-mcp/architecture.html) · [Systemarchitektur auf Deutsch](https://bezata.github.io/robom-mcp/architecture.html#de)
 
 ## Onay akışı
 
-[![Bir listeleme isteğinin onay ve ret yolları](images/approval.png)](diagrams/approval.html)
+[![Bir listeleme isteğinin onay ve ret yolları](images/approval.png)](https://bezata.github.io/robom-mcp/approval.html)
 
-[Onay akışını HTML olarak aç](diagrams/approval.html) · [Freigabeablauf auf Deutsch](diagrams/approval.html#de)
+[Onay akışını HTML olarak aç](https://bezata.github.io/robom-mcp/approval.html) · [Freigabeablauf auf Deutsch](https://bezata.github.io/robom-mcp/approval.html#de)
 
-### Onayın sınırları
+### Normal modda onayın sınırları
 
 - **Bağlantı** her çağrı için `127.0.0.1` üzerinde rastgele bir bağlantı noktası ve ayrı bir `/review/<uuid>` yolu kullanır. Sayfa dar ekranlara uyumludur. Tarayıcı ve MCP aynı bilgisayarda olmalıdır.
 - **Karar** yerel parolayla açılan sayfada alınır. Sunucu `Host`, `Origin`, form türü ve tek kullanımlık form değerini denetler. Bağlantıyı açmak veya istemcideki araç iznini kabul etmek, sunucuya işlem yetkisi vermez.
 - **Devam** için URL tabanlı kullanıcı girdisini destekleyen istemcilere `inputRequired` ve `requestState` gönderilir. Diğerleri `approval_required`, `url` ve `reviewId` alır. İstemci aynı aracı ve özgün parametreleri `reviewId` ekleyerek yeniden çağırır. Sonuç hazır değilse bekleyen bağlantı döner. Parametre değişikliği reddedilir.
 - **Süre** her süreçte tek bir bekleyen çağrı için en çok 120 saniyedir. İstek onay üzerine başlar. Tamamlanınca sonucu bir kez almak için 120 saniyelik yeni bir süre başlar. İstemci bağlantısının kopması gönderilmiş bir işlemi geri almaz.
+
+## Süreli otomatik onay
+
+[Dangerous Mode akışını aç](https://bezata.github.io/robom-mcp/dangerous.html) · [Tüm akışlar](https://bezata.github.io/robom-mcp/)
+
+Envanterdeki `approval: "always"` normal modun kuralıdır. `stdio` üzerinde `session.startDangerous` her defasında ayrı bir tarayıcı kararı gerektirir. Yerel parola, açık risk kabulü ve profille eşleşen ortam zorunludur. Etkinleştirme anından itibaren 1–15 dakika boyunca aynı süreçteki **bütün sohbetler** o profilin tüm işlemlerini otomatik onayla gerçekleştirebilir. `robom-dangerous-mode` istemi görev sınırlarını asistana bildirir. Bu sınırları sunucu uygulamaz.
+
+`session.stopDangerous`, süre sonu, profil değişikliği veya süreç kapanışı yetkiyi sonlandırır. Süre uzatmak için yeni bir kullanıcı kararı gerekir. Sekmeyi kapatmak yetkiyi kaldırmaz. İletilmiş istekler geri alınamaz. Şema, modül ve resmileştirme önizlemesi kontrolleri iki modda da uygulanır. HTTP bağlantısında süreli oturum araçları ve istemi sunulmaz.
 
 ## Kaynak kodun düzeni
 
@@ -49,6 +57,7 @@ src/
     ├── tools/             İş alanına göre araç tanımları
     ├── registry.ts        Araçları toplar ve ad çakışmasını denetler
     ├── create-server.ts   MCP araçlarını ve devam akışını kaydeder
+    ├── session-tools.ts   Süreli oturum araçları ve istem şablonu
     ├── reviews.ts         Geçici yerel HTTP sunucusu ve sonuç teslimi
     ├── approval-ui.ts     Türkçe onay sayfaları
     └── stdio.ts, http.ts  MCP bağlantı seçenekleri
@@ -65,7 +74,7 @@ tests/                     Sözleşme ve davranış testleri
 | --- | --- |
 | `sales.createDraft` | Gövdeye `mode: "draft"` ekler. Verilmişse çağrının UUID’sini korur, aksi halde üretir. Modüle göre ödeme alanını denetler. |
 | `sales.get` | Kimliği eşleşen `not_formalized` kaydında alıcı adı, belge türü, tarih, para birimi, satırlar, KDV ve toplamları doğrular. Eksikse kaydı gösterir ancak `snapshot` üretmez. Önizlemeyi aynı süreçte en çok 120 saniye tutar. |
-| `sales.issue` | Aynı kayıt kimliği ve geçerli `snapshot` ister. Saklanan ayrıntıları yeni bir karara sunar. Onay süresi önizlemenin geçerliliğini aşamaz. |
+| `sales.issue` | Aynı kayıt kimliği ve geçerli `snapshot` ister. Normal modda saklanan ayrıntıları yeni bir karara sunar. Onay süresi önizlemenin geçerliliğini aşamaz. |
 | Sonuç kontrolü | `formalizing` sürerken kullanıcı yeni bir `sales.get` ile güncel durumu sorgular. Otomatik tekrar yoktur. |
 
 Onaylanan her yazma işlemi süreçteki tüm önizlemeleri temizler. Aynı faturayı yeniden okumak önceki önizlemeyi geçersiz kılar. **Önizleme, Robom kaydını kilitlemez.** Başka bir istemci veya panel, okuma ile resmileştirme arasında kaydı değiştirebilir. Eşzamanlı düzenleme varsa işlemi durdur ve son değişiklikten sonra kaydı yeniden oku.

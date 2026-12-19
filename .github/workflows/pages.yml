@@ -1,0 +1,59 @@
+name: Publish diagrams
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/diagrams/*.html"
+      - "docs/diagrams/*.css"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'bezata/robom-mcp' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/diagrams
+      - name: Stage only the diagram pages and stylesheets
+        run: |
+          site="$RUNNER_TEMP/diagrams"
+          mkdir "$site"
+          for file in docs/diagrams/*.{html,css}; do
+            if [[ -f "$file" && ! -L "$file" ]]; then
+              cp -- "$file" "$site/"
+            fi
+          done
+          test -n "$(find "$site" -name '*.html' -print -quit)"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/diagrams
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
+      - uses: actions/deploy-pages@v5
+        id: deployment

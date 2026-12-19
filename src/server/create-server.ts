@@ -10,6 +10,13 @@ import { VERSION } from "../config/package-version.ts";
 import { Failure } from "../domain/plan.ts";
 import { tools } from "./registry.ts";
 import { Reviews } from "./reviews.ts";
+import {
+  dangerWarning,
+  registerDangerousPrompt,
+  sessionTools,
+  startName,
+  stopName,
+} from "./session-tools.ts";
 
 const output = z.strictObject({
   success: z.boolean(),
@@ -19,22 +26,45 @@ const output = z.strictObject({
   file: z.string().optional(),
   bytes: z.int().optional(),
   snapshot: z.string().optional(),
+  automaticApproval: z
+    .object({ environment: z.enum(["sandbox", "production"]), expiresAt: z.string() })
+    .optional(),
   data: z.unknown().optional(),
   pages: z.unknown().optional(),
   created: z.unknown().optional(),
 });
-export function createServer(reviews = new Reviews()) {
+export function createServer(reviews = new Reviews(), transport: "stdio" | "http" = "stdio") {
+  const sessions = transport === "stdio";
   const server = new McpServer(
     { name: "robom-mcp", version: VERSION },
-    { capabilities: { tools: {} }, instructions: guidance, logger: {} },
+    {
+      capabilities: sessions ? { tools: {}, prompts: {} } : { tools: {} },
+      instructions: sessions
+        ? guidance
+        : `${guidance.split("## Dangerous Mode")[0]}\nHTTP bağlantısında Dangerous Mode kullanılamaz. Her çağrı ayrı onay gerektirir.`,
+      logger: {},
+    },
   );
-  for (const t of tools) {
-    const read = t.operation === "read";
+  if (sessions) registerDangerousPrompt(server);
+  for (const t of sessions ? [...tools, ...sessionTools] : tools) {
+    const local = !("operation" in t);
+    const read = !local && t.operation === "read";
+    const defaultWarning =
+      "Normal modda her işlem için ayrı onay gerekir. Yerel bağlantıyı kullanıcıya gösterin ve kendiniz açmayın.";
     server.registerTool(
       t.name,
       {
         title: t.title,
-        description: `${t.description + (t.advancedOnly ? " Gelişmiş modül gerektirir." : "")} Her işlem için kullanıcı onayı gerekir. Yerel bağlantıyı kullanıcıya gösterin ve kendiniz açmayın.`,
+        description: local
+          ? t.description
+          : [
+              t.description,
+              "advancedOnly" in t && t.advancedOnly ? "Gelişmiş modül gerektirir." : "",
+              defaultWarning,
+              sessions ? dangerWarning : "",
+            ]
+              .filter(Boolean)
+              .join(" "),
         inputSchema: t.schema.extend({
           reviewId: z
             .uuid()
@@ -45,8 +75,8 @@ export function createServer(reviews = new Reviews()) {
         annotations: {
           readOnlyHint: read && !t.name.endsWith(".pdf"),
           destructiveHint: !read,
-          idempotentHint: read && !t.name.endsWith(".pdf"),
-          openWorldHint: true,
+          idempotentHint: t.name === stopName || (read && !t.name.endsWith(".pdf")),
+          openWorldHint: !local,
         },
       },
       async ({ reviewId, ...args }, ctx) => {
@@ -71,6 +101,8 @@ export function createServer(reviews = new Reviews()) {
             }
           }
           req.signal.throwIfAborted();
+          const automaticApproval =
+            sessions && !local && !ticket ? reviews.dangerousStatus() : undefined;
           const result = await reviews.call(t.name, args, ticket);
           if (
             "reviewId" in result &&
@@ -81,7 +113,10 @@ export function createServer(reviews = new Reviews()) {
               reviews.cancel(result.reviewId);
               throw new Failure("Onay isteği iptal edildi.");
             }
-            const message = "İşlemi tarayıcıda inceleyin";
+            const message =
+              t.name === startName
+                ? `Dangerous Mode · ${dangerWarning} Etkinleştirmek için tarayıcıda inceleyin.`
+                : "İşlemi tarayıcıda inceleyin";
             const link = { url: result.url, message };
             const envelope = req.envelope as Record<string, ClientCapabilities> | undefined;
             if (!ticket && envelope?.[CLIENT_CAPABILITIES_META_KEY]?.elicitation?.url) {
@@ -106,9 +141,12 @@ export function createServer(reviews = new Reviews()) {
               ],
             };
           }
-          const data = output.parse(result);
+          const data = output.parse(automaticApproval ? { ...result, automaticApproval } : result);
+          const warning = automaticApproval
+            ? `Dangerous Mode · Otomatik onay · ${automaticApproval.environment} · Bitiş ${automaticApproval.expiresAt}\n`
+            : "";
           return {
-            content: [{ type: "text" as const, text: JSON.stringify(data) }],
+            content: [{ type: "text" as const, text: warning + JSON.stringify(data) }],
             structuredContent: data,
           };
         } catch (e) {

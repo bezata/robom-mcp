@@ -32,7 +32,8 @@ export const salesTools: Tool[] = [
       type: invoiceType.optional(),
       category: z.enum(["sales", "refund", "cancel", "withholding"]).optional(),
     }),
-    description: "Satış faturalarını tarihe, müşteriye veya duruma göre ara. Her sayfa ayrı onay ister.",
+    description:
+      "Satış faturalarını tarihe, müşteriye veya duruma göre ara. Normal modda her sayfa ayrı onay ister.",
   },
   {
     name: "sales.get",

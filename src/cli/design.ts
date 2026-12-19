@@ -9,8 +9,8 @@ export const bold = (s: string) => paint(1, s);
 export function banner() {
   console.log(`
   ${teal("╭──╮")}   ${bold("Robom")} ${dim(` /  MCP    v${VERSION}`)}
-  ${teal("├─╮│")}   56 araç  ·  12 alan
-  ${teal("╵ ╰╯")}   ${dim("Her işlem senin onayınla.")}
+  ${teal("├─╮│")}   56 API aracı  ·  2 oturum aracı
+  ${teal("╵ ╰╯")}   ${dim("Varsayılan olarak her işlem ayrı onay ister.")}
 `);
 }
 export function help() {
@@ -29,7 +29,7 @@ export function help() {
     robom-mcp setup --clients codex,claude,gemini,agy
     robom-mcp setup --clients-only --yes
 
-  ${dim("--yes yalnızca kurulumu onaylar. Her işlem tarayıcıda ayrı onay ister.")}
+  ${dim("--yes yalnızca kurulumu onaylar. Dangerous Mode sadece tarayıcıdan açılır.")}
 `);
 }
 export async function confirm() {

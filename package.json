@@ -1,7 +1,7 @@
 {
   "name": "robom-mcp",
   "version": "0.1.0",
-  "description": "Robom invoicing MCP server with mandatory, per-request human approval",
+  "description": "Robom invoicing MCP server with per-request approvals by default and opt-in timed automation",
   "type": "module",
   "engines": {
     "node": ">=24"

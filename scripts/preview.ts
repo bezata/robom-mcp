@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { plan } from "../src/domain/plan.ts";
-import { reviewForm, unlockForm } from "../src/server/approval-ui.ts";
+import { dangerousForm, reviewForm, unlockForm } from "../src/server/approval-ui.ts";
 import { profile } from "../tests/helpers.ts";
 
 const dir = process.argv[2] ?? "dist/preview";
@@ -24,3 +24,7 @@ writeFileSync(
   reviewForm(sample, { ...profile, company: "Kuzey Tasarım Atölyesi" }, preview, "demo"),
 );
 writeFileSync(`${dir}/unlock.html`, unlockForm());
+writeFileSync(
+  `${dir}/dangerous.html`,
+  dangerousForm({ ...profile, company: "Kuzey Tasarım Atölyesi", environment: "production" }, 5, "demo"),
+);

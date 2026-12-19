@@ -28,9 +28,9 @@ it.runIf(chrome)(
     try {
       expect(vaultPath().startsWith(home)).toBe(true);
       saveProfile({ ...profile, clientId: crypto.randomUUID() }, pass);
-      browser = await chromium.launch({ executablePath: chrome, headless: true });
+      browser = await chromium.launch({ executablePath: chrome, headless: true, timeout: 45000 });
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-      page.setDefaultTimeout(5000);
+      page.setDefaultTimeout(10000);
       const visit = async (link: ReviewLink) => {
         await page.goto(link.url);
         await page.locator("input[name=pass]").fill(pass);
@@ -65,6 +65,22 @@ it.runIf(chrome)(
       await page.locator("button[value=deny]").click();
       await expect(reviews.call("company.get", {}, denial.reviewId)).rejects.toThrow(/Onay verilmedi/);
       expect(calls).toEqual(["sales.get", "sales.issue"]);
+      const args = { environment: "sandbox", minutes: 3 };
+      const start = (await reviews.call("session.startDangerous", args)) as ReviewLink;
+      await visit(start);
+      await page.locator("button[value=allow]").click();
+      expect(reviews.dangerousStatus()).toBeUndefined();
+      expect(await page.locator("input[name=risk]").isChecked()).toBe(false);
+      await page.locator("input[name=risk]").check();
+      await page.locator("button[value=allow]").click();
+      await page.getByText("Dangerous Mode başladı").waitFor();
+      expect(await reviews.call("session.startDangerous", args, start.reviewId)).toMatchObject({
+        data: { dangerousMode: true },
+      });
+      await reviews.call("company.get", {});
+      expect(calls).toEqual(["sales.get", "sales.issue", "company.get"]);
+      await reviews.call("session.stopDangerous", {});
+      expect(await reviews.call("company.get", {})).toHaveProperty("reviewId");
     } finally {
       reviews.close();
       await browser?.close();
@@ -72,5 +88,5 @@ it.runIf(chrome)(
       rmSync(home, { recursive: true, force: true });
     }
   },
-  30000,
+  90000,
 );

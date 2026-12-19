@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, watch } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { isDeepStrictEqual } from "node:util";
 import type { Profile } from "../config/env.ts";
@@ -7,8 +7,16 @@ import { Gate, TTL } from "../domain/approvals.ts";
 import { Failure } from "../domain/plan.ts";
 import { type Result, RobomClient } from "../lib/robom-api-client.ts";
 import { unlock, vaultPath } from "../lib/vault.ts";
-import { page, reviewForm, unlockForm } from "./approval-ui.ts";
+import { dangerousForm, dangerousStarted, page, reviewForm, unlockForm } from "./approval-ui.ts";
 import { registry } from "./registry.ts";
+import { startName, startSchema, stopName, stopSchema } from "./session-tools.ts";
+
+type DangerousSession = {
+  profile: Profile;
+  until: number;
+  timer: ReturnType<typeof setTimeout>;
+  abort: AbortController;
+};
 
 type Pending = {
   id: string;
@@ -26,6 +34,8 @@ export type ReviewLink = { reviewId: string; url: string };
 // browser POST can resolve the private decision promise.
 export class Reviews {
   private pending?: Pending;
+  private dangerous?: DangerousSession;
+  private autoInFlight = false;
   private revision?: Buffer;
   private current?: { profile: Profile; gate: Gate };
   private display?: (html: string) => void;
@@ -48,35 +58,87 @@ export class Reviews {
       this.close();
       this.revision = revision;
     }
+    if (this.dangerous && Date.now() >= this.dangerous.until) this.stopDangerous();
     if (this.pending && Date.now() >= this.pending.until) this.pending.cancel();
     return true;
+  }
+  dangerousStatus() {
+    if (!this.refresh() || !this.dangerous) return undefined;
+    const { profile, until } = this.dangerous;
+    return { environment: profile.environment, expiresAt: new Date(until).toISOString() };
+  }
+  private stopDangerous() {
+    if (this.pending?.name === startName) this.pending.cancel();
+    const session = this.dangerous;
+    this.dangerous = undefined;
+    if (session) {
+      clearTimeout(session.timer);
+      session.abort.abort();
+    }
+  }
+  private activate(profile: Profile, minutes: number) {
+    const until = Date.now() + minutes * 60_000;
+    const abort = new AbortController();
+    // Interrupt an in-flight API call as soon as the profile is rotated.
+    // Independent checks in refresh() also protect against missed file events.
+    watch(vaultPath(), { persistent: false, signal: abort.signal }, () => {
+      if (!abort.signal.aborted) this.refresh();
+    }).on("error", () => {
+      if (this.dangerous?.abort === abort) this.stopDangerous();
+    });
+    const timer = setTimeout(() => {
+      if (this.dangerous?.timer === timer) this.stopDangerous();
+    }, minutes * 60_000);
+    timer.unref();
+    this.dangerous = { profile, until, timer, abort };
+    return {
+      dangerousMode: true,
+      environment: profile.environment,
+      expiresAt: new Date(until).toISOString(),
+    };
   }
   private gateFor(profile: Profile) {
     if (this.current && isDeepStrictEqual(this.current.profile, profile)) return this.current.gate;
     const api = this.client(profile);
     const gate = new Gate(
       profile,
-      (plan, detail, signal) =>
-        new Promise<boolean>((resolve) => {
+      (plan, detail, signal) => {
+        // An authenticated, time-limited session replaces only the per-call
+        // prompt. The same Gate enforces plans and one-use draft snapshots.
+        if (this.dangerous) return Promise.resolve(!!this.dangerousStatus());
+        return new Promise<boolean>((resolve) => {
           this.nonce = randomUUID();
           this.decide = resolve;
           signal.addEventListener("abort", () => resolve(false), { once: true });
           this.display?.(reviewForm(plan, profile, detail, this.nonce));
-        }),
-      (p, s) => api.execute(p, s),
+        });
+      },
+      (p, s) => {
+        if (!this.refresh() || s.aborted) throw new Failure("Onay artık geçerli değil.");
+        return api.execute(p, s);
+      },
     );
     this.current = { profile, gate };
     return gate;
   }
   cancel(id: string) {
-    if (this.pending?.id === id) this.pending.cancel();
+    if (this.pending?.id !== id) return;
+    if (this.pending.name === startName) this.stopDangerous();
+    else this.pending.cancel();
   }
   close() {
+    this.stopDangerous();
     this.pending?.cancel();
     this.current = undefined;
     this.revision = undefined;
   }
   async call(name: string, args: unknown, ticket?: string): Promise<Result | ReviewLink> {
+    if (name === stopName) {
+      if (ticket !== undefined || !stopSchema.safeParse(args).success)
+        throw new Failure("Oturumu kapatmak için parametre göndermeyin.");
+      this.stopDangerous();
+      return { success: true, data: { dangerousMode: false } };
+    }
     if (!this.refresh())
       throw new Failure(
         "Robom Destek üzerinden API erişimi isteyin. Ardından robom-mcp setup ile kurulumu tamamlayın. Anahtarları sohbette paylaşmayın.",
@@ -102,15 +164,33 @@ export class Reviews {
       if (outcome instanceof Failure) throw outcome;
       return outcome;
     }
-    if (active)
+    const session = this.dangerous;
+    if (session && name === startName)
+      throw new Failure("Dangerous Mode zaten açık. Süreyi uzatmak için önce oturumu kapatın.");
+    if (this.autoInFlight) throw new Failure("Önceki işlem henüz tamamlanmadı.");
+    if (active && !(session && active.name === startName && active.outcome))
       throw new Failure(
         "Bekleyen bir işlem var. Aynı işlemi reviewId ile sürdürün veya sürenin dolmasını bekleyin.",
       );
-    if (!registry.get(name)?.schema.safeParse(args).success) throw new Failure("Geçersiz işlem.");
+    const start = name === startName ? startSchema.safeParse(args).data : undefined;
+    if (!start && (name === startName || !registry.get(name)?.schema.safeParse(args).success))
+      throw new Failure("Geçersiz işlem.");
+    if (session) {
+      this.autoInFlight = true;
+      try {
+        const result = await this.gateFor(session.profile).run(name, args, session.abort.signal);
+        if (!this.refresh() || this.dangerous !== session)
+          throw new Failure("Oturum sona erdi. Tekrar denemeden önce kaydı kontrol edin.");
+        return result;
+      } finally {
+        this.autoInFlight = false;
+      }
+    }
     const id = randomUUID(),
       path = `/review/${randomUUID()}`,
       abort = new AbortController();
     let phase: "login" | "waiting" | "executing" | "done" = "login";
+    let startProfile: Profile | undefined;
     let attempts = 0;
     let execution: Promise<void> | undefined;
     const item: Pending = {
@@ -139,6 +219,14 @@ export class Reviews {
             "default-src 'none'; style-src 'unsafe-inline'; font-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
         })
         .end(html);
+    };
+    const finish = () => {
+      phase = "done";
+      clearTimeout(timer);
+      item.until = Date.now() + TTL;
+      timer = setTimeout(expire, TTL);
+      timer.unref();
+      server.close();
     };
     const server = createServer(async (req, res) => {
       const origin = `http://127.0.0.1:${req.socket.localPort}`;
@@ -181,6 +269,16 @@ export class Reviews {
           }
           if (!valid()) return respond(res, 410, page("<h1>Onay bağlantısı artık geçerli değil.</h1>"));
           phase = "waiting";
+          if (start) {
+            if (profile.environment !== start.environment) {
+              item.outcome = new Failure("Seçilen ortam kayıtlı Robom profiliyle eşleşmiyor.");
+              finish();
+              return respond(res, 403, page("<h1>Ortam eşleşmiyor</h1><p>Dangerous Mode açılmadı.</p>"));
+            }
+            startProfile = profile;
+            this.nonce = randomUUID();
+            return respond(res, 200, dangerousForm(profile, start.minutes, this.nonce));
+          }
           this.display = (html) => respond(res, 200, html);
           execution = this.gateFor(profile)
             .run(name, item.args, abort.signal)
@@ -200,25 +298,42 @@ export class Reviews {
                   400,
                   page("<h1>İşlem başlatılamadı</h1><p>Ayrıntıları sohbetten kontrol et.</p>"),
                 );
-              phase = "done";
-              clearTimeout(timer);
-              item.until = Date.now() + TTL;
-              timer = setTimeout(expire, TTL);
-              timer.unref();
-              server.close();
+              finish();
             });
           return;
         }
-        if (phase === "waiting" && this.nonce && form.get("nonce") === this.nonce && this.decide) {
-          phase = "executing";
-          clearTimeout(timer);
-          item.until = Infinity;
-          item.completion = execution;
+        if (phase === "waiting" && this.nonce && form.get("nonce") === this.nonce) {
           const yes =
             form.get("decision") === "allow" &&
             form.getAll("decision").length === 1 &&
             form.getAll("nonce").length === 1;
           this.nonce = undefined;
+          if (start) {
+            if (
+              !yes ||
+              !startProfile ||
+              form.get("risk") !== "accepted" ||
+              form.getAll("risk").length !== 1 ||
+              this.dangerous
+            ) {
+              item.outcome = new Failure("Dangerous Mode için onay verilmedi.");
+              finish();
+              return respond(
+                res,
+                200,
+                page("<h1>Dangerous Mode açılmadı</h1><p>Her işlem için ayrı onay gerekiyor.</p>"),
+              );
+            }
+            const status = this.activate(startProfile, start.minutes);
+            item.outcome = { success: true, data: status };
+            finish();
+            return respond(res, 200, dangerousStarted(startProfile, status.expiresAt));
+          }
+          if (!this.decide) return respond(res, 403, "");
+          phase = "executing";
+          clearTimeout(timer);
+          item.until = Infinity;
+          item.completion = execution;
           this.decide(yes);
           this.decide = undefined;
           return respond(

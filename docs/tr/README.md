@@ -2,7 +2,7 @@
 
 [Ana sayfa](../../README.md) · [Deutsch](../de/README.md) · [Mimari](../architecture.md) · [Araç listesi](../tool-inventory.json)
 
-**İlk adım Robom Destek’ten API erişimi istemek.** Erişim açıldıktan sonra kurulumu bir kez terminalde yaparsın. Sonrasında işlemleri sohbette istersin ve her birini tarayıcıda ayrı ayrı onaylarsın. Buna fatura aramak ve PDF indirmek de dahil.
+**İlk adım Robom Destek’ten API erişimi istemek.** Erişim açıldıktan sonra kurulumu bir kez terminalde yaparsın. Sonrasında işlemleri sohbette istersin. Normal modda her birini tarayıcıda ayrı ayrı onaylarsın. Buna fatura aramak ve PDF indirmek de dahil.
 
 ## 1. Test anahtarını al
 
@@ -52,14 +52,14 @@ Diğer kurulum komutlarında da `npx robom-mcp@latest` yerine `node dist/cli.js`
 
 Kurulum, kurulu istemcilerin kendi `mcp add` komutlarını kullanır. Mevcut `robom` kaydını korur. İstemci sürümüne göre bağlantının gösterimi değişebilir. Yalnızca belirli istemciler için örneğin `npx robom-mcp@latest setup --clients codex,agy` kullan. `--dry-run` değişiklikleri önceden gösterir. `--clients-only` profil adımını erteler. `--yes` yalnızca istemci kaydını onaylar.
 
-<a href="../diagrams/architecture.html">
+<a href="https://bezata.github.io/robom-mcp/architecture.html">
   <picture>
     <source media="(max-width: 600px)" srcset="../images/architecture-sm.png">
     <img src="../images/architecture.png" alt="Sistem mimarisi">
   </picture>
 </a>
 
-[Sistem mimarisi · HTML olarak aç](../diagrams/architecture.html)
+[Sistem mimarisi · HTML olarak aç](https://bezata.github.io/robom-mcp/architecture.html)
 
 Kurulum varsayılan olarak `sandbox` kullanır. Tek profil etkindir. Canlı ortama geçmek için panelde doğruladığın canlı anahtarı kullan. Kurulumdan önce `ROBOM_ENV=production` ve `ROBOM_PRODUCTION_URL=https://api.robom.com/v1` ayarla. Adres panelde farklıysa devam etme. Mevcut profili değiştirmek için `setup --replace-profile` kullan.
 
@@ -73,20 +73,20 @@ Kurulum varsayılan olarak `sandbox` kullanır. Tek profil etkindir. Canlı orta
 
 İstemci otomatik devam etmezse **“Aynı araç ve parametrelerle, verilen `reviewId` ile sonucu al”** yaz. `approval_required` onay beklendiğini belirtir. `reviewId` sadece aynı çağrıyı sürdürür. Karar için en fazla iki dakika, tamamlanan sonucu bir kez almak için iki dakika daha vardır. Bir MCP sürecinde bekleyen işlemi bitirmeden yenisine geçme.
 
-<a href="../diagrams/approval.html">
+<a href="https://bezata.github.io/robom-mcp/approval.html">
   <picture>
     <source media="(max-width: 600px)" srcset="../images/approval-sm.png">
     <img src="../images/approval.png" alt="Onay akışı">
   </picture>
 </a>
 
-[Onay akışı · HTML olarak aç](../diagrams/approval.html)
+[Onay akışı · HTML olarak aç](https://bezata.github.io/robom-mcp/approval.html)
 
 ## Fatura bul ve indir
 
 > Ocak 2026’daki satış faturalarının ilk 10’unu listele. Numara, müşteri, tutar ve durumu göster. Ben seçene kadar ayrıntıları açma.
 
-`sales.list` için örnek girdi aşağıda. Sonraki sayfa varsa `pages.next_cursor` değerini `cursor` olarak gönder. Her sayfa için yeniden onay gerekir.
+`sales.list` için örnek girdi aşağıda. Sonraki sayfa varsa `pages.next_cursor` değerini `cursor` olarak gönder. Normal modda her sayfa için yeniden onay gerekir.
 
 ```json
 {"issue_date_from":"2026-01-01","issue_date_to":"2026-01-31","limit":10}
@@ -119,6 +119,137 @@ Gelen belgeler için `incoming.list`, `incoming.get` ve `incoming.pdf` kullan. A
 - **Taslak kaydı** cari veya ürün kartlarını değiştirebilir ve stok ayırabilir. `advanced` için `body.payment.due_date` gerekir. Banka hesabı belirtmek tahsilat kaydı oluşturabilir. `sales.updateDraft` tüm satırları değiştirir. Gönderilmeyen satırlar silinir.
 - **Son kontrol** için aynı oturumda `sales.get` çağrısını onayla. Uygun taslakta dönen `snapshot` en çok iki dakika geçerlidir. Başka biri taslağı düzenliyorsa dur. Son değişiklikten sonra ayrıntıları yeniden al. Önizleme Robom’daki kaydı kilitlemez.
 - **Resmileştirme** ayrı bir karardır. `sales.issue` için aynı `id` ve taze `snapshot` gerekir. Canlı ortamda işlem kontör harcar ve GİB’e bildirim yapar. `formalizing` işlem sürüyor demektir. Yeniden göndermeden `sales.get` ile durumu izle.
+
+## Dangerous Mode · Süreli otomatik onay
+
+**Varsayılan olarak kapalıdır.** Yerel `stdio` bağlantısında `session.startDangerous` ile etkin profilin ortamını (`sandbox` veya `production`) ve 1–15 dakika arasında bir süre seç. Tarayıcıda hesabı, ortamı ve süreyi kontrol et. Yerel parolanı girip risk kutusunu işaretleyerek oturumu başlat. Sohbetteki istek tek başına yetki vermez.
+
+> [!WARNING]
+> Süre boyunca aynı MCP sürecini paylaşan **tüm sohbetlerin tüm Robom işlemleri** otomatik onaylanır. Yazdığın görev asistana talimat verir, araç yetkisini sınırlamaz. Canlı ortamda gerçek fatura kesilebilir, GİB’e bildirim yapılabilir, kontör harcanabilir, belge iptal edilebilir, kayıt silinebilir veya ödeme ve tahsilat kaydedilebilir.
+
+**Örnek istem**
+
+> Robom’da sandbox ortamında 3 dakikalık Dangerous Mode başlat. Önce riski açıkla ve onay bağlantısını bana göster. Ben etkinleştirince yalnızca bu ayın satış faturalarını listele. Bitince veya hata olursa `session.stopDangerous` ile kapat.
+
+İstemci destekliyorsa `robom-dangerous-mode` şablonunu `{"environment":"sandbox","minutes":"3","task":"Bu ayın satış faturalarını listele."}` ile çağır. Resmileştirme için güncel `sales.get` önizlemesi hâlâ gerekir.
+
+Oturumu hemen sonlandırmak için **“Dangerous Mode’u kapat”** yaz ve `session.stopDangerous` sonucunu kontrol et. Süre dolduğunda, profil değiştiğinde veya MCP süreci kapandığında otomatik onay sona erer. Tarayıcı sekmesini kapatmak oturumu sonlandırmaz. Gönderilmiş işlemler geri alınmaz. HTTP bağlantısında her işlem ayrı onay ister.
+
+## İşlem akışları
+
+[İlk kurulum](https://bezata.github.io/robom-mcp/setup.html) · [Sistem mimarisi](https://bezata.github.io/robom-mcp/architecture.html) · [Tek seferlik onay](https://bezata.github.io/robom-mcp/approval.html) · [Fatura bulma ve PDF indirme](https://bezata.github.io/robom-mcp/retrieval.html) · [Taslak hazırlama](https://bezata.github.io/robom-mcp/draft.html) · [Faturayı resmileştirme](https://bezata.github.io/robom-mcp/issue.html) · [Gelen faturaları inceleme](https://bezata.github.io/robom-mcp/incoming.html) · [Tahsilat takibi](https://bezata.github.io/robom-mcp/collections.html) · [Sürüm ve VirusTotal taraması](https://bezata.github.io/robom-mcp/release.html) · [Dangerous Mode ve oturumu kapatma](https://bezata.github.io/robom-mcp/dangerous.html)
+
+<details>
+<summary>İlk kurulum</summary>
+
+[İlk kurulum · HTML ↗](https://bezata.github.io/robom-mcp/setup.html)
+
+<a href="https://bezata.github.io/robom-mcp/setup.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/setup-sm.png">
+    <img src="../images/setup.png" alt="İlk kurulum">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Fatura bulma ve PDF indirme</summary>
+
+[Fatura bulma ve PDF indirme · HTML ↗](https://bezata.github.io/robom-mcp/retrieval.html)
+
+<a href="https://bezata.github.io/robom-mcp/retrieval.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/retrieval-sm.png">
+    <img src="../images/retrieval.png" alt="Fatura bulma ve PDF indirme">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Taslak hazırlama</summary>
+
+[Taslak hazırlama · HTML ↗](https://bezata.github.io/robom-mcp/draft.html)
+
+<a href="https://bezata.github.io/robom-mcp/draft.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/draft-sm.png">
+    <img src="../images/draft.png" alt="Taslak hazırlama">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Faturayı resmileştirme</summary>
+
+[Faturayı resmileştirme · HTML ↗](https://bezata.github.io/robom-mcp/issue.html)
+
+<a href="https://bezata.github.io/robom-mcp/issue.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/issue-sm.png">
+    <img src="../images/issue.png" alt="Faturayı resmileştirme">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Gelen faturaları inceleme</summary>
+
+[Gelen faturaları inceleme · HTML ↗](https://bezata.github.io/robom-mcp/incoming.html)
+
+<a href="https://bezata.github.io/robom-mcp/incoming.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/incoming-sm.png">
+    <img src="../images/incoming.png" alt="Gelen faturaları inceleme">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Tahsilat takibi</summary>
+
+[Tahsilat takibi · HTML ↗](https://bezata.github.io/robom-mcp/collections.html)
+
+<a href="https://bezata.github.io/robom-mcp/collections.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/collections-sm.png">
+    <img src="../images/collections.png" alt="Tahsilat takibi">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Sürüm ve VirusTotal taraması</summary>
+
+[Sürüm ve VirusTotal taraması · HTML ↗](https://bezata.github.io/robom-mcp/release.html)
+
+<a href="https://bezata.github.io/robom-mcp/release.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/release-sm.png">
+    <img src="../images/release.png" alt="Sürüm ve VirusTotal taraması">
+  </picture>
+</a>
+
+</details>
+
+<details>
+<summary>Dangerous Mode ve oturumu kapatma</summary>
+
+[Dangerous Mode ve oturumu kapatma · HTML ↗](https://bezata.github.io/robom-mcp/dangerous.html)
+
+<a href="https://bezata.github.io/robom-mcp/dangerous.html">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/dangerous-sm.png">
+    <img src="../images/dangerous.png" alt="Dangerous Mode ve oturumu kapatma">
+  </picture>
+</a>
+
+</details>
 
 ## Sorun giderme
 

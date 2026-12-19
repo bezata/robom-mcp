@@ -16,7 +16,7 @@ export class Gate {
     private profile: Profile,
     private prompt: Prompt,
     private execute: Execute,
-    private now = Date.now,
+    private now = () => Date.now(),
   ) {}
   async run(name: string, input: unknown, signal: AbortSignal): Promise<Result> {
     if (this.active) throw new Failure("Başka bir işlem onay bekliyor.");
@@ -41,6 +41,7 @@ export class Gate {
       if (p.operation === "write") this.snapshots.clear();
       if (name === "sales.get") this.snapshots.delete(p.id);
       const result = await this.execute(p, signal);
+      signal.throwIfAborted();
       if (name === "sales.get") {
         const draft = reviewableDraft.safeParse(result.data);
         if (result.success === true && draft.success && String(draft.data.id) === p.id) {
