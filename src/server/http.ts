@@ -7,7 +7,7 @@ import { Reviews } from "./reviews.ts";
 export function httpServer(bearer: string) {
   if (!/^[\w.-]{32,256}$/.test(bearer))
     throw new Error("ROBOM_HTTP_TOKEN için en az 32 rastgele karakter belirleyin.");
-  const reviews = new Reviews();
+  const reviews = new Reviews(undefined, "http");
   const handle = toNodeHandler(
     createMcpHandler(() => createServer(reviews, "http")),
     { maxRequestBodySize: 524288 },

@@ -127,7 +127,24 @@ Gelen belgeler için `incoming.list`, `incoming.get` ve `incoming.pdf` kullan. A
 > [!WARNING]
 > Süre boyunca aynı MCP sürecini paylaşan **tüm sohbetlerin tüm Robom işlemleri** otomatik onaylanır. Yazdığın görev asistana talimat verir, araç yetkisini sınırlamaz. Canlı ortamda gerçek fatura kesilebilir, GİB’e bildirim yapılabilir, kontör harcanabilir, belge iptal edilebilir, kayıt silinebilir veya ödeme ve tahsilat kaydedilebilir.
 
-**Örnek istem**
+### Ajanın başlatmasına izin ver
+
+1. Normal bir işlem için açtığın [onay ekranında](../images/agent-permission.png) **Ajan izni · İsteğe bağlı** bölümünü genişlet. En uzun oturum süresini seç, **Ajana tek kullanımlık izin ver** kutusunu işaretle ve **Onayla ve izin ver** düğmesine bas.
+2. İşlem başarıyla tamamlanıp sonuç alındığında izin hazırdır. Otomatik onay hâlâ kapalıdır. Ajanın başlatmasını istiyorsan görev, ortam ve süreyi açıkça yaz.
+
+> Robom’da sandbox ortamında 3 dakikalık Dangerous Mode’u sen başlat. Önce riski bildir. Yalnızca bu ayın satış faturalarını listele. İş bitince veya hata olursa oturumu kapat.
+
+Ajan `session.startDangerous` aracını şu bilgilerle çağırabilir. Aynı değerleri `robom-dangerous-mode` istem şablonunda kullanırken `minutes` alanını `"3"` olarak gönder.
+
+```json
+{"activation":"agent","environment":"sandbox","minutes":3,"task":"Bu ayın satış faturalarını listele."}
+```
+
+İzin, aynı profil ve MCP sürecinde **15 dakika içindeki bir sonraki araç çağrısı** için geçerlidir. Aynı süreci paylaşan başka bir sohbet de izni kullanabilir. MCP sohbet mesajının kaynağını doğrulayamaz. Yalnızca güvendiğin bir istemcide bu izni ver.
+
+Kapsama uyan çağrı ikinci bir tarayıcı onayı olmadan oturumu başlatır. Ortam veya süre sınırı uyuşmazsa istek reddedilir. Başka bir işlem izni tüketir. Kullanılabilir izin yoksa ajan normal tarayıcı onayını ister. `session.stopDangerous` kullanılmamış izni de iptal eder. Göreve başlamak için sonuçta `data.dangerousMode` değerinin `true` olmasını bekle.
+
+### Tarayıcıda kendin başlat
 
 > Robom’da sandbox ortamında 3 dakikalık Dangerous Mode başlat. Önce riski açıkla ve onay bağlantısını bana göster. Ben etkinleştirince yalnızca bu ayın satış faturalarını listele. Bitince veya hata olursa `session.stopDangerous` ile kapat.
 

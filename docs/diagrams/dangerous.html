@@ -25,27 +25,27 @@
       </nav>
     </header>
     <h1><span lang="tr">Tehlikeli Mod</span><span lang="de">Gefahrenmodus</span></h1>
-    <p class="intro"><span lang="tr">Varsayılan olarak her işlemi ayrı onaylarsın. Tehlikeli Mod, seçilen süre boyunca tüm işlemleri otomatik onaylar.</span><span lang="de">Standardmäßig gibst du jeden Vorgang einzeln frei. Der Gefahrenmodus bestätigt für die gewählte Dauer alle Vorgänge automatisch.</span></p>
+    <p class="intro"><span lang="tr">Varsayılan olarak her işlemi ayrı onaylarsın. Yalnızca stdio’da açılan Tehlikeli Mod, seçilen süre boyunca tüm API işlemlerini otomatik onaylar.</span><span lang="de">Standardmäßig gibst du jeden Vorgang einzeln frei. Der Gefahrenmodus ist nur über stdio verfügbar und bestätigt während der gewählten Dauer alle API-Aufrufe automatisch.</span></p>
     <aside class="note risk"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20Zm-4-10h8"/></svg><div><span lang="tr"><strong>Canlı fatura kesme, iptal ve silme de otomatik onaylanır.</strong> Aynı stdio sürecini paylaşan diğer sohbetler de etkilenebilir.</span><span lang="de"><strong>Auch das Ausstellen echter Rechnungen, Stornieren und Löschen wird automatisch freigegeben.</strong> Das kann alle Chats im selben stdio-Prozess betreffen.</span></div></aside>
     <div class="map stages">
       <section class="card">
         <span class="icon">01</span>
-        <h2><span lang="tr">Ortamı ve süreyi seç</span><span lang="de">Umgebung und Dauer wählen</span></h2>
-        <p><span lang="tr">Yalnızca stdio üzerinden 1–15 dakika seç. Açıkça belirttiğin sandbox veya production ortamı, şifreli profilinle eşleşmeli.</span><span lang="de">Wähle über stdio eine Dauer von 1 bis 15 Minuten und ausdrücklich sandbox oder production. Die Umgebung muss zum verschlüsselten Profil passen.</span></p>
-        <code>session.startDangerous</code>
+        <h2><span lang="tr">Tek kullanımlık izin</span><span lang="de">Einmalige Erlaubnis</span></h2>
+        <p><span lang="tr">Normal bir işlemde istersen <strong>“Ajana tek kullanımlık izin ver”</strong> seçeneğini işaretle. Azami süreyi 1–15 dakika olarak belirle. İzin, onayladığın işlem başarıyla tamamlanınca geçerli olur.</span><span lang="de">Bei einer normalen Freigabe kannst du <strong>„Ajana tek kullanımlık izin ver“</strong> wählen. Lege die Höchstdauer auf 1–15 Minuten fest. Die Erlaubnis gilt erst nach erfolgreichem Abschluss des freigegebenen Vorgangs.</span></p>
+        <code>stdio · sandbox / production</code>
       </section>
       <div class="arrow" aria-hidden="true"></div>
       <section class="card primary">
         <span class="icon">02</span>
-        <h2><span lang="tr">Tarayıcıda etkinleştir</span><span lang="de">Im Browser aktivieren</span></h2>
-        <p><span lang="tr">Yerel parolanı gir, riskleri kabul ettiğini belirten kutuyu işaretle ve etkinleştirmeyi onayla. Taslaklarda sales.get önizleme kontrolü sürer.</span><span lang="de">Gib dein lokales Passwort ein, bestätige das Risiko per Kontrollkästchen und gib die Aktivierung frei. Bei Entwürfen bleibt die Snapshot-Prüfung über sales.get aktiv.</span></p>
-        <code>Dangerous Mode</code>
+        <h2><span lang="tr">Oturumu başlatmayı iste</span><span lang="de">Start ausdrücklich anfordern</span></h2>
+        <p><span lang="tr">Açık talebin üzerine ajan 15 dakika içinde bir sonraki çağrıda görevi, profil ortamını ve süreyi iletir. Geçerli izinle oturum ek tarayıcı onayı olmadan hemen açılır. Aksi halde tarayıcıda parolanı girip risk uyarısını işaretleyerek onay ver.</span><span lang="de">Als nächsten Vorgang innerhalb von 15 Minuten übermittelt der Agent Aufgabe, Profilumgebung und zulässige Dauer. Mit gültiger Erlaubnis startet die Sitzung sofort ohne erneute Browserfreigabe. Sonst musst du im Browser dein Passwort eingeben, den Risikohinweis abhaken und den Start bestätigen.</span></p>
+        <code>session.startDangerous<br>activation: "agent"<br>task · environment · minutes</code>
       </section>
       <div class="arrow" aria-hidden="true"></div>
       <section class="card green">
         <span class="icon">03</span>
-        <h2><span lang="tr">Normal moda dön</span><span lang="de">Standardmodus herstellen</span></h2>
-        <p><span lang="tr">İstediğin an oturumu sonlandır. Süre dolduğunda veya süreç kapandığında da otomatik onay sona erer.</span><span lang="de">Beende die Sitzung jederzeit. Die automatische Freigabe endet auch bei Zeitablauf oder wenn der Prozess beendet wird.</span></p>
+        <h2><span lang="tr">İzni veya oturumu durdur</span><span lang="de">Erlaubnis oder Sitzung beenden</span></h2>
+        <p><span lang="tr">Bir sonraki işlem izni tüketir. Durdurma, profil değişikliği veya sürenin dolması da izni siler. Oturumu iş bitince durdur. Süre dolduğunda veya süreç kapandığında otomatik onay sona erer. Resmileştirme için güncel sales.get önizlemesi gerekir.</span><span lang="de">Der nächste Vorgang verbraucht die Erlaubnis. Stopp, Profilwechsel oder Fristablauf löschen sie ebenfalls. Beende die Sitzung nach der Aufgabe. Die automatische Freigabe endet auch bei Zeitablauf oder Prozessende. Die Ausstellung erfordert weiterhin eine aktuelle Vorschau über sales.get.</span></p>
         <code>session.stopDangerous</code>
       </section>
     </div>

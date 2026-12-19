@@ -43,13 +43,14 @@ const obj = (v: unknown): Record<string, unknown> =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 const row = (key: string, value: unknown) =>
   `<div class="row"><span>${esc(key)}</span><b>${esc(value)}</b></div>`;
-export function dangerousForm(profile: Profile, minutes: number, nonce: string) {
+export function dangerousForm(profile: Profile, minutes: number, nonce: string, task?: string) {
   const live = profile.environment === "production";
   return page(
     `<div class="danger-heading">${info} Yüksek risk</div>
     <h1>Dangerous Mode</h1>
     <p>Bu süre boyunca bu MCP sürecini kullanan tüm sohbetlerde, her işlem otomatik onaylanır.</p>
     <section class="receipt inside">${row("Firma etiketi", profile.company)}${row("Ortam", live ? "Canlı · production" : "Test · sandbox")}${row("Süre", `${minutes} dakika`)}</section>
+    ${task ? `<div class="task"><small>İstenen görev</small><p>${esc(task)}</p><p>Görev açıklaması araç yetkilerini sınırlamaz.</p></div>` : ""}
     <div class="warning-block"><strong>${live ? "Gerçek fatura kesilebilir." : "Test kayıtların değişebilir."}</strong>
     ${live ? "GİB’e bildirim yapılabilir ve kontör harcanabilir." : ""} Fatura iptali, kayıt silme, ödeme ve tahsilat işlemleri için tekrar onay istenmez. Veriler istemciyle paylaşılabilir.</div>
     <p>Süre dolmadan kapatmak için aynı sohbette “Dangerous Mode’u durdur” yaz. Kapatmak gönderilmiş işlemleri geri almaz.</p>
@@ -142,7 +143,26 @@ function warning(p: Plan, live: boolean) {
           : "Bu onay yalnızca gösterilen kayıt işlemi için geçerli.";
   }
 }
-export function reviewForm(p: Plan, profile: Profile, preview: string | undefined, nonce: string) {
+function agentPermission(live: boolean) {
+  const options = Array.from(
+    { length: 15 },
+    (_, i) => `<option value="${i + 1}"${i === 2 ? " selected" : ""}>${i + 1} dk</option>`,
+  ).join("");
+  return `<details class="delegate"><summary>Ajan izni · İsteğe bağlı ${down}</summary>
+    <div class="warning-block"><strong>Dangerous Mode · Yüksek risk</strong>
+    İlk işlem başarılı olursa bu süreci kullanan herhangi bir sohbet, 15 dakika içinde bir sonraki çağrıda otomatik onayı başlatabilir.
+    ${live ? "Canlıda gerçek fatura kesilebilir ve GİB’e bildirim yapılabilir." : "Test verileri değişebilir."} İptal, silme ve ödeme dahil tüm işlemler için geçerlidir.</div>
+    <label class="limit">En uzun oturum<select name="maxMinutes">${options}</select></label>
+    <label class="risk"><input type="checkbox" name="delegate" value="once" autocomplete="off"><span>Ajana tek kullanımlık izin ver</span></label>
+  </details>`;
+}
+export function reviewForm(
+  p: Plan,
+  profile: Profile,
+  preview: string | undefined,
+  nonce: string,
+  allowDelegate = true,
+) {
   const live = profile.environment === "production";
   const raw = [
     p.name,
@@ -164,9 +184,11 @@ export function reviewForm(p: Plan, profile: Profile, preview: string | undefine
  ${preview ? invoiceSummary(preview, p.id) : `<section class="receipt inside">${row("İşlem", p.operation === "read" ? "Okuma" : "Yazma")}${p.id ? row("Kayıt numarası", p.id) : ""}${general}${row("Araç", p.name)}</section>`}
  <div class="notice ${live && p.operation === "write" ? "danger" : ""}">${info}<span>${esc(warning(p, live))}</span></div>
  <details ${!preview && (p.body || p.params !== "{}" || p.pdf) ? "open" : ""}><summary>İşlem ayrıntıları ${down}</summary><pre>${esc(raw)}</pre></details>
- <form method="post" class="actions"><input type="hidden" name="nonce" value="${esc(nonce)}">
+ <form method="post" autocomplete="off"><input type="hidden" name="nonce" value="${esc(nonce)}">
+ ${allowDelegate ? agentPermission(live) : ""}
+ <div class="actions">
  <button type="submit" name="decision" value="deny">Reddet</button>
- <button type="submit" name="decision" value="allow">${check} Bir kez onayla</button></form>`,
+ <button type="submit" name="decision" value="allow">${check}<span class="single">Bir kez onayla</span><span class="delegated">Onayla ve izin ver</span></button></div></form>`,
     profile.environment,
   );
 }

@@ -29,7 +29,7 @@ export function help() {
     robom-mcp setup --clients codex,claude,gemini,agy
     robom-mcp setup --clients-only --yes
 
-  ${dim("--yes yalnızca kurulumu onaylar. Dangerous Mode sadece tarayıcıdan açılır.")}
+  ${dim("--yes yalnızca kurulumu onaylar. Ajanın başlatması için tek kullanımlık izin gerekir.")}
 `);
 }
 export async function confirm() {

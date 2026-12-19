@@ -31,7 +31,11 @@ Robom MCP, [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-0
 
 [Dangerous Mode akışını aç](https://bezata.github.io/robom-mcp/dangerous.html) · [Tüm akışlar](https://bezata.github.io/robom-mcp/)
 
-Envanterdeki `approval: "always"` normal modun kuralıdır. `stdio` üzerinde `session.startDangerous` her defasında ayrı bir tarayıcı kararı gerektirir. Yerel parola, açık risk kabulü ve profille eşleşen ortam zorunludur. Etkinleştirme anından itibaren 1–15 dakika boyunca aynı süreçteki **bütün sohbetler** o profilin tüm işlemlerini otomatik onayla gerçekleştirebilir. `robom-dangerous-mode` istemi görev sınırlarını asistana bildirir. Bu sınırları sunucu uygulamaz.
+Envanterdeki `approval: "always"` normal modun kuralıdır. `stdio` üzerinde `session.startDangerous` varsayılan olarak ayrı bir tarayıcı kararı gerektirir. Yerel parola, açık risk kabulü ve profille eşleşen ortam zorunludur. Etkinleştirme anından itibaren 1–15 dakika boyunca aynı süreçteki **bütün sohbetler** o profilin tüm işlemlerini otomatik onayla gerçekleştirebilir. `robom-dangerous-mode` istemi görev sınırlarını asistana bildirir. Bu sınırları sunucu uygulamaz.
+
+Kullanıcı normal bir tarayıcı onayında isteğe bağlı olarak ajana tek kullanımlık izin verebilir. Başarılı sonucun `reviewId` ile alınması üzerine `agentGrant` etkin ortamı, en uzun oturum süresini ve iznin bitiş zamanını gösterir. İzin süreç belleğinde, tarayıcı kararından sonraki 15 dakika içinde yalnızca sıradaki araç çağrısında kullanılabilir. Aynı işlem sırasında iki çağrı gelirse izin ilk çağrıda tüketilir. Reddedilen veya başarısız bir işlem izin oluşturmaz.
+
+Kullanıcının açık talebi üzerine ajan `session.startDangerous` aracına `activation: "agent"`, `task`, `environment` ve `minutes` ile başvurur. İzin geçerliyse `startedBy: "agent"` döner. Ortam veya süre sınırı uyuşmazsa çağrı reddedilir. İzin yoksa kullanıcıya görev ve riskleri içeren tarayıcı ekranı sunulur. Sunucu, sohbet metninin kaynağını doğrulayamaz. İstemciye verilen görev, yetkileri daraltmaz. `session.stopDangerous` kullanılmamış ajan iznini de iptal eder.
 
 `session.stopDangerous`, süre sonu, profil değişikliği veya süreç kapanışı yetkiyi sonlandırır. Süre uzatmak için yeni bir kullanıcı kararı gerekir. Sekmeyi kapatmak yetkiyi kaldırmaz. İletilmiş istekler geri alınamaz. Şema, modül ve resmileştirme önizlemesi kontrolleri iki modda da uygulanır. HTTP bağlantısında süreli oturum araçları ve istemi sunulmaz.
 

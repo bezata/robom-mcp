@@ -69,7 +69,7 @@
         <span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2Zm-2 5h18M7 6.5h.4M9 14l2 2 4-4"/></svg></span>
         <h2><span lang="tr">Tarayıcıda incele</span><span lang="de">Im Browser prüfen</span></h2>
         <p><span lang="tr">Bağlantıyı aynı bilgisayarda aç. Yerel onay parolanı gir.</span><span lang="de">Öffne den Link auf demselben Rechner und gib dein lokales Freigabepasswort ein.</span></p>
-        <p class="action"><span lang="tr">Hesabı, ortamı ve filtreleri kontrol et.</span><span lang="de">Prüfe Konto, Umgebung und Filter.</span></p>
+        <p class="action"><span lang="tr">Hesabı, ortamı ve filtreleri kontrol et. Yalnızca stdio’da istersen <a href="dangerous.html">Tehlikeli Mod</a> için “Ajana tek kullanımlık izin ver” seçeneğini işaretleyip azami süreyi belirle (1–15 dakika).</span><span lang="de">Prüfe Konto, Umgebung und Filter. Nur bei stdio kannst du dem Agenten optional den einmaligen Start des <a href="dangerous.html#de">Gefahrenmodus</a> erlauben und die Höchstdauer festlegen (1–15 Minuten).</span></p>
         <small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20ZM12 6v6l4 2"/></svg><span lang="tr">En fazla 120 saniye</span><span lang="de">Höchstens 120 Sekunden</span></small>
       </section>
       <div class="fork" aria-hidden="true"></div>
@@ -77,12 +77,12 @@
         <section class="card green">
           <span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span>
           <h2><span lang="tr">Onaylarsan</span><span lang="de">Bei Freigabe</span></h2>
-          <p><span lang="tr">MCP isteği Robom’a bir kez gönderir. Sonucu sohbette görürsün.</span><span lang="de">MCP sendet die Anfrage einmal an Robom. Das Ergebnis erscheint im Chat.</span></p>
+          <p><span lang="tr">Sonucu sohbette görürsün. Seçtiğin izin yalnızca işlem başarılıysa geçerlidir. Ajanın oturumu açması için 15 dakika içinde bir sonraki işlem olarak bunu açıkça istemen gerekir.</span><span lang="de">Das Ergebnis erscheint im Chat. Die optionale Erlaubnis gilt nur bei Erfolg. Fordere den Start durch den Agenten ausdrücklich als nächsten Vorgang innerhalb von 15 Minuten an.</span></p>
         </section>
         <section class="card stop">
           <span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20Zm-4-10h8"/></svg></span>
           <h2><span lang="tr">Reddedersen</span><span lang="de">Bei Ablehnung</span></h2>
-          <p><span lang="tr">İşlem durur. Süre dolduğunda da Robom’a istek gönderilmez.</span><span lang="de">Der Vorgang endet. Auch bei Zeitablauf geht keine Anfrage an Robom.</span></p>
+          <p><span lang="tr">İşlem durur. Ret veya süre aşımında Robom’a istek gönderilmez ve ajana izin verilmez.</span><span lang="de">Bei Ablehnung oder Zeitablauf geht keine Anfrage an Robom. Der Agent erhält keine Erlaubnis.</span></p>
         </section>
       </div>
     </div>

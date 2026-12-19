@@ -41,6 +41,7 @@ it.runIf(chrome)(
       const id = "42";
       const read = (await reviews.call("sales.get", { id })) as ReviewLink;
       await visit(read);
+      expect(await page.locator("input[name=delegate]").isChecked()).toBe(false);
       expect(calls).toEqual([]);
       await page.locator("button[value=allow]").click();
       const { snapshot } = (await reviews.call("sales.get", { id }, read.reviewId)) as {
@@ -51,7 +52,7 @@ it.runIf(chrome)(
       await visit(issue);
       expect(await page.locator(".total").innerText()).toContain("120,00");
       expect(await page.locator(".receiver").innerText()).toContain("Örnek Alıcı");
-      await page.locator("summary").click();
+      await page.locator("summary").first().click();
       for (const width of [320, 390, 1024]) {
         await page.setViewportSize({ width, height: 844 });
         expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
@@ -80,7 +81,26 @@ it.runIf(chrome)(
       await reviews.call("company.get", {});
       expect(calls).toEqual(["sales.get", "sales.issue", "company.get"]);
       await reviews.call("session.stopDangerous", {});
-      expect(await reviews.call("company.get", {})).toHaveProperty("reviewId");
+      const grant = (await reviews.call("company.get", {})) as ReviewLink;
+      await visit(grant);
+      await page.locator(".delegate summary").click();
+      await page.locator("select[name=maxMinutes]").selectOption("4");
+      await page.locator("input[name=delegate]").check();
+      for (const width of [320, 390, 1024]) {
+        await page.setViewportSize({ width, height: 844 });
+        expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
+      }
+      await page.getByText("Onayla ve izin ver").click();
+      expect(await reviews.call("company.get", {}, grant.reviewId)).toMatchObject({
+        agentGrant: { environment: "sandbox", maxMinutes: 4 },
+      });
+      expect(reviews.dangerousStatus()).toBeUndefined();
+      const delegated = { ...args, activation: "agent", task: "Listele" };
+      expect(await reviews.call("session.startDangerous", delegated)).toMatchObject({
+        data: { dangerousMode: true, startedBy: "agent" },
+      });
+      await reviews.call("session.stopDangerous", {});
+      expect(await reviews.call("session.startDangerous", delegated)).toHaveProperty("reviewId");
     } finally {
       reviews.close();
       await browser?.close();

@@ -69,7 +69,10 @@ async function activate(minutes = 5) {
   expect((await request.post(request.form)).status).toBe(200);
   const state = reviews.dangerousStatus();
   expect(state?.environment).toBe(account.environment);
-  expect(await request.collect()).toEqual({ success: true, data: { dangerousMode: true, ...state } });
+  expect(await request.collect()).toEqual({
+    success: true,
+    data: { dangerousMode: true, startedBy: "browser", ...state },
+  });
   await expect(request.collect()).rejects.toThrow();
   expect(execute).not.toHaveBeenCalled();
   return state;
@@ -192,5 +195,180 @@ it("retains the independent 120 second draft deadline", async () => {
   vi.spyOn(Date, "now").mockReturnValue(Date.now() + TTL);
   await expect(reviews.call("sales.issue", { id: "42", snapshot })).rejects.toThrow("güncel");
   expect(reviews.dangerousStatus()).toBeDefined();
+  expect(execute).toHaveBeenCalledOnce();
+});
+
+const delegatedStart = () => ({
+  activation: "agent",
+  task: "Seçtiğim satış faturalarını listele.",
+  environment: account.environment,
+  minutes: 3,
+});
+
+async function companyReview() {
+  saveProfile(account, pass);
+  const { url, reviewId } = (await reviews.call("company.get", {})) as ReviewLink;
+  const post = (body: URLSearchParams) =>
+    fetch(url, {
+      method: "POST",
+      headers: { Origin: new URL(url).origin },
+      body,
+    });
+  const login = await post(new URLSearchParams({ pass }));
+  expect(login.status).toBe(200);
+  const html = await login.text();
+  const nonce = html.match(/name="nonce" value="([^"]+)"/)?.[1] ?? "";
+  expect(nonce).toBeTruthy();
+  const form = new URLSearchParams({ nonce, decision: "allow", delegate: "once", maxMinutes: "3" });
+  const collect = () => reviews.call("company.get", {}, reviewId);
+  return { form, post, collect, reviewId };
+}
+
+async function grantOnce() {
+  const request = await companyReview();
+  const approvedAt = Date.now();
+  const clock = vi.spyOn(Date, "now").mockReturnValue(approvedAt);
+  expect((await request.post(request.form)).status).toBe(200);
+  clock.mockReturnValue(approvedAt + 3000);
+  const grant = {
+    environment: account.environment,
+    maxMinutes: 3,
+    expiresAt: new Date(approvedAt + 15 * 60_000).toISOString(),
+  };
+  expect(await request.collect()).toMatchObject({ success: true, agentGrant: grant });
+  expect(execute).toHaveBeenCalledOnce();
+  expect(reviews.dangerousStatus()).toBeUndefined();
+  return { clock, approvedAt };
+}
+
+async function expectManualStart(instance = reviews) {
+  const result = await instance.call(startName, delegatedStart());
+  expect(result).toMatchObject({
+    reviewId: expect.any(String),
+    url: expect.stringMatching(/^http:\/\/127\.0\.0\.1:/),
+  });
+  expect(instance.dangerousStatus()).toBeUndefined();
+  instance.cancel(String(result.reviewId));
+}
+
+it.each(["sandbox", "production"] as const)(
+  "lets the agent use a single explicit grant in %s, without activating it at grant time",
+  async (environment) => {
+    account = {
+      ...account,
+      environment,
+      base: environment === "production" ? "https://api.robom.com/v1" : profile.base,
+    };
+    const { clock, approvedAt } = await grantOnce();
+    const startedAt = approvedAt + 5 * 60_000;
+    clock.mockReturnValue(startedAt);
+    const started = await reviews.call(startName, delegatedStart());
+    expect(started).toMatchObject({
+      success: true,
+      data: { dangerousMode: true, startedBy: "agent", environment },
+    });
+    expect(started).not.toHaveProperty("reviewId");
+    expect(reviews.dangerousStatus()).toEqual({
+      environment,
+      expiresAt: new Date(startedAt + 3 * 60_000).toISOString(),
+    });
+    expect(execute).toHaveBeenCalledOnce();
+    await expect(reviews.call(startName, delegatedStart())).rejects.toThrow();
+    expect(await reviews.call("sales.list", {})).toMatchObject({ success: true });
+    expect(execute).toHaveBeenCalledTimes(2);
+    clock.mockReturnValue(startedAt + 3 * 60_000);
+    await expectManualStart();
+  },
+);
+
+it.each(["no grant", "expired grant", "stop", "intervening call", "other instance", "profile rotation"])(
+  "requires a browser for an agent start after %s",
+  async (scenario) => {
+    if (scenario === "no grant") saveProfile(account, pass);
+    else {
+      const { clock, approvedAt } = await grantOnce();
+      if (scenario === "expired grant") clock.mockReturnValue(approvedAt + 15 * 60_000);
+      if (scenario === "stop") await reviews.call(stopName, {});
+      if (scenario === "intervening call") {
+        const pending = await reviews.call("company.get", {});
+        expect(pending).toHaveProperty("reviewId");
+        reviews.cancel(String(pending.reviewId));
+      }
+      if (scenario === "profile rotation")
+        saveProfile({ ...account, clientId: crypto.randomUUID() }, pass);
+      if (scenario === "other instance") {
+        const second = new Reviews(() => ({ execute }));
+        try {
+          await expectManualStart(second);
+        } finally {
+          second.close();
+        }
+        return;
+      }
+    }
+    await expectManualStart();
+  },
+);
+
+it.each([{ environment: "production" }, { minutes: 4 }])(
+  "refuses and consumes a grant outside its limits (%o)",
+  async (invalid) => {
+    await grantOnce();
+    await expect(reviews.call(startName, { ...delegatedStart(), ...invalid })).rejects.toThrow();
+    await expectManualStart();
+    expect(execute).toHaveBeenCalledOnce();
+  },
+);
+
+it("requires an explicit nonblank task for agent activation", async () => {
+  saveProfile(account, pass);
+  const args = { environment: account.environment, minutes: 3, activation: "agent" };
+  await expect(reviews.call(startName, args)).rejects.toThrow();
+  await expect(reviews.call(startName, { ...args, task: "  \t  " })).rejects.toThrow();
+  expect(reviews.dangerousStatus()).toBeUndefined();
+  expect(execute).not.toHaveBeenCalled();
+});
+
+it.each([
+  "unchecked",
+  "duplicate consent",
+  "duplicate duration",
+  "invalid duration",
+  "deny",
+  "error",
+  "stop before decision",
+  "stop before result",
+])("never grants delegated access on %s", async (scenario) => {
+  const { form, post, collect } = await companyReview();
+  if (scenario === "unchecked") form.delete("delegate");
+  if (scenario === "duplicate consent") form.append("delegate", "once");
+  if (scenario === "duplicate duration") form.append("maxMinutes", "3");
+  if (scenario === "invalid duration") form.set("maxMinutes", "16");
+  if (scenario === "deny") form.set("decision", "deny");
+  if (scenario === "error") execute.mockRejectedValueOnce(new Error("synthetic failure"));
+  const pending = Promise.withResolvers<typeof details>();
+  if (scenario === "stop before result") execute.mockImplementationOnce(() => pending.promise);
+  if (scenario === "stop before decision") await reviews.call(stopName, {});
+  expect((await post(form)).status).toBe(200);
+  if (scenario === "stop before result") {
+    expect(execute).toHaveBeenCalledOnce();
+    await reviews.call(stopName, {});
+    pending.resolve(details);
+  }
+  if (scenario === "deny" || scenario === "error") await expect(collect()).rejects.toThrow();
+  else expect(await collect()).toEqual(details);
+  expect(execute).toHaveBeenCalledTimes(scenario === "deny" ? 0 : 1);
+  await expectManualStart();
+});
+
+it("ignores injected delegation fields on an HTTP approval and rejects all session controls", async () => {
+  reviews.close();
+  reviews = new Reviews(() => ({ execute }), "http");
+  const { form, post, collect } = await companyReview();
+  expect((await post(form)).status).toBe(200);
+  expect(await collect()).toEqual(details);
+  await expect(reviews.call(startName, delegatedStart())).rejects.toThrow("HTTP");
+  await expect(reviews.call(stopName, {})).rejects.toThrow("HTTP");
+  expect(reviews.dangerousStatus()).toBeUndefined();
   expect(execute).toHaveBeenCalledOnce();
 });

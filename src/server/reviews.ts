@@ -18,6 +18,12 @@ type DangerousSession = {
   abort: AbortController;
 };
 
+type AgentGrant = {
+  environment: Profile["environment"];
+  maxMinutes: number;
+  expiresAt: string;
+};
+
 type Pending = {
   id: string;
   url: string;
@@ -27,6 +33,8 @@ type Pending = {
   until: number;
   completion?: Promise<void>;
   outcome?: Result | Failure;
+  agentGrant?: AgentGrant;
+  delegationRevoked?: boolean;
 };
 export type ReviewLink = { reviewId: string; url: string };
 
@@ -35,6 +43,7 @@ export type ReviewLink = { reviewId: string; url: string };
 export class Reviews {
   private pending?: Pending;
   private dangerous?: DangerousSession;
+  private agentGrant?: AgentGrant;
   private autoInFlight = false;
   private revision?: Buffer;
   private current?: { profile: Profile; gate: Gate };
@@ -43,6 +52,7 @@ export class Reviews {
   private nonce?: string;
   constructor(
     private client: (p: Profile) => Pick<RobomClient, "execute"> = (p) => new RobomClient(p),
+    private transport: "stdio" | "http" = "stdio",
   ) {}
   // A new encrypted file invalidates approvals, cached tokens and draft previews,
   // even when the replacement account uses the same passphrase.
@@ -59,6 +69,8 @@ export class Reviews {
       this.revision = revision;
     }
     if (this.dangerous && Date.now() >= this.dangerous.until) this.stopDangerous();
+    if (this.agentGrant && Date.now() >= Date.parse(this.agentGrant.expiresAt))
+      this.agentGrant = undefined;
     if (this.pending && Date.now() >= this.pending.until) this.pending.cancel();
     return true;
   }
@@ -68,6 +80,8 @@ export class Reviews {
     return { environment: profile.environment, expiresAt: new Date(until).toISOString() };
   }
   private stopDangerous() {
+    this.agentGrant = undefined;
+    if (this.pending) this.pending.delegationRevoked = true;
     if (this.pending?.name === startName) this.pending.cancel();
     const session = this.dangerous;
     this.dangerous = undefined;
@@ -76,7 +90,7 @@ export class Reviews {
       session.abort.abort();
     }
   }
-  private activate(profile: Profile, minutes: number) {
+  private activate(profile: Profile, minutes: number, startedBy: "browser" | "agent" = "browser") {
     const until = Date.now() + minutes * 60_000;
     const abort = new AbortController();
     // Interrupt an in-flight API call as soon as the profile is rotated.
@@ -93,6 +107,7 @@ export class Reviews {
     this.dangerous = { profile, until, timer, abort };
     return {
       dangerousMode: true,
+      startedBy,
       environment: profile.environment,
       expiresAt: new Date(until).toISOString(),
     };
@@ -110,7 +125,7 @@ export class Reviews {
           this.nonce = randomUUID();
           this.decide = resolve;
           signal.addEventListener("abort", () => resolve(false), { once: true });
-          this.display?.(reviewForm(plan, profile, detail, this.nonce));
+          this.display?.(reviewForm(plan, profile, detail, this.nonce, this.transport === "stdio"));
         });
       },
       (p, s) => {
@@ -133,6 +148,8 @@ export class Reviews {
     this.revision = undefined;
   }
   async call(name: string, args: unknown, ticket?: string): Promise<Result | ReviewLink> {
+    if (this.transport === "http" && (name === startName || name === stopName))
+      throw new Failure("HTTP bağlantısında Dangerous Mode kullanılamaz.");
     if (name === stopName) {
       if (ticket !== undefined || !stopSchema.safeParse(args).success)
         throw new Failure("Oturumu kapatmak için parametre göndermeyin.");
@@ -162,6 +179,17 @@ export class Reviews {
       const outcome = active.outcome;
       active.cancel();
       if (outcome instanceof Failure) throw outcome;
+      // A grant only becomes usable after a successful, collected browser decision.
+      const grant = active.agentGrant;
+      if (
+        grant &&
+        !active.delegationRevoked &&
+        outcome.success === true &&
+        Date.now() < Date.parse(grant.expiresAt)
+      ) {
+        this.agentGrant = grant;
+        return { ...outcome, agentGrant: { ...grant } };
+      }
       return outcome;
     }
     const session = this.dangerous;
@@ -175,6 +203,24 @@ export class Reviews {
     const start = name === startName ? startSchema.safeParse(args).data : undefined;
     if (!start && (name === startName || !registry.get(name)?.schema.safeParse(args).success))
       throw new Failure("Geçersiz işlem.");
+    if (start?.activation === "agent" && !start.task)
+      throw new Failure("Ajanın başlatması için kullanıcının açıkça istediği görev (task) gerekli.");
+    // Consume before any asynchronous work. No ticket, model argument or
+    // previous session can mint or renew a grant.
+    const grant = this.agentGrant;
+    this.agentGrant = undefined;
+    if (grant && start?.activation === "agent") {
+      const profile = this.current?.profile;
+      if (
+        !profile ||
+        profile.environment !== grant.environment ||
+        start.environment !== grant.environment
+      )
+        throw new Failure("İstenen ortam tek kullanımlık ajan izniyle eşleşmiyor.");
+      if (start.minutes > grant.maxMinutes)
+        throw new Failure("İstenen süre tek kullanımlık ajan iznini aşıyor.");
+      return { success: true, data: this.activate(profile, start.minutes, "agent") };
+    }
     if (session) {
       this.autoInFlight = true;
       try {
@@ -277,7 +323,7 @@ export class Reviews {
             }
             startProfile = profile;
             this.nonce = randomUUID();
-            return respond(res, 200, dangerousForm(profile, start.minutes, this.nonce));
+            return respond(res, 200, dangerousForm(profile, start.minutes, this.nonce, start.task));
           }
           this.display = (html) => respond(res, 200, html);
           execution = this.gateFor(profile)
@@ -330,6 +376,23 @@ export class Reviews {
             return respond(res, 200, dangerousStarted(startProfile, status.expiresAt));
           }
           if (!this.decide) return respond(res, 403, "");
+          const max = form.get("maxMinutes") ?? "";
+          if (
+            yes &&
+            this.transport === "stdio" &&
+            !item.delegationRevoked &&
+            this.current &&
+            form.getAll("delegate").length === 1 &&
+            form.get("delegate") === "once" &&
+            form.getAll("maxMinutes").length === 1 &&
+            /^(?:[1-9]|1[0-5])$/.test(max)
+          ) {
+            item.agentGrant = {
+              environment: this.current.profile.environment,
+              maxMinutes: Number(max),
+              expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+            };
+          }
           phase = "executing";
           clearTimeout(timer);
           item.until = Infinity;
@@ -341,7 +404,7 @@ export class Reviews {
             200,
             page(
               yes
-                ? "<h1>Onayın alındı</h1><p>İşlemin sonucunu sohbetten kontrol et.</p>"
+                ? `<h1>Onayın alındı</h1><p>İşlemin sonucunu sohbetten kontrol et.</p>${item.agentGrant ? `<p>İşlem başarılı olursa ajan bir sonraki çağrıda en fazla ${item.agentGrant.maxMinutes} dakikalık Dangerous Mode başlatabilir. İzin 15 dakika içinde kullanılmazsa silinir. İptal etmek için “Dangerous Mode’u kapat” yaz.</p>` : ""}`
                 : "<h1>İşlemi reddettin</h1><p>Robom’a istek gönderilmedi.</p>",
             ),
           );

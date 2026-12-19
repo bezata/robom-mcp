@@ -127,7 +127,24 @@ Prüfe die IDs über `contacts.list` und `products.list` sowie den e-Fatura-Stat
 > [!WARNING]
 > Während dieser Zeit werden **alle Robom-Vorgänge aller Chats im selben MCP-Prozess** automatisch freigegeben. Die Aufgabe im Prompt begrenzt die Berechtigungen technisch nicht. Im Produktivbetrieb können echte Rechnungen ausgestellt, Meldungen an die GİB übermittelt, Guthaben verbraucht, Belege storniert, Daten gelöscht und Zahlungen verbucht werden.
 
-**Beispiel für den Chat**
+### Start durch den Agenten
+
+1. Öffne bei einer regulären Anfrage im [Freigabefenster](../images/agent-permission.png) den Abschnitt **Ajan izni · İsteğe bağlı**. Wähle die maximale Sitzungsdauer, aktiviere **Ajana tek kullanımlık izin ver** und bestätige mit **Onayla ve izin ver**.
+2. Nach erfolgreichem Abschluss und Abruf des Ergebnisses ist die einmalige Erlaubnis verfügbar. Die automatische Freigabe ist noch ausgeschaltet. Nenne Aufgabe, Umgebung und Dauer ausdrücklich.
+
+> Starte als Agent Dangerous Mode in der Umgebung sandbox für 3 Minuten. Erkläre mir vorher das Risiko. Liste ausschließlich die Ausgangsrechnungen dieses Monats auf. Beende die Sitzung nach Abschluss oder bei einem Fehler.
+
+Der Agent kann `session.startDangerous` mit folgenden Angaben aufrufen. Für die Vorlage `robom-dangerous-mode` wird `minutes` als Zeichenfolge `"3"` übergeben.
+
+```json
+{"activation":"agent","environment":"sandbox","minutes":3,"task":"Liste die Ausgangsrechnungen dieses Monats auf."}
+```
+
+Die Erlaubnis gilt im selben Prozess und Profil **für den nächsten Werkzeugaufruf innerhalb von 15 Minuten**. Andere Chats im selben Prozess können sie ebenfalls verbrauchen. MCP kann die Herkunft einer Chatnachricht nicht prüfen. Erteile diese Erlaubnis nur einem vertrauenswürdigen Client.
+
+Bei passender Umgebung und Dauer startet die Sitzung ohne weiteren Browserdialog. Eine falsche Umgebung oder eine zu lange Dauer führt zur Ablehnung. Ein anderer Vorgang verbraucht die Erlaubnis. Ohne gültige Erlaubnis ist die Freigabe im Browser erforderlich. `session.stopDangerous` widerruft auch eine ungenutzte Erlaubnis. Warte vor Beginn der Aufgabe auf `data.dangerousMode` mit dem Wert `true`.
+
+### Selbst im Browser starten
 
 > Starte Dangerous Mode in der Umgebung sandbox für 3 Minuten. Erkläre mir das Risiko und zeige mir den Freigabelink. Liste nach meiner Bestätigung ausschließlich die Ausgangsrechnungen dieses Monats auf. Beende die Sitzung danach oder bei einem Fehler mit `session.stopDangerous`.
 

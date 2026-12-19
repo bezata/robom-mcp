@@ -81,6 +81,12 @@ it.each([
           arguments: { environment: "sandbox", minutes: "2", task: "Faturalarımı listele" },
         });
         expect(JSON.stringify(template.messages)).toContain("session.stopDangerous");
+        const agentTemplate = await client.getPrompt({
+          name: "robom-dangerous-mode",
+          arguments: { environment: "production", minutes: "3", activation: "agent", task: "Listele" },
+        });
+        expect(JSON.stringify(agentTemplate.messages)).toContain("activation=agent");
+        expect(JSON.stringify(template.messages)).not.toContain("activation=agent");
         const stop = await client.callTool({ name: "session.stopDangerous", arguments: {} });
         expect(stop.structuredContent).toMatchObject({ success: true, data: { dangerousMode: false } });
       } else expect(tools.some((t) => t.name.startsWith("session."))).toBe(false);
@@ -103,6 +109,7 @@ it.each([
       expect(await wrong.text()).toContain("Parola doğrulanamadı");
       const form = await (await post({ pass: "example-password" })).text();
       expect(form).toContain("company.get");
+      expect(form.includes('name="delegate"')).toBe(kind === "stdio");
       const nonce = form.match(/name="nonce" value="([^"]+)"/)?.[1];
       expect(nonce).toBeTruthy();
       expect((await post({ nonce: nonce ?? "", decision: "deny" })).status).toBe(200);

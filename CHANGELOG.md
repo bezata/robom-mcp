@@ -1,5 +1,10 @@
 # Sürüm notları
 
+## 0.1.1
+
+- Kullanıcı isterse ajan, önceden verilen tek kullanımlık izinle Dangerous Mode’u başlatabilir. İzin aynı profil ve MCP sürecinde, 15 dakika içindeki bir sonraki çağrı için geçerlidir.
+- Onay ekranına oturum süresi üst sınırı, MCP istemine ve araç açıklamalarına ajanla başlatma seçeneği eklendi.
+
 ## 0.1.0
 
 - Robom API v1 için 12 grupta 56 MCP aracı.

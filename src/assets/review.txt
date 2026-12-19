@@ -55,4 +55,11 @@ footer svg{width:15px;height:15px}
 .warning-block strong{display:block;margin-bottom:5px}
 .risk{display:flex;align-items:flex-start;gap:11px;cursor:pointer;line-height:1.55}
 .risk input{width:20px;height:20px;min-height:20px;flex:none;margin:2px 0;accent-color:#b83216}
+.delegate{margin-top:0;border-top:1px solid var(--line)}.delegate[open]{padding-bottom:6px}
+.delegate .warning-block{margin-top:3px;font-size:13px}.limit{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.limit select{font:inherit;background:white;border:1px solid #c9d2e1;color:#344054;border-radius:9px;padding:9px}
+.delegated,form:has(input[name=delegate]:checked) .single{display:none}
+form:has(input[name=delegate]:checked) .delegated{display:inline}
+form:has(input[name=delegate]:checked) button[value=allow]{background:#b83216;border-color:#b83216}
+.task p{margin:4px 0 12px}
 button.enable{background:#b83216;border-color:#b83216}button.enable:hover{background:#94290f}

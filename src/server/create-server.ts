@@ -26,6 +26,13 @@ const output = z.strictObject({
   file: z.string().optional(),
   bytes: z.int().optional(),
   snapshot: z.string().optional(),
+  agentGrant: z
+    .object({
+      environment: z.enum(["sandbox", "production"]),
+      maxMinutes: z.int().min(1).max(15),
+      expiresAt: z.string(),
+    })
+    .optional(),
   automaticApproval: z
     .object({ environment: z.enum(["sandbox", "production"]), expiresAt: z.string() })
     .optional(),
@@ -142,9 +149,13 @@ export function createServer(reviews = new Reviews(), transport: "stdio" | "http
             };
           }
           const data = output.parse(automaticApproval ? { ...result, automaticApproval } : result);
-          const warning = automaticApproval
-            ? `Dangerous Mode · Otomatik onay · ${automaticApproval.environment} · Bitiş ${automaticApproval.expiresAt}\n`
-            : "";
+          const warning = data.agentGrant
+            ? "Tek kullanımlık ajan izni var. Dangerous Mode kapalı. Yalnızca kullanıcı açıkça isterse başlat.\n"
+            : t.name === startName && data.success
+              ? `Dangerous Mode başladı. ${dangerWarning}\n`
+              : automaticApproval
+                ? `Dangerous Mode · Otomatik onay · ${automaticApproval.environment} · Bitiş ${automaticApproval.expiresAt}\n`
+                : "";
           return {
             content: [{ type: "text" as const, text: warning + JSON.stringify(data) }],
             structuredContent: data,
