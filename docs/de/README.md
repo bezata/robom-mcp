@@ -16,10 +16,10 @@ Damit bittest du um die Freischaltung der Testumgebung und um die Bestätigung d
 
 ## 2. Clients verbinden
 
-Für die installierte Node.js-Version von Robom MCP benötigst du Node.js ab Version 24. Führe den folgenden Befehl aus oder wähle die Anleitung für den Quellcode.
+Du benötigst Node.js ab Version 24. Führe den folgenden Befehl aus oder wähle die Anleitung für den Quellcode.
 
 ```sh
-robom-mcp setup
+npx robom-mcp@latest setup
 ```
 
 <details>
@@ -33,7 +33,7 @@ bun run build
 node dist/cli.js setup
 ```
 
-Ersetze auch in den weiteren Befehlen `robom-mcp` durch `node dist/cli.js`.
+Ersetze auch in den weiteren Befehlen `npx robom-mcp@latest` durch `node dist/cli.js`.
 
 </details>
 
@@ -50,7 +50,7 @@ Ersetze auch in den weiteren Befehlen `robom-mcp` durch `node dist/cli.js`.
 | Gemini CLI | `gemini` |
 | Antigravity | `agy` |
 
-Die Einrichtung verwendet `mcp add` der installierten Clients. Bestehende Einträge namens `robom` bleiben erhalten. Je nach Client-Version erscheint der Freigabelink unterschiedlich. Mit `robom-mcp setup --clients codex,agy` wählst du einzelne Clients. `--dry-run` zeigt eine Vorschau. `--clients-only` verschiebt die Profileinrichtung. `--yes` bestätigt nur die Registrierung der Clients.
+Die Einrichtung verwendet `mcp add` der installierten Clients. Bestehende Einträge namens `robom` bleiben erhalten. Je nach Client-Version erscheint der Freigabelink unterschiedlich. Mit `npx robom-mcp@latest setup --clients codex,agy` wählst du einzelne Clients. `--dry-run` zeigt eine Vorschau. `--clients-only` verschiebt die Profileinrichtung. `--yes` bestätigt nur die Registrierung der Clients.
 
 <a href="../diagrams/architecture.html#de">
   <picture>
@@ -60,6 +60,8 @@ Die Einrichtung verwendet `mcp add` der installierten Clients. Bestehende Eintr�
 </a>
 
 [Systemarchitektur als HTML öffnen](../diagrams/architecture.html#de)
+
+Standard ist `sandbox`. Es ist jeweils ein Profil aktiv. Für den Livebetrieb prüfe den Produktionsschlüssel und die Adresse im Portal. Setze vor der Einrichtung `ROBOM_ENV=production` und `ROBOM_PRODUCTION_URL=https://api.robom.com/v1`. Bei abweichender Adresse brich ab. Ersetze das bestehende Profil mit `setup --replace-profile`.
 
 ## 3. Erste Abfrage freigeben
 
@@ -122,9 +124,9 @@ Prüfe die IDs über `contacts.list` und `products.list` sowie den e-Fatura-Stat
 
 | Beobachtung | Nächster Schritt |
 | --- | --- |
-| Robom fehlt im Client | `robom-mcp doctor` prüft die lokale Registrierung und das Vorhandensein des Profils ohne Robom-Anfrage. Prüfe die CLI-Version und die Unterstützung für `mcp add`. |
+| Robom fehlt im Client | `npx robom-mcp@latest doctor` prüft die lokale Registrierung und das Vorhandensein des Profils ohne Robom-Anfrage. Prüfe die CLI-Version und die Unterstützung für `mcp add`. |
 | Link abgelaufen | Vor der Freigabe kannst du einen neuen Link anfordern. Nach der Freigabe prüfe zuerst das Ergebnis und den Datensatz im Robom-Portal. |
-| Passwort vergessen oder Schlüssel erneuert | Erstelle das gemeinsam genutzte lokale Profil mit `robom-mcp setup --replace-profile` neu. Starte die verbundenen Clients neu. |
+| Passwort vergessen oder Schlüssel erneuert | Erstelle das gemeinsam genutzte lokale Profil mit `npx robom-mcp@latest setup --replace-profile` neu. Starte die verbundenen Clients neu. |
 | `403` | Prüfe den Robom-Fehlercode, die API-Berechtigung, das Abonnement und den Vertragsstatus. |
 | `401` oder `429` | Prüfe die Zuordnung von Umgebung und Schlüssel. Schließe weitere Sitzungen mit demselben Schlüssel. Beachte bei zu vielen Anfragen die angegebene Wartezeit. |
 | Schreibvorgang unterbrochen | Der Vorgang könnte bereits ausgeführt worden sein. Behalte die UUID des Entwurfs und prüfe Datensatz und Zahlung im Portal, bevor du es erneut versuchst. |

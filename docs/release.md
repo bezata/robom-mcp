@@ -2,23 +2,27 @@
 
 ## Türkçe
 
-**Depo özel. npm paketi yayımlandığında herkese açık olacak.** Sürümden önce arşivdeki belgeleri, beceri dosyalarını ve derlenmiş kodu gözden geçirin. Bu adımlarda Robom anahtarı gerekmez.
+**Her npm yayınından önce VirusTotal taraması zorunlu.** Sürüm dosyaları VirusTotal ile paylaşılır. Arşivlere hiçbir zaman müşteri bilgisi, fatura, API anahtarı veya yerel profil ekleme.
 
-- **Prova** için GitHub Actions → Release → Run workflow ekranında iki kutuyu da boş bırakın. CI, Linux, macOS ve Windows üzerinde çalışır. npm arşivi ve beş platformun dosyaları yedi gün saklanır.
-- **Yayın** için `package.json` sürümüyle eşleşen bir `vX.Y.Z` etiketi gönderin. Akış önce GitHub Release oluşturur, ardından doğrulanmış npm arşivini **herkese açık** olarak yayımlar. Sadece npm yayını için `main` üzerinde `publish_npm` seçeneği kullanılabilir.
-- **VirusTotal** yalnızca elle başlatılan bir çalışmada `scan_mcpb` seçildiğinde beş MCPB arşivini dış servise gönderir. Bu seçenek `VT_API_KEY` gerektirir. Sonuçları yayından önce incelemek için taramayı ayrı bir provada yapın.
+1. Depoda **Settings → Secrets and variables → Actions** altında `VT_API_KEY` oluştur. [VirusTotal API anahtarı](https://www.virustotal.com/gui/my-apikey) yalnızca tarama adımında kullanılır.
+2. **Actions → Release → Run workflow** ekranında `main` dalını seç. İki seçenek de boşsa dosyalar yalnızca derlenir. `scan_only` taramayı çalıştırır ve doğrulanmış arşivi yedi gün için `verified-npm` adıyla saklar. İki seçenek birlikte seçilirse yayın yapılmaz.
+3. CI, Linux, macOS ve Windows’ta denetimleri çalıştırır. VirusTotal test edilen `dist/cli.js` dosyasını ve beş platformun `.mcpb` paketini tarar. SHA-256 değerleri eşleşince rapor bağlantıları ve rozet npm paketine girer. Oluşan `.tgz` ayrıca taranır. Eksik sonuç, zaman aşımı, şüpheli veya zararlı tespit yayını durdurur.
+4. İlk yayında `verified-npm` içinden `npm.sha256` dosyasıyla doğrulanan arşivi yayımla. Sonraki otomatik yayınlar için npm’de [Trusted publishing](https://docs.npmjs.com/trusted-publishers/) ayarını `bezata/robom-mcp` ve `release.yml` için tanımla. Anahtarı depoya koyma.
+5. Sürüm numarasıyla eşleşen `vX.Y.Z` etiketi, taramadan sonra GitHub Release oluşturur ve doğrulanan npm arşivini herkese açık yayımlar. `main` üzerinde yalnız `publish_npm` seçilirse aynı tarama GitHub Release olmadan çalışır ve npm yayını yapılır.
 
-npm paket ayarlarındaki [Trusted publishing](https://docs.npmjs.com/trusted-publishers/) bölümünde GitHub Actions için `bezata/robom-mcp` deposunu ve `release.yml` dosyasını tanımlayın. Yeni yetkilendirmeyi iki gün içinde ilk başarılı yayınla doğrulayın. Akış OIDC kullanır. Özel depolarda npm kaynak doğrulama belgesi üretmez.
+Rozet npm’deki son sürümün `docs/virustotal.json` dosyasından beslenir. npm sayfası altı dosyanın rapor bağlantılarını gösterir. Son arşivin kendi özeti paketleme sonrasında hesaplandığı için yedinci rapor, GitHub Actions özetinde ve etiketli sürümün notlarındadır. Ayrı çalıştırılabilir dosyalar ayrıca taranmaz, MCPB içinde yer alır.
 
 ## Deutsch
 
-**Das Repository ist privat. Das npm-Paket wird bei der Veröffentlichung öffentlich zugänglich.** Prüfen Sie vor der Veröffentlichung die Dokumentation, die Skill-Dateien und den gebündelten Code. Für diese Schritte benötigen Sie keinen Robom-Schlüssel.
+**Vor jeder Veröffentlichung auf npm ist eine VirusTotal-Prüfung erforderlich.** Die Dateien werden an VirusTotal übermittelt. Nimm keine Rechnungen, Kundendaten, API-Schlüssel oder lokalen Profile ins Paket auf.
 
-- **Probelauf** unter GitHub Actions → Release → Run workflow mit beiden Optionen deaktiviert. CI prüft Linux, macOS und Windows. Die Artefakte bleiben sieben Tage verfügbar.
-- **Veröffentlichung** durch Push eines Tags `vX.Y.Z`, das zur Version in `package.json` passt. Nach dem GitHub Release veröffentlicht der Workflow das geprüfte Archiv **öffentlich** auf npm. Für eine separate npm-Veröffentlichung auf `main` aktivieren Sie `publish_npm`.
-- **VirusTotal** erhält die fünf MCPB-Archive ausschließlich bei einem manuellen Lauf mit `scan_mcpb`. Dafür wird `VT_API_KEY` benötigt. Starten Sie den Scan separat, um die Ergebnisse vor der Veröffentlichung zu prüfen.
+1. Hinterlege den [VirusTotal-API-Schlüssel](https://www.virustotal.com/gui/my-apikey) als Actions-Secret `VT_API_KEY` in den Repository-Einstellungen.
+2. Wähle **Actions → Release → Run workflow** auf `main`. Ohne Optionen werden die Dateien ausschließlich gebaut. `scan_only` führt die Prüfung aus und speichert das geprüfte Archiv sieben Tage als `verified-npm`. Diese Option verhindert die Veröffentlichung auch dann, wenn beide Optionen aktiviert sind.
+3. CI testet unter Linux, macOS und Windows. VirusTotal prüft `dist/cli.js` und fünf MCPB-Pakete. Nach dem SHA-256-Abgleich werden die Berichte und das Badge eingefügt. Anschließend wird das fertige npm-Archiv separat geprüft. Unvollständige Ergebnisse, Zeitüberschreitungen, verdächtige oder schädliche Funde stoppen die Veröffentlichung.
+4. Veröffentliche beim ersten Mal das mit `npm.sha256` geprüfte Archiv aus `verified-npm`. Richte für künftige Veröffentlichungen [Trusted publishing](https://docs.npmjs.com/trusted-publishers/) für `bezata/robom-mcp` und `release.yml` ein.
+5. Ein zur Paketversion passendes Tag `vX.Y.Z` erstellt nach der Prüfung ein GitHub Release und veröffentlicht das geprüfte Paket auf npm. Für eine reine npm-Veröffentlichung wähle ausschließlich `publish_npm` auf `main`.
 
-Richten Sie in den npm-Paketeinstellungen unter [Trusted publishing](https://docs.npmjs.com/trusted-publishers/) GitHub Actions für `bezata/robom-mcp` und `release.yml` ein. Bestätigen Sie die Konfiguration innerhalb von zwei Tagen durch eine erfolgreiche Veröffentlichung. Der Workflow verwendet OIDC. Für private Repositories erstellt npm keinen Herkunftsnachweis.
+Das Badge verwendet `docs/virustotal.json` aus der neuesten npm-Version. Die npm-Seite enthält sechs Berichte. Der Bericht zum fertigen Archiv steht in der Actions-Zusammenfassung und bei getaggten Versionen in den Release Notes. Die eigenständigen Binärdateien sind in den MCPB-Paketen enthalten und werden nicht separat geprüft.
 
 ## Yerel prova / Lokaler Probelauf
 

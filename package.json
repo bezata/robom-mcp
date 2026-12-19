@@ -17,6 +17,7 @@
     "format": "biome check --write src tests scripts",
     "check": "bun run typecheck && bun run lint && bun run test && bun run inventory --check",
     "prepack": "bun run build",
+    "prepublishOnly": "node scripts/require-verified-release.mjs",
     "bundle:mcpb": "node scripts/make-mcpb.mjs"
   },
   "devDependencies": {

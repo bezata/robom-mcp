@@ -16,10 +16,10 @@ Erişim açılınca kurucu hesapla **Ayarlar → API Erişimi → API Anahtarı 
 
 ## 2. İstemcilerini bağla
 
-Kurulmuş `robom-mcp` komutu için Node.js 24 veya üstünü kullan. Kaynak koddan çalışıyorsan aşağıdaki ikinci yolu seç.
+Node.js 24 veya üstüyle tek komutla kur. Kaynak koddan çalışıyorsan aşağıdaki ikinci yolu seç.
 
 ```sh
-robom-mcp setup
+npx robom-mcp@latest setup
 ```
 
 <details>
@@ -33,7 +33,7 @@ bun run build
 node dist/cli.js setup
 ```
 
-Diğer kurulum komutlarında da `robom-mcp` yerine `node dist/cli.js` yazabilirsin.
+Diğer kurulum komutlarında da `npx robom-mcp@latest` yerine `node dist/cli.js` yazabilirsin.
 
 </details>
 
@@ -50,7 +50,7 @@ Diğer kurulum komutlarında da `robom-mcp` yerine `node dist/cli.js` yazabilirs
 | Gemini CLI | `gemini` |
 | Antigravity | `agy` |
 
-Kurulum, kurulu istemcilerin kendi `mcp add` komutlarını kullanır. Mevcut `robom` kaydını korur. İstemci sürümüne göre bağlantının gösterimi değişebilir. Yalnızca belirli istemciler için örneğin `robom-mcp setup --clients codex,agy` kullan. `--dry-run` değişiklikleri önceden gösterir. `--clients-only` profil adımını erteler. `--yes` yalnızca istemci kaydını onaylar.
+Kurulum, kurulu istemcilerin kendi `mcp add` komutlarını kullanır. Mevcut `robom` kaydını korur. İstemci sürümüne göre bağlantının gösterimi değişebilir. Yalnızca belirli istemciler için örneğin `npx robom-mcp@latest setup --clients codex,agy` kullan. `--dry-run` değişiklikleri önceden gösterir. `--clients-only` profil adımını erteler. `--yes` yalnızca istemci kaydını onaylar.
 
 <a href="../diagrams/architecture.html">
   <picture>
@@ -60,6 +60,8 @@ Kurulum, kurulu istemcilerin kendi `mcp add` komutlarını kullanır. Mevcut `ro
 </a>
 
 [Sistem mimarisi · HTML olarak aç](../diagrams/architecture.html)
+
+Kurulum varsayılan olarak `sandbox` kullanır. Tek profil etkindir. Canlı ortama geçmek için panelde doğruladığın canlı anahtarı kullan. Kurulumdan önce `ROBOM_ENV=production` ve `ROBOM_PRODUCTION_URL=https://api.robom.com/v1` ayarla. Adres panelde farklıysa devam etme. Mevcut profili değiştirmek için `setup --replace-profile` kullan.
 
 ## 3. İlk sorguyu dene
 
@@ -122,9 +124,9 @@ Gelen belgeler için `incoming.list`, `incoming.get` ve `incoming.pdf` kullan. A
 
 | Belirti | Yapılacak işlem |
 | --- | --- |
-| İstemci Robom’u görmüyor | `robom-mcp doctor` ile yerel kaydı ve profil durumunu denetle. Bu kontrol Robom’a bağlanmaz. İstemcinin CLI sürümünü ve `mcp add` desteğini kontrol et. |
+| İstemci Robom’u görmüyor | `npx robom-mcp@latest doctor` ile yerel kaydı ve profil durumunu denetle. Bu kontrol Robom’a bağlanmaz. İstemcinin CLI sürümünü ve `mcp add` desteğini kontrol et. |
 | Bağlantı süresi doldu | Henüz onay vermediysen yeniden iste. Onay verdiysen önce asıl işlemin sonucunu ve Robom panelini kontrol et. |
-| Parola unutuldu veya anahtar yenilendi | `robom-mcp setup --replace-profile` ile paylaşılan yerel profili yeniden oluştur. Bağlı istemcileri yeniden başlat. |
+| Parola unutuldu veya anahtar yenilendi | `npx robom-mcp@latest setup --replace-profile` ile paylaşılan yerel profili yeniden oluştur. Bağlı istemcileri yeniden başlat. |
 | `403` | Robom hata kodunu incele. API yetkisini, aboneliği ve sözleşme durumunu kontrol et. |
 | `401` veya `429` | Ortam ve anahtar eşleşmesini kontrol et. Aynı anahtarı kullanan diğer oturumları kapat. Hız sınırında belirtilen süreyi bekle. |
 | Yazma isteği kesildi | İşlem gerçekleşmiş olabilir. Taslak UUID’sini koru. Yeni UUID ile tekrar göndermeden önce panelde kayıt ve tahsilatı kontrol et. |

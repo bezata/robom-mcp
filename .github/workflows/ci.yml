@@ -40,7 +40,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux' && (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
         with:
-          name: npm-package
-          path: release/*.tgz
+          name: tested-cli
+          path: dist/cli.js
           if-no-files-found: error
           retention-days: 7

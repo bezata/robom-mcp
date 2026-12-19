@@ -2,6 +2,9 @@
 
 # Robom MCP
 
+[![npm](https://img.shields.io/npm/v/robom-mcp?logo=npm)](https://www.npmjs.com/package/robom-mcp)
+[![VirusTotal](https://img.shields.io/endpoint?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2Frobom-mcp%40latest%2Fdocs%2Fvirustotal.json)](https://www.npmjs.com/package/robom-mcp#virustotal)
+
 **Faturanı sohbette bul, taslağını incele, her işlemi kendin onayla.**
 
 Codex · Claude Code · Gemini CLI · Antigravity
@@ -18,12 +21,10 @@ Robom MCP, [Robom API v1](https://dev.robom.com/) ile çalışan bağımsız bir
 
 1. **Robom Destek’ten API erişimi iste.** Panelde **Destek & Yardım → Yeni Talep Oluştur** bölümünü aç. [Örnek talep metni](docs/tr/README.md#1-test-anahtarını-al) hazır.
 2. Erişim açılınca **Ayarlar → API Erişimi** bölümünde bir **Test** anahtarı oluştur. Anahtarı yalnızca kurulum ekranına gir. Sohbette paylaştığın bir anahtar varsa önce yenile.
-3. Depo dizininde Bun ve Node.js 24 veya üzeriyle kur.
+3. Node.js 24 veya üzeriyle kurulumu başlat.
 
 ```sh
-bun install --frozen-lockfile
-bun run build
-node dist/cli.js setup
+npx robom-mcp@latest setup
 ```
 
 Kurulum, API bilgilerini ve yeni bir yerel onay parolasını ister. Yüklü `codex`, `claude`, `gemini` ve `agy` komutlarını bulur. Seçimini onayladığında eksik bağlantıları kullanıcı hesabına ekler. Mevcut `robom` kayıtlarını korur. İstemcini yeniden başlat ve **“Robom’da firma bilgilerimi ve kalan kontörü göster”** yaz.
@@ -32,8 +33,8 @@ Kurulum, API bilgilerini ve yeni bir yerel onay parolasını ister. Yüklü `cod
 <summary>Kurulumu önceden görmek veya istemci seçmek için</summary>
 
 ```sh
-node dist/cli.js setup --dry-run
-node dist/cli.js setup --clients codex,agy
+npx robom-mcp@latest setup --dry-run
+npx robom-mcp@latest setup --clients codex,agy
 ```
 
 `--clients-only` profil oluşturmayı erteler. `--yes` yalnızca kurulum sorusunu yanıtlar. Her Robom işlemi için ayrı onay gerekir.
@@ -41,15 +42,19 @@ node dist/cli.js setup --clients codex,agy
 </details>
 
 <details>
-<summary>npm sürümü yayımlandıktan sonra</summary>
+<summary>Depodan kurulum · Bun ve Node.js 24+</summary>
 
 ```sh
-npx robom-mcp@0.1.0 setup
+bun install --frozen-lockfile
+bun run build
+node dist/cli.js setup
 ```
 
-Çalıştırmadan önce yayımlanan sürümün bu depoya ait olduğunu doğrula. [Sürüm ve paketleme](docs/release.md)
-
 </details>
+
+### Test ve canlı ortam
+
+Varsayılan ortam `sandbox`. Canlı kullanım için Robom panelinde canlı anahtarını ve adresi doğrula. Kurulumda `ROBOM_ENV=production` ile `ROBOM_PRODUCTION_URL` birlikte ayarlanır. İzin verilen canlı adres `https://api.robom.com/v1`. Aynı anda tek profil etkin olur. Mevcut profili değiştirmek için `setup --replace-profile` kullan. Sohbetten ortam değiştirilemez.
 
 ## Onay ekranı
 
@@ -98,6 +103,12 @@ Taslak oluşturma ve resmileştirme ayrı işlemlerdir. `sales.issue` aynı fatu
 - Profil `~/.robom-mcp/profile.enc` dosyasına şifreli kaydedilir. API anahtarı istemci ayarlarına yazılmaz.
 - Onaylanan sorgunun sonucu kullandığın yapay zekâ istemcisine iletilir. PDF’ler `~/.robom-mcp/pdf/` altında şifrelenmeden saklanır.
 - Varsayılan ortam `sandbox`. [Testten canlıya geçiş koşulları](docs/architecture.md) için ortam ve veri sınırlarını incele.
+
+## VirusTotal
+
+Rozet, sürümdeki JavaScript dosyası ile beş MCPB paketinin tarama sonuçlarını gösterir. Yayın süreci ayrıca son npm arşivini tarar ve doğrulanan dosyayı yayımlar. Sonuçlar tarama anını yansıtır.
+
+<!-- verified-reports -->
 
 ## Geliştirme
 

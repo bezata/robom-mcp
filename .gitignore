@@ -16,5 +16,6 @@ coverage/
 
 *.bun-build
 release/
+verified/
 *.tgz
 *.mcpb
