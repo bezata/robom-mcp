@@ -1,0 +1,4 @@
+interface:
+  display_name: "Robom"
+  short_description: "Robom API erişimi, fatura ve onay işlemleri"
+  default_prompt: "Robom API erişimini ve ilk fatura sorgumu $robom ile hazırla."

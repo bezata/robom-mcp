@@ -1,0 +1,40 @@
+import { id, obj, page, payment } from "../../schema/primitives.ts";
+import type { Tool } from "../tool-definition.ts";
+export const paymentsTools: Tool[] = [
+  {
+    name: "payments.list",
+    title: "Ödeme listesi",
+    method: "GET",
+    path: "/expense-invoices/{id}/payments",
+    operation: "read",
+    approval: "always",
+    advancedOnly: true,
+    source: "https://dev.robom.com/#90363325-1b39-4d45-97cf-7f1c87bd974b",
+    schema: obj({ id, ...page }),
+    description: "Ödeme listesi",
+  },
+  {
+    name: "payments.add",
+    title: "Ödeme ekle",
+    method: "POST",
+    path: "/expense-invoices/{id}/payments",
+    operation: "write",
+    approval: "always",
+    advancedOnly: true,
+    source: "https://dev.robom.com/#6d47793e-8064-427c-a314-5c8faa177fc3",
+    schema: obj({ id, body: payment }),
+    description: "Ödeme ekle",
+  },
+  {
+    name: "payments.delete",
+    title: "Ödeme sil",
+    method: "DELETE",
+    path: "/expense-invoices/{id}/payments/{payment_id}",
+    operation: "write",
+    approval: "always",
+    advancedOnly: true,
+    source: "https://dev.robom.com/#25d4add0-6ed0-41fd-a268-d707c7707553",
+    schema: obj({ id, payment_id: id }),
+    description: "Ödemeyi diğer giderlere ayrılan paylarıyla birlikte siler.",
+  },
+];

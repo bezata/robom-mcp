@@ -1,0 +1,566 @@
+[
+  {
+    "name": "sales.list",
+    "title": "Satış faturası listesi",
+    "method": "GET",
+    "path": "/sales-invoices",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#5931a41a-ad17-4a13-ac50-8a867b595c59"
+  },
+  {
+    "name": "sales.get",
+    "title": "Satış faturası detayı",
+    "method": "GET",
+    "path": "/sales-invoices/{id}",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#3e1e5218-3c59-4dd1-9fc8-30156c380f6a"
+  },
+  {
+    "name": "sales.pdf",
+    "title": "Satış faturası PDF",
+    "method": "GET",
+    "path": "/sales-invoices/{id}/pdf",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#6a389100-07b3-4ae7-adbe-8ad4a7dcdc4f"
+  },
+  {
+    "name": "sales.createDraft",
+    "title": "Satış faturası taslağı oluştur",
+    "method": "POST",
+    "path": "/sales-invoices",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "fixedBodyFields": {
+      "mode": "draft"
+    },
+    "source": "https://dev.robom.com/#b7b499d2-33df-4289-bc14-39be8fdb0c02"
+  },
+  {
+    "name": "sales.updateDraft",
+    "title": "Taslak satış faturasını güncelle",
+    "method": "PUT",
+    "path": "/sales-invoices/{id}",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#a81d7377-04c3-4030-b1bd-f631c7b746cc"
+  },
+  {
+    "name": "sales.issue",
+    "title": "Satış faturasını resmileştir",
+    "method": "POST",
+    "path": "/sales-invoices/{id}/issue",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "requiresApprovedSnapshot": true,
+    "source": "https://dev.robom.com/#4d31084d-baf0-4b2c-bfaa-634e9525c8b8"
+  },
+  {
+    "name": "sales.deleteDraft",
+    "title": "Taslak satış faturasını sil",
+    "method": "DELETE",
+    "path": "/sales-invoices/{id}",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#110b2563-602e-47f2-9b98-05102047a0d3"
+  },
+  {
+    "name": "sales.cancel",
+    "title": "Satış faturasını iptal et",
+    "method": "POST",
+    "path": "/sales-invoices/{id}/cancel",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#c5a5a4aa-4211-4572-94d2-38a318941b63"
+  },
+  {
+    "name": "collections.list",
+    "title": "Tahsilat listesi",
+    "method": "GET",
+    "path": "/sales-invoices/{id}/collections",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#5173b33e-62db-419d-a437-f57e0eb6db52"
+  },
+  {
+    "name": "collections.add",
+    "title": "Tahsilat ekle",
+    "method": "POST",
+    "path": "/sales-invoices/{id}/collections",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#ef3a350a-3cbc-45f4-bf11-0bbecdca8431"
+  },
+  {
+    "name": "collections.delete",
+    "title": "Tahsilat sil",
+    "method": "DELETE",
+    "path": "/sales-invoices/{id}/collections/{collection_id}",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#e26e7c56-45c3-43ac-ad43-b760a86ffa56"
+  },
+  {
+    "name": "incoming.list",
+    "title": "Gelen e-fatura listesi",
+    "method": "GET",
+    "path": "/incoming-e-invoices",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#e7014077-9bf3-454f-9698-ebc7a6a43667"
+  },
+  {
+    "name": "incoming.get",
+    "title": "Gelen e-fatura detayı",
+    "method": "GET",
+    "path": "/incoming-e-invoices/{id}",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#886542c0-32e9-4f82-b005-5670e45d2b50"
+  },
+  {
+    "name": "incoming.pdf",
+    "title": "Gelen e-fatura PDF",
+    "method": "GET",
+    "path": "/incoming-e-invoices/{id}/pdf",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#b827845e-9a55-4f4e-9fbe-cdb28bba679a"
+  },
+  {
+    "name": "incoming.confirm",
+    "title": "Ticari e-faturayı kabul et / reddet",
+    "method": "POST",
+    "path": "/incoming-e-invoices/{id}/confirm",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#b5661a2b-5db7-4545-937e-dd10db216769"
+  },
+  {
+    "name": "incoming.archive",
+    "title": "Gelen e-faturayı arşivle",
+    "method": "POST",
+    "path": "/incoming-e-invoices/{id}/archive",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#8e6f6aae-e4bb-4aed-8a24-240837915147"
+  },
+  {
+    "name": "incoming.unarchive",
+    "title": "Gelen e-faturayı arşivden çıkar",
+    "method": "POST",
+    "path": "/incoming-e-invoices/{id}/unarchive",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#9d60bfca-0acf-440a-b243-f5e4200a5f8a"
+  },
+  {
+    "name": "incoming.moveToExpenses",
+    "title": "Giderlere taşı",
+    "method": "POST",
+    "path": "/incoming-e-invoices/{id}/move",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#214cf58c-4c25-44f4-bbab-61f86d4ef853"
+  },
+  {
+    "name": "expenses.list",
+    "title": "Gider listesi",
+    "method": "GET",
+    "path": "/expense-invoices",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#ba069444-c681-41fd-9822-b32924763fb8"
+  },
+  {
+    "name": "expenses.get",
+    "title": "Gider detayı",
+    "method": "GET",
+    "path": "/expense-invoices/{id}",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#890b8ffc-0cc4-40be-9105-561810f8c542"
+  },
+  {
+    "name": "expenses.pdf",
+    "title": "Gider PDF",
+    "method": "GET",
+    "path": "/expense-invoices/{id}/pdf",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#f8f962d1-97c0-46ef-aa29-13aa021c2afc"
+  },
+  {
+    "name": "payments.list",
+    "title": "Ödeme listesi",
+    "method": "GET",
+    "path": "/expense-invoices/{id}/payments",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#90363325-1b39-4d45-97cf-7f1c87bd974b"
+  },
+  {
+    "name": "payments.add",
+    "title": "Ödeme ekle",
+    "method": "POST",
+    "path": "/expense-invoices/{id}/payments",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#6d47793e-8064-427c-a314-5c8faa177fc3"
+  },
+  {
+    "name": "payments.delete",
+    "title": "Ödeme sil",
+    "method": "DELETE",
+    "path": "/expense-invoices/{id}/payments/{payment_id}",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#25d4add0-6ed0-41fd-a268-d707c7707553"
+  },
+  {
+    "name": "company.get",
+    "title": "Şirket bilgisi",
+    "method": "GET",
+    "path": "/company",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#aed05f5d-c54f-4bc8-80e3-ff13ef3fbee3"
+  },
+  {
+    "name": "taxpayers.lookup",
+    "title": "E-fatura mükellefi sorgula",
+    "method": "POST",
+    "path": "/e-invoice-users",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#accf969f-1520-4662-81a2-56132aab7d93"
+  },
+  {
+    "name": "contacts.list",
+    "title": "Cari listesi",
+    "method": "GET",
+    "path": "/contacts",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#d8229ead-8369-4b8f-a921-65cd4dffd2cc"
+  },
+  {
+    "name": "contacts.get",
+    "title": "Cari detayı",
+    "method": "GET",
+    "path": "/contacts/{id}",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#2b55c497-f3d6-408a-ae99-9085d0ec7800"
+  },
+  {
+    "name": "contacts.create",
+    "title": "Cari oluştur",
+    "method": "POST",
+    "path": "/contacts",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#75a37e4a-d3ee-479d-b521-e252232c7554"
+  },
+  {
+    "name": "contacts.update",
+    "title": "Cari güncelle",
+    "method": "PUT",
+    "path": "/contacts/{id}",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#0fed48e1-ae1c-408a-9ce1-9ce62378ef79"
+  },
+  {
+    "name": "contacts.delete",
+    "title": "Cari sil",
+    "method": "DELETE",
+    "path": "/contacts/{id}",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#f2cb8a62-5396-4da6-ae66-cf6bcecb670e"
+  },
+  {
+    "name": "contacts.statement",
+    "title": "Cari ekstresi",
+    "method": "GET",
+    "path": "/contacts/{id}/statement",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#a8fbbdfb-feed-43dc-be13-e7f797e46695"
+  },
+  {
+    "name": "contacts.balance",
+    "title": "Cari bakiyesi",
+    "method": "GET",
+    "path": "/contacts/{id}/balance",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#9ae0fbf2-dc81-4537-97e1-db137420861b"
+  },
+  {
+    "name": "products.list",
+    "title": "Ürün listesi",
+    "method": "GET",
+    "path": "/products",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#b14fee13-b70e-4511-8549-ec5aeac7dc51"
+  },
+  {
+    "name": "products.get",
+    "title": "Ürün detayı",
+    "method": "GET",
+    "path": "/products/{id}",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#3e297761-5702-4932-8b71-516ebbb51f1c"
+  },
+  {
+    "name": "products.movements",
+    "title": "Stok hareketleri",
+    "method": "GET",
+    "path": "/products/{id}/stock-movements",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#3d2a6d9c-d7b9-4880-ba53-716f0e30fe34"
+  },
+  {
+    "name": "products.create",
+    "title": "Ürün oluştur",
+    "method": "POST",
+    "path": "/products",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#57f7df66-0f69-42a3-8bf6-9f0c1720666c"
+  },
+  {
+    "name": "products.update",
+    "title": "Ürün güncelle",
+    "method": "PUT",
+    "path": "/products/{id}",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#9858002f-b210-43ac-b6e3-54dac2234f9e"
+  },
+  {
+    "name": "products.delete",
+    "title": "Ürün sil",
+    "method": "DELETE",
+    "path": "/products/{id}",
+    "operation": "write",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#d6d55f47-46ef-470f-a2bf-7aa38e0977e9"
+  },
+  {
+    "name": "accounts.list",
+    "title": "Banka hesapları listesi",
+    "method": "GET",
+    "path": "/bank-accounts",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#45366658-acb0-41f8-aabe-aaf456b2a1ef"
+  },
+  {
+    "name": "accounts.get",
+    "title": "Banka hesabı detayı",
+    "method": "GET",
+    "path": "/bank-accounts/{id}",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#8124cb44-c4d2-493d-82c3-7f5babc63dc5"
+  },
+  {
+    "name": "warehouses.list",
+    "title": "Depo listesi",
+    "method": "GET",
+    "path": "/warehouses",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#094a7d27-8b5f-46fd-97bd-dc5777a312f5"
+  },
+  {
+    "name": "warehouses.get",
+    "title": "Depo detayı",
+    "method": "GET",
+    "path": "/warehouses/{id}",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#306718ae-bb55-486e-932d-5529c749d49a"
+  },
+  {
+    "name": "warehouses.movements",
+    "title": "Depo hareketleri",
+    "method": "GET",
+    "path": "/warehouses/{id}/stock-movements",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": true,
+    "source": "https://dev.robom.com/#e7b9d11b-3043-43e9-ab00-d0682b32198b"
+  },
+  {
+    "name": "reference.countries",
+    "title": "Ülkeler",
+    "method": "GET",
+    "path": "/countries",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#b3e54d5f-28b2-4d81-bf2f-6aa33d9817c2"
+  },
+  {
+    "name": "reference.provinces",
+    "title": "İller",
+    "method": "GET",
+    "path": "/provinces",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#ef4bc611-d5eb-4ac6-bd16-a8ae1f8cdf10"
+  },
+  {
+    "name": "reference.districts",
+    "title": "İlçeler",
+    "method": "GET",
+    "path": "/provinces/{province_id}/districts",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#463130c2-b63f-4169-b0df-d8e237d0b1ce"
+  },
+  {
+    "name": "reference.taxOffices",
+    "title": "Vergi daireleri",
+    "method": "GET",
+    "path": "/tax-offices",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#0bf14c59-dd04-4dff-885a-bd11e487f084"
+  },
+  {
+    "name": "reference.units",
+    "title": "Birimler",
+    "method": "GET",
+    "path": "/units",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#c9862b91-a390-4de0-851f-5d806890081b"
+  },
+  {
+    "name": "reference.currencies",
+    "title": "Dövizler",
+    "method": "GET",
+    "path": "/currencies",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#992acc85-097b-4435-98ed-4d18039deed5"
+  },
+  {
+    "name": "reference.vatRates",
+    "title": "KDV oranları",
+    "method": "GET",
+    "path": "/vat-rates",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#674dc710-59bb-4386-8008-fe7f4f0d2147"
+  },
+  {
+    "name": "reference.exchangeRates",
+    "title": "Döviz kurları",
+    "method": "GET",
+    "path": "/exchange-rates",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#f2b76024-bd97-4409-b1c8-e35392d3e50a"
+  },
+  {
+    "name": "reference.reverseChargeRates",
+    "title": "Tevkifat oranları",
+    "method": "GET",
+    "path": "/reverse-charge-rates",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#1bc1828d-48b0-4d65-90bb-13d2b31bb8a3"
+  },
+  {
+    "name": "reference.reverseChargeCodes",
+    "title": "Tevkifat kodları",
+    "method": "GET",
+    "path": "/reverse-charge-codes",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#6eac3feb-3aae-4f57-bd26-962d45dc5576"
+  },
+  {
+    "name": "reference.vatExemptionCodes",
+    "title": "KDV istisna kodları",
+    "method": "GET",
+    "path": "/vat-exemption-codes",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#1fd55301-fbf9-476f-9836-842cce635643"
+  },
+  {
+    "name": "reference.whtRates",
+    "title": "Stopaj oranları",
+    "method": "GET",
+    "path": "/wht-rates",
+    "operation": "read",
+    "approval": "always",
+    "advancedOnly": false,
+    "source": "https://dev.robom.com/#66bcc88a-e0d6-4898-97ed-caf84416b9b6"
+  }
+]

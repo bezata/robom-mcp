@@ -1,0 +1,40 @@
+import { id, obj, page, payment } from "../../schema/primitives.ts";
+import type { Tool } from "../tool-definition.ts";
+export const collectionsTools: Tool[] = [
+  {
+    name: "collections.list",
+    title: "Tahsilat listesi",
+    method: "GET",
+    path: "/sales-invoices/{id}/collections",
+    operation: "read",
+    approval: "always",
+    advancedOnly: true,
+    source: "https://dev.robom.com/#5173b33e-62db-419d-a437-f57e0eb6db52",
+    schema: obj({ id, ...page }),
+    description: "Tahsilat listesi",
+  },
+  {
+    name: "collections.add",
+    title: "Tahsilat ekle",
+    method: "POST",
+    path: "/sales-invoices/{id}/collections",
+    operation: "write",
+    approval: "always",
+    advancedOnly: true,
+    source: "https://dev.robom.com/#ef3a350a-3cbc-45f4-bf11-0bbecdca8431",
+    schema: obj({ id, body: payment }),
+    description: "Tahsilat ekle",
+  },
+  {
+    name: "collections.delete",
+    title: "Tahsilat sil",
+    method: "DELETE",
+    path: "/sales-invoices/{id}/collections/{collection_id}",
+    operation: "write",
+    approval: "always",
+    advancedOnly: true,
+    source: "https://dev.robom.com/#e26e7c56-45c3-43ac-ad43-b760a86ffa56",
+    schema: obj({ id, collection_id: id }),
+    description: "Tahsilatı diğer faturalara ayrılan paylarıyla birlikte siler.",
+  },
+];

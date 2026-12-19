@@ -1,0 +1,144 @@
+import manrope from "../assets/manrope.txt" with { type: "text" };
+import styles from "../assets/review.txt" with { type: "text" };
+import type { Profile } from "../config/env.ts";
+import type { Plan } from "../domain/plan.ts";
+
+export const clean = (s: string) =>
+  s.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, (c) =>
+    c === "\n" ? c : `\\u{${c.codePointAt(0)?.toString(16)}}`,
+  );
+const esc = (x: unknown) =>
+  clean(String(x ?? ""))
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const icon = (path: string) =>
+  `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+const receipt = icon(
+  "M5 21V3l2.3 1.5L9.7 3 12 4.5 14.3 3l2.4 1.5L19 3v18l-2.3-1.5-2.4 1.5-2.3-1.5L9.7 21l-2.4-1.5L5 21Zm4-12h6m-6 4h4",
+);
+const company = icon("M3 21h18M5 21V4l10-2v19m0-13 5 2v11M9 7h2m-2 4h2m-2 4h2");
+const info = icon("M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5m0-9v.2");
+const check = icon("m5 12 4 4L19 6");
+const down = icon("m6 9 6 6 6-6");
+const link = icon("M7 17 17 7M7 7h10v10");
+export function page(inner: string, env?: Profile["environment"]) {
+  const badge = env
+    ? `<span class="pill ${env === "production" ? "live" : ""}">${env === "production" ? "Canlı ortam" : "Test ortamı"}</span>`
+    : "";
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Robom MCP · İşlem onayı</title><style>${manrope}${styles}</style></head>
+ <body><div class="shell"><header><div class="brand"><span class="mark">${receipt}</span><span>Robom <em>MCP</em></span></div>${badge}</header>
+ <main>${inner}</main>
+ <footer><a href="https://github.com/bezata" rel="noopener noreferrer" target="_blank">@bezata ${link}</a></footer></div></body></html>`;
+}
+export function unlockForm(invalid = false) {
+  return page(`<h1>İşlemi incele</h1>
+ <p>İşlem ayrıntılarını görmek için kurulumda belirlediğin yerel parolayı gir. Onayını bir sonraki adımda vereceksin.</p>
+ ${invalid ? '<p class="danger" role="alert">Parola doğrulanamadı. Yeniden dene.</p>' : ""}
+ <form method="post" autocomplete="off"><label>Onay parolası<input type="password" name="pass" required maxlength="256" autofocus autocomplete="off"></label><button>Devam et ${link}</button></form>`);
+}
+const obj = (v: unknown): Record<string, unknown> =>
+  v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+const row = (key: string, value: unknown) =>
+  `<div class="row"><span>${esc(key)}</span><b>${esc(value)}</b></div>`;
+const date = (d: unknown) =>
+  String(d ?? "")
+    .split("-")
+    .reverse()
+    .join(".");
+function invoiceSummary(preview: string, id: string) {
+  const v = obj(JSON.parse(preview)),
+    totals = obj(v.totals);
+  const currency = v.currency === "TRY" ? "₺" : String(v.currency ?? "");
+  const money = (amount: unknown) => {
+    const match = String(amount).match(/^(-?\d+)(?:\.(\d{1,6}))?$/);
+    if (!match) return String(amount ?? "—");
+    const whole = BigInt(match[1] ?? 0).toLocaleString("tr-TR");
+    return `${whole},${(match[2] ?? "").padEnd(2, "0")} ${currency}`;
+  };
+  const types: Record<string, string> = {
+    e_archive: "e-Arşiv",
+    e_archive_internet: "İnternet e-Arşiv",
+    e_invoice_basic: "Temel e-Fatura",
+    e_invoice_commercial: "Ticari e-Fatura",
+    e_smm: "e-SMM",
+  };
+  const customer = obj(v.customer);
+  const lines = Array.isArray(v.lines) ? v.lines.map(obj) : [];
+  const discounted = Number(totals.line_discount) > 0 || Number(totals.invoice_discount) > 0;
+  const items = lines
+    .map(
+      (l) =>
+        `<div class="pair item"><b>${esc(l.name ?? obj(l.product).name ?? `Ürün ${l.product_id}`)}</b><span>${esc(String(l.quantity).replace(/\.0+$/, "").replace(".", ","))} × ${esc(money(l.unit_price))}</span></div>`,
+    )
+    .join("");
+  return `<section class="receipt"><div class="inside">
+ <small>Alıcı</small><div class="receiver">${esc(customer.name ?? `Cari ${v.customer_id ?? customer.id ?? "—"}`)}</div>
+ ${customer.tax_number ? `<div class="meta">VKN / TCKN · ${esc(customer.tax_number)}</div>` : ""}
+ <div class="meta">${esc(types[String(v.type)] ?? v.type)} · ${esc(date(v.issue_date))} · Taslak #${esc(id)}</div>
+ <div class="items">${items}</div>
+ ${discounted ? row("Ara toplam", money(totals.sub_total)) : ""}
+ ${Number(totals.line_discount) > 0 ? row("Satır indirimi", money(totals.line_discount)) : ""}
+ ${Number(totals.invoice_discount) > 0 ? row("Fatura indirimi", money(totals.invoice_discount)) : ""}
+ ${row(discounted ? "KDV matrahı" : "Ara toplam", money(totals.gross_total))}${row("KDV", money(totals.vat))}
+ ${Number(totals.reverse_charge) > 0 ? row("Tevkifat", money(totals.reverse_charge)) : ""}
+ ${Number(totals.wht) > 0 ? row("Stopaj", money(totals.wht)) : ""}
+ </div><div class="row total"><span>Genel toplam</span><b>${esc(money(totals.total))}</b></div></section>`;
+}
+function warning(p: Plan, live: boolean) {
+  switch (p.name) {
+    case "sales.issue":
+      return live
+        ? "GİB’e gerçek fatura gönderilir ve kontör harcanabilir. Panelde değişiklik yaptıysan taslağı yeniden oku."
+        : "Bu test faturası GİB’e gönderilmez. Panelde değişiklik yaptıysan taslağı yeniden oku.";
+    case "sales.createDraft":
+      return "Yalnızca taslak kaydedilir. Cari, ürün, stok veya tahsilat kayıtları etkilenebilir.";
+    case "sales.updateDraft":
+      return "Taslağın tüm satırları değiştirilecek. Gönderilmeyen satırlar silinir.";
+    case "sales.cancel":
+      return "İptal geri alınamaz. Kontör harcanabilir.";
+    case "payments.delete":
+    case "collections.delete":
+      return "Bu hareketin diğer faturalardaki payları da silinebilir.";
+    case "incoming.confirm":
+      return "Kabul veya ret kararı geri alınamaz.";
+    case "incoming.moveToExpenses":
+      return "Taşıma işlemi cari bakiyeyi ve stokları değiştirebilir.";
+    default:
+      return p.pdf
+        ? "PDF, aşağıdaki konuma kaydedilecek."
+        : p.operation === "read"
+          ? "Yalnızca bu sorgunun sonucu MCP istemcinle paylaşılacak."
+          : "Bu onay yalnızca gösterilen kayıt işlemi için geçerli.";
+  }
+}
+export function reviewForm(p: Plan, profile: Profile, preview: string | undefined, nonce: string) {
+  const live = profile.environment === "production";
+  const raw = [
+    p.name,
+    `${p.method} ${p.target}`,
+    p.params === "{}" ? "" : p.params,
+    p.body,
+    p.pdf,
+    preview,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const title = preview ? "Faturayı resmileştir" : p.title;
+  const general =
+    !preview && p.name === "incoming.confirm"
+      ? row("Karar", obj(JSON.parse(p.body ?? "{}")).action === "accepted" ? "Kabul" : "Ret")
+      : "";
+  return page(
+    `<h1>${esc(title)}</h1><div class="provider">${company} ${esc(profile.company)}</div>
+ ${preview ? invoiceSummary(preview, p.id) : `<section class="receipt inside">${row("İşlem", p.operation === "read" ? "Okuma" : "Yazma")}${p.id ? row("Kayıt numarası", p.id) : ""}${general}${row("Araç", p.name)}</section>`}
+ <div class="notice ${live && p.operation === "write" ? "danger" : ""}">${info}<span>${esc(warning(p, live))}</span></div>
+ <details ${!preview && (p.body || p.params !== "{}" || p.pdf) ? "open" : ""}><summary>İşlem ayrıntıları ${down}</summary><pre>${esc(raw)}</pre></details>
+ <form method="post" class="actions"><input type="hidden" name="nonce" value="${esc(nonce)}">
+ <button type="submit" name="decision" value="deny">Reddet</button>
+ <button type="submit" name="decision" value="allow">${check} Bir kez onayla</button></form>`,
+    profile.environment,
+  );
+}

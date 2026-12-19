@@ -1,0 +1,114 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      scan_mcpb:
+        description: "Send all five private MCPB archives to VirusTotal for analysis"
+        required: true
+        type: boolean
+        default: false
+      publish_npm:
+        description: "Publish the package publicly on npm from main"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  bundle:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [darwin-arm64, darwin-x64, linux-arm64, linux-x64, windows-x64]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - run: bun install --frozen-lockfile
+      - run: node scripts/make-mcpb.mjs ${{ matrix.platform }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: robom-mcp-${{ matrix.platform }}
+          path: release/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  virustotal:
+    needs: bundle
+    if: github.event_name == 'workflow_dispatch' && inputs.scan_mcpb
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          pattern: robom-mcp-*
+          merge-multiple: true
+      - uses: crazy-max/ghaction-virustotal@v4
+        with:
+          vt_api_key: ${{ secrets.VT_API_KEY }}
+          update_release_body: false
+          request_rate: 4
+          files: release/*.mcpb
+
+  github-release:
+    if: github.event_name == 'push'
+    needs: bundle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          merge-multiple: true
+      - name: Attach binaries, bundles, npm archive and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          test "$(find . -type f | wc -l)" -eq 11
+          sha256sum ./* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" ./* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+
+  npm-publish:
+    needs: [bundle, github-release]
+    if: >-
+      !cancelled() && needs.bundle.result == 'success' &&
+      (needs.github-release.result == 'success' ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish_npm && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+      - name: Publish the verified archive with npm trusted publishing
+        run: npm publish ./*.tgz --ignore-scripts --access public

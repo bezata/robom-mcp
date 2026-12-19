@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robom MCP · Sistem mimarisi</title>
+  <script>
+    function language() {
+      const german = location.hash === "#de";
+      document.documentElement.lang = german ? "de" : "tr";
+      document.title = "Robom MCP · " + (german ? "Systemarchitektur" : "Sistem mimarisi");
+    }
+    language();
+    window.addEventListener("hashchange", language);
+  </script>
+  <style>
+    :root {
+      --ink: #181d27;
+      --blue: #175cd3;
+      --teal: #0c5f5b;
+      --muted: #465369;
+      --line: #d3dce8;
+      --sky: #eef5ff;
+      --mint: #e4f6f1;
+      --gap: clamp(16px, 3.6vw, 46px);
+    }
+    * { box-sizing: border-box }
+    html[lang="tr"] [lang="de"], html[lang="de"] [lang="tr"] { display: none }
+    body { margin: 0; background: #f5f8fc; color: var(--ink); font: 16px/1.5 system-ui, sans-serif }
+    main { max-width: 1200px; margin: auto; padding: var(--gap); background: #fff; overflow-wrap: anywhere }
+    header, footer, .brand, nav, .note, .more { display: flex; align-items: center }
+    header, footer { justify-content: space-between; gap: 12px; flex-wrap: wrap }
+    .brand { gap: .55rem; font-weight: 760; font-size: 1.18rem; letter-spacing: -.04em }
+    .brand b { color: var(--blue) }
+    .icon, .mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--sky); color: var(--blue); flex: none }
+    .mark { width: 35px; height: 35px; border-radius: 10px; color: #fff; background: var(--blue) }
+    svg { width: 23px; height: 23px; flex: none }
+    a { color: var(--blue); text-decoration: none }
+    a:hover { text-decoration: underline; text-underline-offset: 4px }
+    a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+    nav { gap: 2px; border: 1px solid var(--line); padding: 3px; border-radius: 11px }
+    nav a { padding: .45rem .78rem; font-size: .8125rem; font-weight: 700; color: var(--muted); border-radius: 8px }
+    html[lang="tr"] [href="#tr"], html[lang="de"] [href="#de"] { background: var(--blue); color: white }
+    h1, h2, p { margin: 0 }
+    h1 { font-size: clamp(1.85rem, 3.2vw, 2.65rem); line-height: 1.15; letter-spacing: -.042em; margin: clamp(1.5rem, 3vw, 2.5rem) 0 .65rem }
+    h2 { font-size: 1.16rem; line-height: 1.25; letter-spacing: -.024em; margin: .85rem 0 .5rem }
+    p { color: var(--muted); font-size: .94rem }
+    .intro { font-size: 1.035rem; max-width: 76ch }
+    .map { display: grid; align-items: center; margin: 1.85rem 0 1.2rem }
+    .card { background: white; border: 1px solid var(--line); border-radius: 17px; padding: clamp(16px, 1.75vw, 24px); box-shadow: 0 3px 6px #181d2706 }
+    .primary { border-color: #94baf6; box-shadow: 0 3px 10px #175cd310 }
+    .green { border-color: #8ccab9; background: #f2fbf8 }
+    .green .icon { background: var(--mint); color: var(--teal) }
+    .green h2 { color: var(--teal) }
+    .arrow { position: relative; height: 2px; background: currentColor; color: var(--blue); align-self: center }
+    .arrow::after { content: ""; position: absolute; right: 0; top: -4px; width: 8px; height: 8px; transform: rotate(45deg); border-top: 2px solid; border-right: 2px solid }
+    .arrow span { white-space: nowrap; position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%); font-size: .75rem; font-weight: 700 }
+    .note { gap: 1rem; padding: 1.1rem 1.3rem; border-radius: 14px; background: #f3f6fa; color: var(--muted); font-size: .94rem }
+    .note svg { color: var(--blue) }
+    .note strong { color: var(--ink) }
+    code { font-size: .92em; color: var(--blue); font-family: ui-monospace, monospace }
+    footer { margin-top: 1.6rem; font-size: .88rem; font-weight: 600 }
+    .more { gap: .4rem }
+    .more svg { width: 17px }
+    footer > a:last-child { color: var(--muted) }
+    @media (max-width: 900px) {
+      main { max-width: 670px }
+      .map { grid-template-columns: 1fr !important; margin: 1.35rem 0 1rem }
+      .arrow { height: 42px; width: 2px; justify-self: center }
+      .arrow::after { top: auto; bottom: 0; right: -4px; transform: rotate(135deg) }
+      .arrow span { top: 50%; bottom: auto; left: 12px; transform: translateY(-50%) }
+      .note { align-items: flex-start; gap: .7rem; padding: 1rem }
+      .note svg { width: 19px }
+    }
+    @media (max-width: 420px) {
+      .brand { font-size: 1.05rem; gap: .4rem }
+      .mark { width: 31px; height: 31px }
+      nav a { padding: .45rem .64rem }
+      .intro { font-size: .98rem }
+    }
+    .map { grid-template-columns: 2.4fr 80px 1fr; align-items: stretch }
+    .local, .remote { display: grid; border-radius: 24px; border: 1px dashed #aec5e6; padding: 18px; background: #f5f9ff; grid-template-rows: auto 1fr }
+    .local { grid-template-columns: 1fr 60px 1.16fr }
+    .remote { border-color: #85bfaf; background: #f5fcfa }
+    .label { grid-column: 1 / -1; color: var(--blue); margin: 0 0 .8rem .25rem; font-size: .88rem }
+    .remote .label, .map > .arrow { color: var(--teal) }
+    .sub { padding-top: .86rem; margin-top: .86rem; border-top: 1px solid var(--line); font-size: .92rem }
+    .sub p { margin-top: .25rem }
+    .map > .arrow { margin-top: 2rem }
+    @media (max-width: 900px) {
+      .map { align-items: stretch }
+      .local, .remote { grid-template-columns: 1fr; grid-template-rows: auto; padding: 12px }
+      .map > .arrow { margin-top: 0 }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3l2.3 1.5L9.7 3 12 4.5 14.3 3l2.4 1.5L19 3v18l-2.3-1.5-2.4 1.5-2.3-1.5L9.7 21l-2.4-1.5L5 21Zm4-12h6m-6 4h4"/></svg></span><span>Robom <b>MCP</b></span></div>
+      <nav aria-label="Dil · Sprache">
+        <a href="#tr" hreflang="tr" aria-label="Türkçe">TR</a>
+        <a href="#de" hreflang="de" aria-label="Deutsch">DE</a>
+      </nav>
+    </header>
+    <h1><span lang="tr">Sistem mimarisi</span><span lang="de">Systemarchitektur</span></h1>
+    <p class="intro"><span lang="tr">İstemci ve onay ekranı bilgisayarında çalışır. Robom API’ye her işlem için ayrı onay verirsin.</span><span lang="de">Client und Freigabeseite laufen auf deinem Rechner. Du gibst jeden Zugriff auf die Robom-API einzeln frei.</span></p>
+    <div class="map">
+      <section class="local">
+        <strong class="label"><span lang="tr">Bilgisayarında</span><span lang="de">Auf deinem Rechner</span></strong>
+        <div class="card">
+          <span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a4 4 0 0 1-4 4H9l-6 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Zm-13-5h8m-8 4h5"/></svg></span>
+          <h2><span lang="tr">MCP istemcisi</span><span lang="de">MCP-Client</span></h2>
+          <p>Codex, Claude Code, Gemini CLI<span lang="tr"> veya </span><span lang="de"> oder </span>Antigravity</p>
+          <p class="sub"><span lang="tr">İsteğini araca iletir ve sonucu sohbette gösterir.</span><span lang="de">Ruft das Werkzeug auf und zeigt das Ergebnis im Chat.</span></p>
+        </div>
+        <div class="arrow"><span>stdio</span></div>
+        <div class="card primary">
+          <span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 11h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2ZM7 6.5h.5M7 17.5h.5"/></svg></span>
+          <h2>Robom MCP</h2>
+          <p><span lang="tr">Araç ve parametreleri doğrular. İsteği incelemeye hazırlar.</span><span lang="de">Prüft Werkzeug und Parameter. Bereitet die Anfrage zur Freigabe vor.</span></p>
+          <div class="sub">
+            <strong><span lang="tr">Yerel tarayıcı</span><span lang="de">Lokaler Browser</span></strong>
+            <p><span lang="tr">Şifreli profilini parolanla açar ve kararını verirsin.</span><span lang="de">Du entsperrst dein Profil mit dem Passwort und entscheidest.</span></p>
+          </div>
+        </div>
+      </section>
+      <div class="arrow"><span>HTTPS</span></div>
+      <section class="remote">
+        <strong class="label"><span lang="tr">Robom sunucusu</span><span lang="de">Robom-Server</span></strong>
+        <div class="card green">
+          <span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 0 1-1-9.9A7 7 0 0 1 19 10a4 4 0 0 1-1.2 8ZM12 14v-5m-2 2 2-2 2 2"/></svg></span>
+          <h2>Robom API</h2>
+          <p><span lang="tr">Onaydan sonra gerekirse erişim belirteci verir. İsteği işler ve sonucu MCP’ye döndürür.</span><span lang="de">Stellt nach Freigabe bei Bedarf ein Zugriffstoken aus, verarbeitet die Anfrage und liefert das Ergebnis an MCP.</span></p>
+          <p class="sub"><span lang="tr">Varsayılan ortam</span><span lang="de">Standardumgebung</span><br><strong>Sandbox</strong></p>
+        </div>
+      </section>
+    </div>
+    <aside class="note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22q-9-4-9-12V5l9-3 9 3v5q0 8-9 12ZM8.5 11.5l2.5 2.5 5-5"/></svg>
+      <div><span lang="tr"><strong>Anahtarların sohbete girmez.</strong> MCP, kimlik bilgilerini yalnızca Robom ile paylaşır. İstemci onaylanan işlemin sonucunu alır.</span><span lang="de"><strong>Dein Schlüssel bleibt aus dem Chat.</strong> MCP sendet die Zugangsdaten nur an Robom. Der Client erhält das Ergebnis des freigegebenen Vorgangs.</span></div>
+    </aside>
+    <footer>
+      <div>
+        <a lang="tr" class="more" href="approval.html">Onay akışı <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a lang="de" class="more" href="approval.html#de">Freigabeablauf <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <a href="https://github.com/bezata" rel="noreferrer">@bezata</a>
+    </footer>
+  </main>
+</body>
+</html>

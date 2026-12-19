@@ -1,0 +1,9 @@
+{
+  "customer_id": "123456789012345678",
+  "issue_date": "2026-01-17",
+  "type": "e_archive",
+  "currency": "TRY",
+  "lines": [
+    { "product_id": "456", "quantity": "1", "unit": "C62", "unit_price": "100.00", "vat_rate": 20 }
+  ]
+}

@@ -1,0 +1,136 @@
+# Robom MCP · Deutscher Leitfaden
+
+[Startseite](../../README.md) · [Türkçe](../tr/README.md) · [Architektur auf Türkisch](../architecture.md) · [Werkzeuge](../tool-inventory.json)
+
+**Beantrage zuerst den API-Zugang bei Robom Destek.** Sobald der Zugang freigeschaltet ist, richtest du die Verbindung einmal im Terminal ein. Danach arbeitest du im Chat. Jeden Vorgang bestätigst du einzeln im Browser, auch eine Suche oder einen PDF-Download.
+
+## 1. Testzugang beantragen
+
+Öffne im Robom-Portal **Destek & Yardım → Yeni Talep Oluştur**. Du kannst für deine Anfrage diesen türkischen Text verwenden.
+
+> Merhaba, Robom MCP ile kendi faturalarımı yönetmek için test ortamında API erişimi istiyorum. API Erişimi menüsünü açabilir ve hesabımdaki modülü doğrulayabilir misiniz?
+
+Damit bittest du um die Freischaltung der Testumgebung und um die Bestätigung deines Moduls. Wähle nach der Freischaltung im Inhaberkonto **Ayarlar → API Erişimi → API Anahtarı Oluştur → Test**. Prüfe die Adresse `https://api-sandbox.robom.com/v1` und bewahre Client ID und Client Secret sicher auf. [Robom kontaktieren](https://robom.com/iletisim/) · [API-Dokumentation](https://dev.robom.com/)
+
+**Wenn du ein Secret im Chat geteilt hast, erneuere es vor der Einrichtung.** Halte den neuen Schlüssel aus Supportanfragen, Chats, Befehlszeilen und dem Repository heraus.
+
+## 2. Clients verbinden
+
+Für die installierte Node.js-Version von Robom MCP benötigst du Node.js ab Version 24. Führe den folgenden Befehl aus oder wähle die Anleitung für den Quellcode.
+
+```sh
+robom-mcp setup
+```
+
+<details>
+<summary>Aus dem Quellcode installieren · Bun und Node.js 24+</summary>
+
+Wechsle in das Projektverzeichnis und führe die Befehle aus.
+
+```sh
+bun install --frozen-lockfile
+bun run build
+node dist/cli.js setup
+```
+
+Ersetze auch in den weiteren Befehlen `robom-mcp` durch `node dist/cli.js`.
+
+</details>
+
+1. Vergib einen lokalen Namen für dein Konto. Prüfe bei der ersten Abfrage den tatsächlichen Namen in Robom.
+2. Gib Client ID und Client Secret in die entsprechenden Eingabefelder ein. Die Eingabe des Secrets bleibt unsichtbar.
+3. Wähle passend zu deinem Robom-Zugang `basic` für **Fatura Yönetimi** oder `advanced` für **Cari Hesap Takibi**.
+4. Lege ein eigenes lokales Freigabepasswort mit 12 bis 256 Zeichen fest. Das verschlüsselte Profil liegt in `~/.robom-mcp/profile.enc`.
+5. Prüfe die erkannten Clients, bestätige die Registrierung und starte deinen Client neu. Er startet den MCP-Server automatisch.
+
+| Client | Erforderlicher Befehl |
+| --- | --- |
+| Codex | `codex` |
+| Claude Code | `claude` |
+| Gemini CLI | `gemini` |
+| Antigravity | `agy` |
+
+Die Einrichtung verwendet `mcp add` der installierten Clients. Bestehende Einträge namens `robom` bleiben erhalten. Je nach Client-Version erscheint der Freigabelink unterschiedlich. Mit `robom-mcp setup --clients codex,agy` wählst du einzelne Clients. `--dry-run` zeigt eine Vorschau. `--clients-only` verschiebt die Profileinrichtung. `--yes` bestätigt nur die Registrierung der Clients.
+
+<a href="../diagrams/architecture.html#de">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/architecture-sm-de.png">
+    <img src="../images/architecture-de.png" alt="Systemarchitektur">
+  </picture>
+</a>
+
+[Systemarchitektur als HTML öffnen](../diagrams/architecture.html#de)
+
+## 3. Erste Abfrage freigeben
+
+> Zeige mir mit `company.get` den Namen meines Robom-Kontos, das Modul und mein verbleibendes Guthaben.
+
+1. Öffne den angezeigten Link `http://127.0.0.1:…/review/…` selbst **auf dem Rechner, auf dem MCP läuft**. Das Layout passt sich schmalen Fenstern an. Auf einem anderen Gerät verweist diese Adresse auf das andere Gerät selbst.
+2. Gib das lokale Freigabepasswort ein. Prüfe auf der türkischen Seite Kontoname, Testumgebung, Vorgang und Daten. Lehne den Vorgang bei Abweichungen ab.
+3. Mit der einmaligen Freigabe beginnt die Ausführung. Prüfe das Ergebnis im Chat. Das Schließen des Tabs macht einen gesendeten Auftrag nicht rückgängig.
+
+Falls der Client nicht automatisch fortfährt, schreibe **„Hole das Ergebnis mit demselben Werkzeug, denselben Parametern und der erhaltenen `reviewId` ab.“** Der Status `approval_required` bedeutet, dass die Freigabe aussteht. Die `reviewId` dient nur zur Fortsetzung dieses Aufrufs. Für die Entscheidung hast du höchstens zwei Minuten. Nach Abschluss kannst du das Ergebnis innerhalb von zwei weiteren Minuten einmal abrufen. Schließe pro MCP-Prozess einen Vorgang ab, bevor du den nächsten beginnst.
+
+<a href="../diagrams/approval.html#de">
+  <picture>
+    <source media="(max-width: 600px)" srcset="../images/approval-sm-de.png">
+    <img src="../images/approval-de.png" alt="Freigabeablauf">
+  </picture>
+</a>
+
+[Freigabeablauf als HTML öffnen](../diagrams/approval.html#de)
+
+## Rechnungen finden und herunterladen
+
+> Liste die ersten zehn Ausgangsrechnungen aus Januar 2026 mit Nummer, Kunde, Betrag und Status auf. Warte mit den Details, bis ich eine Rechnung ausgewählt habe.
+
+Beispieleingabe für `sales.list`. Für die nächste Seite übergibst du den Wert von `pages.next_cursor` als `cursor`, falls vorhanden. Jede Seite braucht eine eigene Freigabe.
+
+```json
+{"issue_date_from":"2026-01-01","issue_date_to":"2026-01-31","limit":10}
+```
+
+Mit der Datensatz-ID liefert `sales.get` die Details und `sales.pdf` das PDF, sobald es verfügbar ist. Die Datei liegt unter `~/.robom-mcp/pdf/`. Der Chat erhält den Dateipfad. Die Profilverschlüsselung umfasst keine PDFs.
+
+Für Eingangsrechnungen verwende `incoming.list`, `incoming.get` und `incoming.pdf`. Suche im Archiv separat mit `is_archived: true`. Bereits als Ausgabe verbuchte E-Rechnungen findest du über `expenses.list` mit `category: "einvoice"`. Verschiebe einen Beleg nur dann zu den Ausgaben, wenn du ihn tatsächlich verbuchen möchtest.
+
+## Vom Entwurf zur ausgestellten Rechnung
+
+> Prüfe zuerst den Kunden und die Artikel. Erstelle einen Entwurf für zwei Einheiten einer Dienstleistung zu je 550 TRY mit 20 % Mehrwertsteuer. Warte vor der Ausstellung auf meine Entscheidung.
+
+Prüfe die IDs über `contacts.list` und `products.list` sowie den e-Fatura-Status des Empfängers über `taxpayers.lookup`. Im Beispiel für `sales.createDraft` im Modul `basic` sind die IDs fiktiv. Prüfe vorab Datum, Belegart und Beträge.
+
+```json
+{
+  "body": {
+    "customer_id": "42",
+    "type": "e_archive",
+    "issue_date": "2026-01-17",
+    "currency": "TRY",
+    "lines": [
+      {"product_id":"9","quantity":"2","unit":"C62","unit_price":"550.00","vat_rate":20}
+    ]
+  }
+}
+```
+
+- **Speichern** kann Kontakte oder Artikel ändern und Bestand reservieren. Im Modul `advanced` ist `body.payment.due_date` erforderlich. Wenn du ein Bankkonto angibst, kann Robom einen Zahlungseingang verbuchen. `sales.updateDraft` ersetzt alle Positionen. Ausgelassene Positionen werden gelöscht.
+- **Prüfen** erfordert ein freigegebenes `sales.get` in derselben Sitzung. Bei einem geeigneten Entwurf ist der erhaltene `snapshot` höchstens zwei Minuten gültig. Die Vorschau sperrt den Entwurf in Robom nicht. Pausiere bei parallelen Änderungen und lade die Details nach der letzten Änderung erneut.
+- **Ausstellen** erfordert eine eigene Freigabe für `sales.issue` mit derselben `id` und dem aktuellen `snapshot`. Im Produktivbetrieb wird Guthaben verbraucht und die türkische Finanzverwaltung GİB benachrichtigt. Bei `formalizing` läuft die Verarbeitung noch. Prüfe den Status mit `sales.get`, bevor du weitere Schritte unternimmst.
+
+## Fehler eingrenzen
+
+| Beobachtung | Nächster Schritt |
+| --- | --- |
+| Robom fehlt im Client | `robom-mcp doctor` prüft die lokale Registrierung und das Vorhandensein des Profils ohne Robom-Anfrage. Prüfe die CLI-Version und die Unterstützung für `mcp add`. |
+| Link abgelaufen | Vor der Freigabe kannst du einen neuen Link anfordern. Nach der Freigabe prüfe zuerst das Ergebnis und den Datensatz im Robom-Portal. |
+| Passwort vergessen oder Schlüssel erneuert | Erstelle das gemeinsam genutzte lokale Profil mit `robom-mcp setup --replace-profile` neu. Starte die verbundenen Clients neu. |
+| `403` | Prüfe den Robom-Fehlercode, die API-Berechtigung, das Abonnement und den Vertragsstatus. |
+| `401` oder `429` | Prüfe die Zuordnung von Umgebung und Schlüssel. Schließe weitere Sitzungen mit demselben Schlüssel. Beachte bei zu vielen Anfragen die angegebene Wartezeit. |
+| Schreibvorgang unterbrochen | Der Vorgang könnte bereits ausgeführt worden sein. Behalte die UUID des Entwurfs und prüfe Datensatz und Zahlung im Portal, bevor du es erneut versuchst. |
+
+Dein KI-Client erhält die Ergebnisse freigegebener Vorgänge. Frage nur die benötigten Datensätze ab. Die [Architektur](../architecture.md) beschreibt die Produktionskonfiguration und die Sicherheitsgrenzen.
+
+---
+
+[GitHub · @bezata](https://github.com/bezata)

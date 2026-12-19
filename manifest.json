@@ -1,0 +1,23 @@
+{
+  "manifest_version": "0.2",
+  "name": "robom-mcp",
+  "display_name": "Robom MCP",
+  "version": "0.1.0",
+  "description": "Robom fatura ve muhasebe işlemleri. Her işlem için ayrı kullanıcı onayı gerekir.",
+  "author": {
+    "name": "bezata",
+    "url": "https://github.com/bezata"
+  },
+  "homepage": "https://github.com/bezata/robom-mcp",
+  "server": {
+    "type": "binary",
+    "entry_point": "dist/robom-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/dist/robom-mcp",
+      "args": ["stdio"]
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "linux", "win32"]
+  }
+}

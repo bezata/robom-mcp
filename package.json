@@ -1,0 +1,59 @@
+{
+  "name": "robom-mcp",
+  "version": "0.1.0",
+  "description": "Robom invoicing MCP server with mandatory, per-request human approval",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:stdio": "bun src/cli.ts stdio",
+    "dev:http": "bun src/cli.ts http",
+    "build": "bun scripts/build.ts",
+    "inventory": "bun src/server/generate-tool-inventory.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun run build && vitest run",
+    "lint": "biome check src tests scripts",
+    "format": "biome check --write src tests scripts",
+    "check": "bun run typecheck && bun run lint && bun run test && bun run inventory --check",
+    "prepack": "bun run build",
+    "bundle:mcpb": "node scripts/make-mcpb.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@types/bun": "1.5.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "@modelcontextprotocol/node": "2.1.3",
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  },
+  "bin": {
+    "robom-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist/cli.js",
+    "docs",
+    "README.md",
+    "CHANGELOG.md",
+    "skills",
+    "LICENSE.md",
+    "THIRD_PARTY_NOTICES.txt"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bezata/robom-mcp.git"
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "robom",
+    "mcp",
+    "e-fatura",
+    "invoice",
+    "turkiye"
+  ]
+}

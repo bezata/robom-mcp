@@ -1,0 +1,115 @@
+<div align="center">
+
+# Robom MCP
+
+**Faturanı sohbette bul, taslağını incele, her işlemi kendin onayla.**
+
+Codex · Claude Code · Gemini CLI · Antigravity
+
+[Türkçe kılavuz](docs/tr/README.md) · [Deutsch](docs/de/README.md) · [Mimari](docs/architecture.md) · [56 araç](docs/tool-inventory.json)
+
+</div>
+
+> “Ocak ayındaki satış faturalarımı listele. Birini seçtiğimde PDF’ini indir.”
+
+Robom MCP, [Robom API v1](https://dev.robom.com/) ile çalışan bağımsız bir Model Context Protocol sunucusudur. İstemcin onu bilgisayarında otomatik başlatır. Terminali yalnızca kurulumda kullanırsın. **Listeleme ve PDF indirme dahil her işlem için tarayıcıda ayrı onay gerekir.**
+
+## Bir kez kur
+
+1. **Robom Destek’ten API erişimi iste.** Panelde **Destek & Yardım → Yeni Talep Oluştur** bölümünü aç. [Örnek talep metni](docs/tr/README.md#1-test-anahtarını-al) hazır.
+2. Erişim açılınca **Ayarlar → API Erişimi** bölümünde bir **Test** anahtarı oluştur. Anahtarı yalnızca kurulum ekranına gir. Sohbette paylaştığın bir anahtar varsa önce yenile.
+3. Depo dizininde Bun ve Node.js 24 veya üzeriyle kur.
+
+```sh
+bun install --frozen-lockfile
+bun run build
+node dist/cli.js setup
+```
+
+Kurulum, API bilgilerini ve yeni bir yerel onay parolasını ister. Yüklü `codex`, `claude`, `gemini` ve `agy` komutlarını bulur. Seçimini onayladığında eksik bağlantıları kullanıcı hesabına ekler. Mevcut `robom` kayıtlarını korur. İstemcini yeniden başlat ve **“Robom’da firma bilgilerimi ve kalan kontörü göster”** yaz.
+
+<details>
+<summary>Kurulumu önceden görmek veya istemci seçmek için</summary>
+
+```sh
+node dist/cli.js setup --dry-run
+node dist/cli.js setup --clients codex,agy
+```
+
+`--clients-only` profil oluşturmayı erteler. `--yes` yalnızca kurulum sorusunu yanıtlar. Her Robom işlemi için ayrı onay gerekir.
+
+</details>
+
+<details>
+<summary>npm sürümü yayımlandıktan sonra</summary>
+
+```sh
+npx robom-mcp@0.1.0 setup
+```
+
+Çalıştırmadan önce yayımlanan sürümün bu depoya ait olduğunu doğrula. [Sürüm ve paketleme](docs/release.md)
+
+</details>
+
+## Onay ekranı
+
+İstemcinin sunduğu bağlantıyı aynı bilgisayarda aç. Yerel parolanla işlem ayrıntılarını görüntüle. Ortamı, hesabı, alıcıyı ve tutarı kontrol et. **Bir kez onayla** seçildiğinde istek başlar. **Reddet** seçilirse veya karar süresi dolarsa Robom’a istek gitmez.
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/approval-mobile.png">
+    <img src="docs/images/approval-desktop.png" width="780" alt="Test ortamında örnek bir e-Arşiv taslağının alıcısı, KDV tutarı, genel toplamı ve tek seferlik onay düğmeleri">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="docs/images/approval-mobile.png">Mobil görünüm</a> ·
+  <a href="docs/images/approval-desktop.png">Masaüstü görünümü</a> ·
+  <a href="docs/diagrams/approval.html">Onay akışı · HTML</a>
+</p>
+
+Ekran görüntüsündeki bilgiler örnektir. Onay sayfası dar ekranlara uyarlanır ve yalnızca sunucunun çalıştığı cihazdan açılır. Bağlantı en fazla iki dakika geçerlidir.
+
+## Faturalarla çalış
+
+| Sohbette iste | Kullanılan araçlar |
+| --- | --- |
+| “Bu ayki satışlarımı bul ve seçtiğim faturanın PDF’ini kaydet.” | `sales.list` · `sales.get` · `sales.pdf` |
+| “Gelen e-faturaları göster. Henüz kabul veya ret işlemi yapma.” | `incoming.list` · `incoming.get` |
+| “Alıcının e-fatura mükellefiyetini kontrol et ve bir taslak hazırla.” | `taxpayers.lookup` · `sales.createDraft` |
+| “Taslağı tekrar oku. Tutarı kontrol ettikten sonra resmileştirme onayımı iste.” | `sales.get` · `sales.issue` |
+| “Bu faturaya işlenen tahsilatları listele.” | `collections.list` |
+
+Taslak oluşturma ve resmileştirme ayrı işlemlerdir. `sales.issue` aynı faturanın son iki dakika içinde onaylanan önizlemesini gerektirir. Robom panelinde değişiklik yaptıysan taslağı yeniden oku. Canlı işlem kontör harcayabilir ve GİB’e bildirim yapabilir. Sonuç belirsizse tekrar göndermeden önce paneli kontrol et.
+
+[12 alandaki 56 aracın](docs/tool-inventory.json) 37’si okuma, 19’u yazma işlemi yapar. Bunların 14’ü `advanced` modülü gerektirir. [Robom becerisi](skills/robom/SKILL.md) API erişimi ve fatura adımları için istemciye rehberlik eder.
+
+## Nasıl çalışır?
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/images/architecture-sm.png">
+  <img src="docs/images/architecture.png" alt="MCP istemcisi ve Robom MCP aynı bilgisayarda çalışır. Yerel onaydan sonra Robom API’ye HTTPS ile bağlanılır.">
+</picture>
+
+[Mimari · HTML](docs/diagrams/architecture.html) · [Onay akışı · HTML](docs/diagrams/approval.html) · [Kod düzeni ve veri akışı](docs/architecture.md)
+
+İki dildeki HTML diyagramlarını indirdiğin depoda doğrudan tarayıcıyla açabilirsin. Diyagramlar çevrimdışı çalışır.
+
+- Profil `~/.robom-mcp/profile.enc` dosyasına şifreli kaydedilir. API anahtarı istemci ayarlarına yazılmaz.
+- Onaylanan sorgunun sonucu kullandığın yapay zekâ istemcisine iletilir. PDF’ler `~/.robom-mcp/pdf/` altında şifrelenmeden saklanır.
+- Varsayılan ortam `sandbox`. [Testten canlıya geçiş koşulları](docs/architecture.md) için ortam ve veri sınırlarını incele.
+
+## Geliştirme
+
+```sh
+bun run check
+node scripts/release-pack.mjs
+```
+
+İlk komut tipleri, biçimi, derlemeyi, testleri ve araç envanterini doğrular. İkincisi npm arşivini oluşturup içeriğini kontrol eder. Testler gerçek Robom anahtarı gerektirmez.
+
+[Sürüm notları](CHANGELOG.md) · [Paketleme](docs/release.md) · [LICENSE.md](LICENSE.md) · [Üçüncü taraf bildirimleri](THIRD_PARTY_NOTICES.txt)
+
+---
+
+<p align="center"><a href="https://github.com/bezata">@bezata</a></p>
