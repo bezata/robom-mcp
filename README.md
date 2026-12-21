@@ -14,15 +14,39 @@
 
 Codex · Claude Code · Gemini CLI · Antigravity
 
-[Türkçe kılavuz](docs/tr/README.md) · [Deutsch](docs/de/README.md) · [Mimari](docs/architecture.md) · [56 araç](docs/tool-inventory.json)
+<br />
+
+[**Kurulum**](#kurulum) ·
+[**Hızlı başlangıç**](#hızlı-başlangıç) ·
+[**Onay ekranı**](#normal-modda-onay-ekranı) ·
+[**Mimari**](#mimari) ·
+[**Araçlar**](#araç-yüzeyi) ·
+[**Yapılandırma**](#yapılandırma) ·
+[**Belgeler**](#belgeler)
+
+Kılavuzlar: [Türkçe](docs/tr/README.md) / [Deutsch](docs/de/README.md)
 
 </div>
+
+---
 
 > “Ocak ayındaki satış faturalarımı listele. Birini seçtiğimde PDF’ini indir.”
 
 Robom MCP, [Robom API v1](https://dev.robom.com/) ile çalışan bağımsız bir Model Context Protocol sunucusudur. İstemcin onu bilgisayarında otomatik başlatır. Terminali yalnızca kurulumda kullanırsın. **Varsayılan modda listeleme ve PDF indirme dahil her işlem için tarayıcıda ayrı onay gerekir.**
 
-## Bir kez kur
+## Neden Robom MCP
+
+- **Karar sende.** Varsayılan modda listeleme ve PDF indirme dahil her işlem, kendi bilgisayarında açtığın sayfada ayrı onay ister. Reddedersen veya süre dolarsa Robom’a istek gitmez.
+- **12 alanda 56 API aracı.** 37’si okur, 19’u değişiklik yapar. İstemci serbest URL, kimlik doğrulama başlığı veya HTTP yöntemi seçemez.
+- **Resmileştirme iki adımlı.** `sales.issue`, aynı faturanın son iki dakika içinde onaylanan önizlemesini ister. Taslak ile resmî fatura ayrı işlemlerdir.
+- **Anahtar şifreli profilde.** Profil scrypt ile türetilen anahtar ve AES-256-GCM ile korunur. API anahtarı istemci ayarlarına yazılmaz.
+- **Önce test ortamı.** Varsayılan ortam `sandbox`. Canlı ortam açık bir kurulum ayarı ister ve sohbetten değiştirilemez.
+- **Tek komutla kurulum.** Kurucu Codex, Claude Code, Gemini CLI ve Antigravity kayıtlarını senin onayınla ekler.
+- **Taranmış sürümler.** Her npm yayınından önce JavaScript dosyası, beş MCPB paketi ve npm arşivi VirusTotal’da taranır.
+
+---
+
+## Kurulum
 
 1. **Robom Destek’ten API erişimi iste.** Panelde **Destek & Yardım → Yeni Talep Oluştur** bölümünü aç. [Örnek talep metni](docs/tr/README.md#1-test-anahtarını-al) hazır.
 2. Erişim açılınca **Ayarlar → API Erişimi** bölümünde bir **Test** anahtarı oluştur. Anahtarı yalnızca kurulum ekranına gir. Sohbette paylaştığın bir anahtar varsa önce yenile.
@@ -63,6 +87,36 @@ node dist/cli.js setup
 
 Varsayılan ortam `sandbox`. Canlı kullanım için Robom panelinde canlı anahtarını ve adresi doğrula. Kurulumda `ROBOM_ENV=production` ile `ROBOM_PRODUCTION_URL` birlikte ayarlanır. Canlı anahtarın yanında gösterilen adresi aynen kullan. Desteklenen adresler `https://api-live.robom.com/v1` ve `https://api.robom.com/v1`. Aynı anda tek profil etkin olur. Mevcut profili değiştirmek için `setup --replace-profile` kullan. Sohbetten ortam değiştirilemez.
 
+---
+
+## Hızlı başlangıç
+
+Kurulumdan sonra istemcini yeniden başlat. Tipik bir oturum şöyle ilerler.
+
+```
+Sen:  "Robom’da firma bilgilerimi ve kalan kontörü göster."
+LLM:  company.get  →  approval_required + http://127.0.0.1:…/review/…
+Sen:  bağlantıyı aç  →  yerel parola  →  ortamı ve hesabı kontrol et  →  Bir kez onayla
+LLM:  aynı çağrı + reviewId  →  firma, modül ve kalan kontör
+
+Sen:  "Ocak ayındaki satış faturalarımı listele. Birini seçtiğimde PDF’ini indir."
+LLM:  sales.list  →  onay  →  fatura listesi
+      sales.get   →  onay  →  seçilen faturanın ayrıntıları
+      sales.pdf   →  onay  →  ~/.robom-mcp/pdf/ altındaki dosya yolu
+
+Sen:  "Alıcının e-fatura mükellefiyetini kontrol et ve bir taslak hazırla."
+LLM:  taxpayers.lookup    →  onay  →  mükellefiyet durumu
+      sales.createDraft   →  onay  →  taslak (mode: "draft")
+
+Sen:  "Taslağı tekrar oku. Tutarı kontrol ettikten sonra resmileştir."
+LLM:  sales.get    →  onay  →  önizleme · en çok iki dakika geçerli
+      sales.issue  →  alıcıyı ve tutarı gösteren yeni onay  →  resmî fatura
+```
+
+Adım adım anlatım, örnek girdiler ve sorun giderme [Türkçe kılavuzda](docs/tr/README.md).
+
+---
+
 ## Normal modda onay ekranı
 
 Onay bağlantısı varsayılan olarak sohbette görünür. Bağlantıyı Robom MCP’nin çalıştığı bilgisayarda aç. Yerel parolanla işlem ayrıntılarını görüntüle. Ortamı, hesabı, alıcıyı ve tutarı kontrol et. **Bir kez onayla** seçildiğinde istek başlar. **Reddet** seçilirse veya karar süresi dolarsa Robom’a istek gitmez.
@@ -82,6 +136,8 @@ Onay bağlantısı varsayılan olarak sohbette görünür. Bağlantıyı Robom M
 
 Ekran görüntüsündeki bilgiler örnektir. Onay sayfası dar ekranlara uyarlanır ve yalnızca sunucunun çalıştığı cihazdan açılır. Bağlantı en fazla iki dakika geçerlidir.
 
+---
+
 ## Faturalarla çalış
 
 | Sohbette iste | Kullanılan araçlar |
@@ -94,9 +150,7 @@ Ekran görüntüsündeki bilgiler örnektir. Onay sayfası dar ekranlara uyarlan
 
 Taslak oluşturma ve resmileştirme ayrı işlemlerdir. `sales.issue` aynı faturanın son iki dakika içinde onaylanan önizlemesini gerektirir. Robom panelinde değişiklik yaptıysan taslağı yeniden oku. Canlı işlem kontör harcayabilir ve GİB’e bildirim yapabilir. Sonuç belirsizse tekrar göndermeden önce paneli kontrol et.
 
-[12 alandaki 56 aracın](docs/tool-inventory.json) 37’si okuma, 19’u yazma işlemi yapar. Bunların 14’ü `advanced` modülü gerektirir. [Robom becerisi](skills/robom/SKILL.md) API erişimi ve fatura adımları için istemciye rehberlik eder.
-
-Yerel `stdio` sunucusu ayrıca beş oturum aracı ve bir MCP istem şablonu sunar.
+---
 
 ## Ortak oturum · 24 saat
 
@@ -145,11 +199,60 @@ Kapsama uyan çağrı ikinci bir tarayıcı onayı olmadan oturumu başlatır. O
 
 Oturumu hemen sonlandırmak için **“Dangerous Mode’u kapat”** yaz ve `session.stopDangerous` sonucunu kontrol et. Süre dolduğunda, profil değiştiğinde veya MCP süreci kapandığında otomatik onay sona erer. Tarayıcı sekmesini kapatmak oturumu sonlandırmaz. Gönderilmiş işlemler geri alınmaz. HTTP bağlantısında her işlem ayrı onay ister.
 
-## İşlem akışları
+---
+
+## Mimari
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│                           MCP istemcileri                            │
+│           Codex · Claude Code · Gemini CLI · Antigravity             │
+└──────────────────────────────────┬───────────────────────────────────┘
+                                   │ JSON-RPC 2.0 · MCP 2026-07-28
+               ┌───────────────────┴───────────────────┐
+               ▼                                       ▼
+     ┌──────────────────┐                 ┌─────────────────────────┐
+     │ stdio            │                 │ Yerel HTTP · isteğe     │
+     │ istemci başlatır │                 │ bağlı · 127.0.0.1:3789  │
+     └─────────┬────────┘                 └────────────┬────────────┘
+               └───────────────────┬───────────────────┘
+                                   ▼
+                ┌──────────────────────────────────────┐
+                │             MCP sunucusu             │
+                │  56 API aracı · stdio üzerinde       │
+                │  5 oturum aracı ve 1 istem şablonu   │
+                └──────────────────┬───────────────────┘
+                                   ▼
+                ┌──────────────────────────────────────┐
+                │            Onay katmanı              │
+                │  istek planı → 127.0.0.1 üzerinde    │
+                │  inceleme sayfası → parola ve karar  │
+                └──────────────────┬───────────────────┘
+                                   │ yalnızca onaydan sonra
+                                   ▼
+                ┌──────────────────────────────────────┐
+                │         Robom API istemcisi          │
+                │  OAuth client_credentials · tek      │
+                │  adres · 25 saniyelik istek sınırı   │
+                └──────────────────┬───────────────────┘
+                                   ▼
+                ┌──────────────────────────────────────┐
+                │    Robom API v1 · test veya canlı    │
+                └──────────────────────────────────────┘
+
+        ~/.robom-mcp/   profile.enc · session.sqlite · pdf/
+```
+
+Katmanlar, onay sınırları ve veri akışı [`docs/architecture.md`](docs/architecture.md) içinde.
+
+### İşlem akışları
 
 [Tüm akışları tarayıcıda aç ↗](https://bezata.github.io/robom-mcp/) · [Deutsch](https://bezata.github.io/robom-mcp/#de) · [Kod düzeni ve veri akışı](docs/architecture.md)
 
 [İlk kurulum](https://bezata.github.io/robom-mcp/setup.html) · [Sistem mimarisi](https://bezata.github.io/robom-mcp/architecture.html) · [Tek seferlik onay](https://bezata.github.io/robom-mcp/approval.html) · [Fatura bulma ve PDF indirme](https://bezata.github.io/robom-mcp/retrieval.html) · [Taslak hazırlama](https://bezata.github.io/robom-mcp/draft.html) · [Faturayı resmileştirme](https://bezata.github.io/robom-mcp/issue.html) · [Gelen faturaları inceleme](https://bezata.github.io/robom-mcp/incoming.html) · [Tahsilat takibi](https://bezata.github.io/robom-mcp/collections.html) · [Sürüm ve VirusTotal taraması](https://bezata.github.io/robom-mcp/release.html) · [Dangerous Mode ve oturumu kapatma](https://bezata.github.io/robom-mcp/dangerous.html)
+
+<details>
+<summary><b>On akışın görselleri</b></summary>
 
 ### [İlk kurulum ↗](https://bezata.github.io/robom-mcp/setup.html)
 
@@ -241,6 +344,61 @@ Oturumu hemen sonlandırmak için **“Dangerous Mode’u kapat”** yaz ve `ses
   </picture>
 </a>
 
+</details>
+
+---
+
+## Araç yüzeyi
+
+**12 alanda 56 API aracı.** 37’si okuma, 19’u yazma işlemi yapar. 14 araç `advanced` modülü gerektirir. Güncel liste her zaman [`docs/tool-inventory.json`](docs/tool-inventory.json) dosyasında.
+
+| Alan | Araç | Okuma · Yazma | İşlemler |
+|---|---:|---:|---|
+| `sales.*` | 8 | 3 · 5 | `list` · `get` · `pdf` · `createDraft` · `updateDraft` · `issue` · `deleteDraft` · `cancel` |
+| `incoming.*` | 7 | 3 · 4 | `list` · `get` · `pdf` · `confirm` · `archive` · `unarchive` · `moveToExpenses` |
+| `expenses.*` | 3 | 3 · 0 | `list` · `get` · `pdf` |
+| `collections.*` | 3 | 1 · 2 | `list` · `add` · `delete` · tümü `advanced` |
+| `payments.*` | 3 | 1 · 2 | `list` · `add` · `delete` · tümü `advanced` |
+| `contacts.*` | 7 | 4 · 3 | `list` · `get` · `create` · `update` · `delete` · `statement` ve `balance` `advanced` |
+| `products.*` | 6 | 3 · 3 | `list` · `get` · `create` · `update` · `delete` · `movements` `advanced` |
+| `accounts.*` | 2 | 2 · 0 | `list` · `get` · tümü `advanced` |
+| `warehouses.*` | 3 | 3 · 0 | `list` · `get` · `movements` · tümü `advanced` |
+| `company.*` | 1 | 1 · 0 | `get` |
+| `taxpayers.*` | 1 | 1 · 0 | `lookup` |
+| `reference.*` | 12 | 12 · 0 | Ülke, il, ilçe, vergi dairesi, birim, para birimi, kur, KDV, tevkifat ve istisna kodları |
+
+**Oturum araçları** yalnızca yerel `stdio` bağlantısında sunulur.
+
+| Araç | Ne yapar |
+|---|---|
+| `session.start` · `session.status` · `session.stop` | 1–24 saatlik [ortak oturumu](#ortak-oturum--24-saat) açar, gösterir ve kapatır |
+| `session.startDangerous` · `session.stopDangerous` | 1–15 dakikalık [Dangerous Mode](#dangerous-mode--süreli-otomatik-onay) oturumunu açar ve kapatır |
+
+**MCP istem şablonu:** `robom-dangerous-mode`. [Robom becerisi](skills/robom/SKILL.md) API erişimi ve fatura adımları için istemciye rehberlik eder.
+
+---
+
+## Yapılandırma
+
+Günlük kullanımda ortam değişkeni gerekmez. Kurulum sihirbazı değerleri sorar ve şifreli profile yazar. Aşağıdaki değişkenler kurulumu önceden doldurmak veya isteğe bağlı davranışları açmak içindir. Doldurulmuş değerleri depoya veya MCP istemci ayarlarına koyma.
+
+| Değişken | Varsayılan | Amaç |
+|---|---|---|
+| `ROBOM_ENV` | `sandbox` | Kurulumda ortam. `sandbox` veya `production`. |
+| `ROBOM_PRODUCTION_URL` | — | Canlı ortamda zorunlu. `https://api-live.robom.com/v1` veya `https://api.robom.com/v1`. |
+| `ROBOM_COMPANY` | — | Kurulumda firma için yerel etiket. |
+| `ROBOM_CLIENT_ID` | — | Kurulumda Robom API Client ID. |
+| `ROBOM_CLIENT_SECRET` | — | Kurulumda Robom API Client Secret. |
+| `ROBOM_MODULE` | `basic` | Kurulumda modül. `basic` veya `advanced`. Robom aboneliğinle eşleşmeli. |
+| `ROBOM_APPROVAL_PASSWORD` | — | Kurulumda 12–256 karakterli yerel onay parolası. Verilmezse sihirbaz sorar. |
+| `ROBOM_APPROVAL_DELIVERY` | araç yanıtı | `native` ise onay bağlantısı istemcinin kendi penceresinde sunulur. |
+| `ROBOM_HTTP_TOKEN` | — | İsteğe bağlı yerel HTTP bağlantısı için en az 32 rastgele karakter. Robom anahtarından ayrıdır. |
+| `ROBOM_TEST_CHROME` | — | Geliştirmede tarayıcı testini çalıştıracak Chrome veya Chromium yolu. |
+
+Örnek dosya [`.env.example`](.env.example). Mevcut profili değiştirmek için `npx robom-mcp@latest setup --replace-profile`, yerel kaydı denetlemek için `npx robom-mcp@latest doctor` kullan.
+
+---
+
 ## Verilerin nerede saklanır?
 
 - Profil `~/.robom-mcp/profile.enc` dosyasına şifreli kaydedilir. API anahtarı istemci ayarlarına yazılmaz.
@@ -253,6 +411,23 @@ Rozet, sürümdeki JavaScript dosyası ile beş MCPB paketinin tarama sonuçlar�
 
 <!-- verified-reports -->
 
+---
+
+## Belgeler
+
+| | |
+|---|---|
+| [docs/README.md](docs/README.md) | Belge dizini: hangi soru hangi sayfada |
+| [docs/tr/README.md](docs/tr/README.md) | Türkçe kılavuz: API erişimi, kurulum, fatura adımları ve sorun giderme |
+| [docs/de/README.md](docs/de/README.md) | Deutscher Leitfaden |
+| [docs/architecture.md](docs/architecture.md) | Onay akışı, ortak oturum, kaynak kod düzeni, veri ve bağlantı sınırları |
+| [docs/tool-inventory.json](docs/tool-inventory.json) | Koddan üretilen araç listesi: yöntem, yol ve Robom belge bağlantısı |
+| [docs/release.md](docs/release.md) | Paketleme, VirusTotal taraması ve yayın |
+| [skills/robom/SKILL.md](skills/robom/SKILL.md) | İstemciye sunulan kullanım yönergeleri |
+| [CHANGELOG.md](CHANGELOG.md) | Sürüm notları |
+
+---
+
 ## Geliştirme
 
 ```sh
@@ -262,7 +437,13 @@ node scripts/release-pack.mjs
 
 İlk komut tipleri, biçimi, derlemeyi, testleri ve araç envanterini doğrular. İkincisi npm arşivini oluşturup içeriğini kontrol eder. Testler gerçek Robom anahtarı gerektirmez.
 
-[Sürüm notları](CHANGELOG.md) · [Paketleme](docs/release.md) · [LICENSE.md](LICENSE.md) · [Üçüncü taraf bildirimleri](THIRD_PARTY_NOTICES.txt)
+Yeni araç ekleme adımları [mimari belgesinde](docs/architecture.md).
+
+---
+
+## Lisans
+
+Robom MCP Individual Use License. Bireyler kendi kullanımları için ücretsiz kurabilir, çalıştırabilir ve değiştirebilir. Şirketler kullanamaz. Yeniden dağıtım ve diğer kullanımlar için telif sahibinin yazılı izni gerekir. Tam metin [LICENSE.md](LICENSE.md), bağımlılıkların lisansları [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) içinde.
 
 ---
 
