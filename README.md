@@ -19,6 +19,7 @@
 [![MCP prompts](https://img.shields.io/badge/MCP_prompts-1-175cd3?labelColor=181d27)](docs/tools.md#mcp-istemleri)
 <!-- /inventory -->
 
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-10b981)](https://registry.modelcontextprotocol.io/?q=io.github.bezata%2Frobom-mcp)
 [![VirusTotal](https://img.shields.io/endpoint?url=https%3A%2F%2Funpkg.com%2Frobom-mcp%40latest%2Fdocs%2Fvirustotal.json)](https://www.npmjs.com/package/robom-mcp#virustotal)
 [![Glama](https://glama.ai/mcp/servers/bezata/robom-mcp/badges/score.svg)](https://glama.ai/mcp/servers/bezata/robom-mcp)
 
@@ -432,6 +433,8 @@ Rozet npm’deki en son sürümün tarama sonuçlarını gösterir. 0.2.2’den 
 ---
 
 ## Glama
+
+[Resmî MCP Registry kaydı](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.bezata%2Frobom-mcp/versions/latest) npm paketini ve yerel başlatma komutunu gösterir. Robom’a erişmek ve işlemleri onaylamak için sunucuyu kendi bilgisayarında çalıştır.
 
 [Glama sayfasında](https://glama.ai/mcp/servers/bezata/robom-mcp) dizinin güncel değerlendirmesini görebilirsin. Yerel profilini, Robom anahtarlarını ve onay parolanı çevrimiçi inceleme araçlarına verme. [Araç listesini](docs/tools.md) hesap açmadan inceleyebilirsin.
 
