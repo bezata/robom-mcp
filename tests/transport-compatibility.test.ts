@@ -111,6 +111,7 @@ it.each([
       const form = await (await post({ pass: "example-password" })).text();
       expect(form).toContain("company.get");
       expect(form.includes('name="delegate"')).toBe(kind === "stdio");
+      expect(form.includes('value="shared"')).toBe(kind === "stdio");
       const nonce = form.match(/name="nonce" value="([^"]+)"/)?.[1];
       expect(nonce).toBeTruthy();
       expect((await post({ nonce: nonce ?? "", decision: "deny" })).status).toBe(200);

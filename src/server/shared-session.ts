@@ -34,6 +34,7 @@ export async function sharedRequest(
   name?: string,
   args?: unknown,
   signal?: AbortSignal,
+  pdfId?: string,
 ): Promise<Result> {
   if (name && (requiresDecision(name) || !registry.has(name)))
     throw new Failure("Bu işlem ayrı onay gerektirir.");
@@ -70,7 +71,7 @@ export async function sharedRequest(
     );
     req.on("error", fail);
     req.setTimeout(name ? 65000 : 2000, () => req.destroy());
-    req.end(JSON.stringify({ name, args }));
+    req.end(JSON.stringify({ name, args, pdfId }));
   });
 }
 export async function sessionStatus() {
@@ -156,14 +157,14 @@ export async function sessionWorker() {
         body += chunk;
         if (body.length > 2 * 1024 * 1024) throw new Failure("İstek çok büyük.");
       }
-      const { name, args } = JSON.parse(body);
+      const { name, args, pdfId } = JSON.parse(body);
       if (!alive()) return void fail("Oturum sona erdi.");
       if (name === undefined) return void res.end('{"success":true}');
       if (typeof name !== "string" || requiresDecision(name) || !registry.has(name))
         return void fail("Ayrı onay gerekiyor.");
       if (busy) throw new Failure("Ortak oturumda başka bir işlem sürüyor.");
       busy = executing = true;
-      const p = plan(name, args, profile);
+      const p = plan(name, args, profile, pdfId);
       const current = generation()?.manual;
       if (!api || current !== manual) {
         api = new RobomClient(profile, (url, options) => {

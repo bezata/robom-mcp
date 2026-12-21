@@ -63,3 +63,8 @@ form:has(input[name=delegate]:checked) .delegated{display:inline}
 form:has(input[name=delegate]:checked) button[value=allow]{background:#b83216;border-color:#b83216}
 .task p{margin:4px 0 12px}
 button.enable{background:#b83216;border-color:#b83216}button.enable:hover{background:#94290f}
+.session{margin:8px 0 16px;padding:16px;border-radius:16px;background:#f5f9ff;border:1px solid #c7ddff}
+.session h2{margin:0 0 6px;font-size:18px;line-height:1.4}
+.session p,.session .warning-block,.session .risk{font-size:13px;line-height:1.55}
+.session p{margin-bottom:12px}.session button{margin-top:14px}.session .risk input{accent-color:var(--blue)}
+@media(max-width:355px){.session,.session .warning-block{padding:11px}}

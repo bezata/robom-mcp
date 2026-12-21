@@ -31,6 +31,8 @@ Robom MCP, [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-0
 
 ## Ortak oturum ve SQLite
 
+İlk uygun yerel araç çağrısı etkin bir oturum bulamazsa normal onay bağlantısında 24 saatlik oturum seçeneği sunulur. Sunucuyu başlatmak, araçları listelemek veya parolayı girmek tek başına oturum açmaz. Kullanıcı risk kutusunu işaretleyip oturumu açarsa yardımcı süreç ilk işlemi onay ekranındaki parametrelerle bir kez yürütür. Ajan aynı araç ve `reviewId` ile sonucu alır. Tek seferlik onay, HTTP bağlantısı, resmileştirme ve gelen fatura kararları ortak oturum başlatmaz.
+
 `session.start` yalnızca yerel `stdio` istemcilerinde, tarayıcıda parola ve açık risk onayıyla çalışır. [Ortak oturum akışı](https://bezata.github.io/robom-mcp/session.html) 1–24 saat sürer. Varsayılan 24 saattir. `session.status` etkin ortamı ve bitişi gösterir. `session.stop` paylaşılan izni kaldırır.
 
 - `~/.robom-mcp/session.sqlite` tek oturumun kimliğini, şifreli profilin özetini, ortamı, modülü ve zaman sınırlarını tutar. Bu özel dosyayı paylaşma. Parola, istemci anahtarı, OAuth belirteci ve işlem verileri bu veritabanına yazılmaz.

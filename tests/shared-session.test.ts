@@ -48,6 +48,9 @@ async function connect() {
    const path=new URL(url).pathname;
    appendFileSync(${JSON.stringify(join(home, "calls"))},path+"\\n");
    if(path.endsWith("/oauth/token"))return Response.json({success:true,data:{access_token:"offline-token",expires_in:3600}});
+   if(path.endsWith("/sales-invoices") && init.method==="POST"){
+     appendFileSync(${JSON.stringify(join(home, "writes"))},JSON.parse(init.body).uuid+"\\n");
+   }
    if(path.endsWith("/pdf")) return new Response("%PDF-1.4",{headers:{"Content-Type":"application/pdf"}});
    return Response.json(${JSON.stringify(details)});
  };
@@ -88,6 +91,88 @@ async function review(c: Client, name: string, args: Record<string, unknown> = {
     collect: () => c.callTool({ name, arguments: { ...args, reviewId } }),
   };
 }
+it("offers 24 hours on the first read, reuses its draft and offers again after stop", async () => {
+  const a = await connect();
+  const b = await connect();
+  registerSession(newSession(account, 1)); // stale row left by a stopped worker
+  const first = await review(a, "sales.get", { id: "42" });
+  expect(first.html).toContain('value="shared"');
+  expect(first.html).toContain("24 saatlik ortak oturum");
+  expect(currentSession()).toBeUndefined();
+  const result = await first.decide("shared", "accepted");
+  expect(await result.text()).toContain("Ortak oturum açık");
+  const grant = currentSession();
+  expect((grant?.until ?? 0) - (grant?.started ?? 0)).toBe(86400000);
+  const read = await first.collect();
+  expect(read.structuredContent).toMatchObject({
+    success: true,
+    snapshot: expect.any(String),
+    automaticApproval: { mode: "shared", environment: "sandbox" },
+  });
+  expect((await first.collect()).isError).toBe(true);
+  expect(readFileSync(join(home, "calls"), "utf8").trim().split("\n")).toHaveLength(2);
+  const snapshot = (read.structuredContent as { snapshot: string }).snapshot;
+  const issue = await review(a, "sales.issue", { id: "42", snapshot });
+  expect(issue.html).not.toContain('value="shared"');
+  await issue.decide("shared", "accepted");
+  expect((await issue.collect()).isError).toBe(true);
+  expect((await b.callTool({ name: "sales.list", arguments: {} })).structuredContent).toMatchObject({
+    success: true,
+    automaticApproval: { mode: "shared" },
+  });
+  expect(currentSession()?.until).toBe(grant?.until);
+  await b.callTool({ name: "session.stop", arguments: {} });
+  const again = await review(a, "sales.list");
+  expect(again.html).toContain('value="shared"');
+  await again.decide("deny");
+  expect((await again.collect()).isError).toBe(true);
+  expect(currentSession()).toBeUndefined();
+}, 30000);
+
+it("uses the reviewed UUID exactly once when the first request is a write", async () => {
+  const c = await connect();
+  const first = await review(c, "sales.createDraft", sample("sales.createDraft", "/sales-invoices"));
+  const uuid = first.html.match(/&quot;uuid&quot;:\s*&quot;([a-f0-9-]+)&quot;/)?.[1];
+  expect(uuid).toBeTruthy();
+  expect((await first.decide("shared", "accepted")).status).toBe(200);
+  const replies = await Promise.all([first.collect(), first.collect()]);
+  expect(replies.filter((r) => r.isError)).toHaveLength(1);
+  expect(replies.find((r) => !r.isError)?.structuredContent).toMatchObject({
+    success: true,
+    automaticApproval: { mode: "shared" },
+  });
+  expect(readFileSync(join(home, "writes"), "utf8").trim().split("\n")).toEqual([uuid]);
+}, 20000);
+
+it("saves the first PDF to the exact path shown during login", async () => {
+  const c = await connect();
+  const first = await review(c, "sales.pdf", { id: "42" });
+  await first.decide("shared", "accepted");
+  const result = await first.collect();
+  const { file } = result.structuredContent as { file: string };
+  expect(file).toBeTruthy();
+  expect(first.html).toContain(file);
+  expect(readFileSync(file, "utf8")).toBe("%PDF-1.4");
+}, 20000);
+
+it("requires the separate risk choice and keeps one-time decisions and invoice decisions scoped", async () => {
+  const c = await connect();
+  const missing = await review(c, "company.get");
+  await missing.decide("shared");
+  expect((await missing.collect()).isError).toBe(true);
+  expect(currentSession()).toBeUndefined();
+  const incoming = await review(c, "incoming.confirm", { id: "42", body: { action: "accepted" } });
+  expect(incoming.html).not.toContain('value="shared"');
+  await incoming.decide("shared", "accepted");
+  expect((await incoming.collect()).isError).toBe(true);
+  expect(currentSession()).toBeUndefined();
+  const once = await review(c, "company.get");
+  await once.decide("allow", "accepted");
+  expect((await once.collect()).structuredContent).toMatchObject({ success: true });
+  expect(currentSession()).toBeUndefined();
+  expect(readFileSync(join(home, "calls"), "utf8").trim().split("\n")).toHaveLength(2);
+}, 20000);
+
 it("shares the default 24h grant across restarts, runs 54 tools and still requires both invoice decisions", async () => {
   const a = await connect();
   const start = await review(a, "session.start");

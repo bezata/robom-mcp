@@ -124,11 +124,13 @@ Prüfe die IDs über `contacts.list` und `products.list` sowie den e-Fatura-Stat
 
 ## Gemeinsame Sitzung · 24 Stunden
 
-> Starte eine gemeinsame Robom-Sitzung. Erkläre die Risiken und zeige mir, welche Vorgänge ich weiterhin einzeln bestätigen muss.
+> Zeige mir meine letzten Ausgangsrechnungen.
 
-1. Der Agent ruft `session.start` auf. Die Sitzung dauert standardmäßig **24 Stunden**. Du kannst eine ganze Zahl von 1 bis 24 Stunden wählen, etwa `{"environment":"sandbox","hours":2}`.
-2. Öffne den Link auf demselben Rechner. Gib dein lokales Passwort ein und prüfe Firma und Umgebung. Wenn du das Risiko akzeptierst, bestätige mit **Oturumu aç**. Andere lokale Clients und neue Chats desselben Benutzerkontos teilen diese Berechtigung.
+1. Stelle deine Anfrage direkt im Chat. Ohne aktive Sitzung zeigt der Agent beim ersten geeigneten Vorgang einen Freigabelink. Öffne ihn auf demselben Rechner, gib dein lokales Passwort ein und prüfe Firma und Umgebung.
+2. Für eine gemeinsame Sitzung von **24 Stunden** bestätige die Risiken und wähle **Oturumu aç ve işlemi onayla**. Der erste Vorgang läuft mit dieser Freigabe. Alle lokalen Clients und neuen Chats desselben Benutzerkontos teilen die Sitzung. **Bir kez onayla** gibt nur den angezeigten Vorgang frei.
 3. **Rechnungen ausstellen** (`sales.issue`) und **Eingangsrechnungen annehmen oder ablehnen** (`incoming.confirm`) erfordern jedes Mal Passwort und Freigabe. Prüfe den aktuellen Entwurf vor der Ausstellung mit `sales.get` im selben Chat.
+
+Nach Ablauf erscheint die Auswahl beim nächsten geeigneten Vorgang erneut. Für eine separate oder kürzere Sitzung kannst du „Starte eine Robom-Sitzung für zwei Stunden“ sagen. Dazu ruft der Agent `session.start` auf. Die Dauer beträgt 1 bis 24 volle Stunden, standardmäßig 24 Stunden.
 
 > [!WARNING]
 > Die übrigen 54 API-Werkzeuge laufen ohne erneute Passworteingabe und Freigabe. Dazu gehören Stornierungen, das Löschen von Entwürfen sowie Ein- und Auszahlungen. Im Produktivbetrieb ändern sich echte Daten.

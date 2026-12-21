@@ -35,7 +35,11 @@ it("only an authenticated local browser can execute the exact request once", asy
     expect((await post({ pass }, "https://example.org")).status).toBe(403);
     expect((await post({ pass }, "null")).status).toBe(403);
     expect((await post({ decision: "allow" })).status).toBe(403);
-    expect(await reviews.call("sales.get", input, reviewId)).toEqual({ url, reviewId });
+    expect(await reviews.call("sales.get", input, reviewId)).toEqual({
+      url,
+      reviewId,
+      offerShared: true,
+    });
     const html = await (await post({ pass })).text();
     expect(html).toContain("/sales-invoices/42");
     expect(html).not.toContain(profile.secret);

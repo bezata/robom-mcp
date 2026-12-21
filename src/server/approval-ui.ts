@@ -33,9 +33,9 @@ export function page(inner: string, env?: Profile["environment"]) {
  <main>${inner}</main>
  <footer><a href="https://github.com/bezata" rel="noopener noreferrer" target="_blank">@bezata ${link}</a></footer></div></body></html>`;
 }
-export function unlockForm(invalid = false) {
+export function unlockForm(invalid = false, offerShared = false) {
   return page(`<h1>İşlemi incele</h1>
- <p>İşlem ayrıntılarını görmek için kurulumda belirlediğin yerel parolayı gir. Onayını bir sonraki adımda vereceksin.</p>
+ <p>İşlem ayrıntılarını görmek için kurulumda belirlediğin yerel parolayı gir. ${offerShared ? "Sonraki adımda tek seferlik onay veya 24 saatlik ortak oturum seçebilirsin." : "Onayını bir sonraki adımda vereceksin."}</p>
  ${invalid ? '<p class="danger" role="alert">Parola doğrulanamadı. Yeniden dene.</p>' : ""}
  <form method="post" autocomplete="off"><label>Onay parolası<input type="password" name="pass" required maxlength="256" autofocus autocomplete="off"></label><button>Devam et ${link}</button></form>`);
 }
@@ -59,9 +59,20 @@ export function sharedForm(profile: Profile, hours: number, nonce: string) {
     profile.environment,
   );
 }
-export function sharedStarted(profile: Profile, expiresAt: string) {
+function sessionOffer(live: boolean, nonce: string) {
+  return `<form class="session" method="post" autocomplete="off">
+   <input type="hidden" name="nonce" value="${esc(nonce)}">
+   <h2>24 saatlik ortak oturum</h2>
+   <p>Aynı bilgisayar ve kullanıcı hesabındaki tüm yerel Robom sohbetleri bu oturumu paylaşır. Kapatmak için “Robom oturumunu kapat” yaz.</p>
+   <div class="warning-block"><strong>Yalnızca resmileştirme ve gelen faturayı kabul veya ret için tekrar onay istenir.</strong>İptal, silme, ödeme ve tahsilat dahil diğer işlemler parolasız çalışır.${live ? " Canlı hesaptaki kayıtlar değişebilir." : ""}</div>
+   <label class="risk"><input type="checkbox" name="risk" value="accepted" required><span>Diğer işlemlerin 24 saat boyunca otomatik onaylanmasını kabul ediyorum.</span></label>
+   <button name="decision" value="shared">Oturumu aç ve işlemi onayla</button>
+  </form>`;
+}
+export function sharedStarted(profile: Profile, expiresAt: string, inline = false) {
   return page(
     `<h1>Ortak oturum açık</h1>
+ ${inline ? "<p>İşlem için onayın alındı. Sonucu sohbetten kontrol et.</p>" : ""}
  <section class="receipt inside">${row("Firma etiketi", profile.company)}${row("Bitiş", new Date(expiresAt).toLocaleString("tr-TR", { timeZoneName: "short" }))}</section>
  <p>Resmileştirme ve gelen fatura kararlarında tekrar onay istenir. Tüm istemcilerde kapatmak için <code>session.stop</code> kullan.</p>`,
     profile.environment,
@@ -163,8 +174,8 @@ function warning(p: Plan, live: boolean) {
       return p.pdf
         ? "PDF, aşağıdaki konuma kaydedilecek."
         : p.operation === "read"
-          ? "Yalnızca bu sorgunun sonucu MCP istemcinle paylaşılacak."
-          : "Bu onay yalnızca gösterilen kayıt işlemi için geçerli.";
+          ? "Bu sorgunun sonucu MCP istemcinle paylaşılacak."
+          : "Bu işlem hesap kayıtlarını değiştirebilir.";
   }
 }
 function agentPermission(live: boolean) {
@@ -186,6 +197,7 @@ export function reviewForm(
   preview: string | undefined,
   nonce: string,
   allowDelegate = true,
+  offerShared = false,
 ) {
   const live = profile.environment === "production";
   const raw = [
@@ -208,6 +220,7 @@ export function reviewForm(
  ${preview ? invoiceSummary(preview, p.id) : `<section class="receipt inside">${row("İşlem", p.operation === "read" ? "Okuma" : "Yazma")}${p.id ? row("Kayıt numarası", p.id) : ""}${general}${row("Araç", p.name)}</section>`}
  <div class="notice ${live && p.operation === "write" ? "danger" : ""}">${info}<span>${esc(warning(p, live))}</span></div>
  <details ${!preview && (p.body || p.params !== "{}" || p.pdf) ? "open" : ""}><summary>İşlem ayrıntıları ${down}</summary><pre>${esc(raw)}</pre></details>
+ ${offerShared ? sessionOffer(live, nonce) : ""}
  <form method="post" autocomplete="off"><input type="hidden" name="nonce" value="${esc(nonce)}">
  ${allowDelegate ? agentPermission(live) : ""}
  <div class="actions">

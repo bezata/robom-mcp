@@ -141,7 +141,10 @@ export function createServer(reviews = new Reviews(), transport: "stdio" | "http
                 ? `Dangerous Mode · ${dangerWarning} Etkinleştirmek için tarayıcıda inceleyin.`
                 : t.name === openName
                   ? sharedWarning
-                  : "İşlemi tarayıcıda inceleyin";
+                  : result.offerShared
+                    ? "Tarayıcıda bir kez onaylayabilir veya bu işlemle birlikte 24 saatlik ortak oturum açabilirsiniz. " +
+                      sharedWarning
+                    : "İşlemi tarayıcıda inceleyin";
             const link = { url: result.url, message };
             const envelope = req.envelope as Record<string, ClientCapabilities> | undefined;
             if (

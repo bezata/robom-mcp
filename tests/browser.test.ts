@@ -42,6 +42,16 @@ it.runIf(chrome)(
       const read = (await reviews.call("sales.get", { id })) as ReviewLink;
       await visit(read);
       expect(await page.locator("input[name=delegate]").isChecked()).toBe(false);
+      const consent = page.locator(".session input[name=risk]");
+      expect(await consent.isChecked()).toBe(false);
+      await page.locator("button[value=shared]").click();
+      expect(await consent.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(
+        true,
+      );
+      for (const width of [320, 390, 1024]) {
+        await page.setViewportSize({ width, height: 844 });
+        expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
+      }
       expect(calls).toEqual([]);
       await page.locator("button[value=allow]").click();
       const { snapshot } = (await reviews.call("sales.get", { id }, read.reviewId)) as {

@@ -1,5 +1,11 @@
 # Sürüm notları
 
+## 0.2.1
+
+- İlk uygun yerel işlemde onay ekranı 24 saatlik ortak oturum seçeneğini otomatik sunar. Riskleri kabul edip oturumu açtığında ilk işlem de aynı onayla çalışır. Tek seferlik onay seçeneği korunur.
+- Oturum süresi dolduğunda veya yardımcı süreç kapandığında sonraki uygun istekte giriş seçeneği yeniden görünür. Resmileştirme ve gelen fatura kararları ortak oturumda da ayrı onay ister.
+- Yeni akış için Türkçe ve Almanca kılavuzlar, HTML diyagramı ve ajan talimatları güncellendi.
+
 ## 0.2.0
 
 - Yeni `session.start`, `session.status` ve `session.stop` araçları aynı bilgisayarda paylaşılan, varsayılan 24 saatlik bir oturum sağlar. Resmileştirme ile gelen faturanın kabul ve reddi ayrı onay gerektirir. Kalan 54 araç etkin oturumda otomatik çalışır.

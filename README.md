@@ -20,7 +20,7 @@ Codex · Claude Code · Gemini CLI · Antigravity
 
 > “Ocak ayındaki satış faturalarımı listele. Birini seçtiğimde PDF’ini indir.”
 
-Robom MCP, [Robom API v1](https://dev.robom.com/) ile çalışan bağımsız bir Model Context Protocol sunucusudur. İstemcin onu bilgisayarında otomatik başlatır. Terminali yalnızca kurulumda kullanırsın. **Varsayılan modda listeleme ve PDF indirme dahil her işlem için tarayıcıda ayrı onay gerekir.**
+Robom MCP, [Robom API v1](https://dev.robom.com/) ile çalışan bağımsız bir Model Context Protocol sunucusudur. İstemcin onu bilgisayarında otomatik başlatır. Terminali yalnızca kurulumda kullanırsın. **İlk uygun işlemde tarayıcıdan tek seferlik onay verebilir veya [24 saatlik ortak oturum](#ortak-oturum--24-saat) açabilirsin.**
 
 ## Bir kez kur
 
@@ -100,11 +100,13 @@ Yerel `stdio` sunucusu ayrıca beş oturum aracı ve bir MCP istem şablonu suna
 
 ## Ortak oturum · 24 saat
 
-> Robom’da ortak oturum aç. Riskleri ve hangi işlemlerin ayrı onay isteyeceğini göster.
+> Son satış faturalarımı göster.
 
-1. Ajan `session.start` çağırır. Varsayılan süre **24 saat**. Daha kısa bir oturum için 1–24 arasında tam saat belirt. Örneğin `{"environment":"sandbox","hours":2}`.
-2. Bağlantıyı aynı bilgisayarda aç. Yerel parolanı gir, firma ile ortamı kontrol et ve riskleri kabul ediyorsan **Oturumu aç** düğmesine bas. Aynı kullanıcı hesabındaki diğer yerel istemciler ve yeni sohbetler bu yetkiyi paylaşır.
+1. İstediğin işlemi doğrudan söyle. Ortak oturum açık değilse ilk uygun işlemde ajan sana bir onay bağlantısı gösterir. Bağlantıyı aynı bilgisayarda aç, yerel parolanı gir ve firma ile ortamı kontrol et.
+2. Tüm yerel istemcilerde ve aynı kullanıcı hesabındaki yeni sohbetlerde **24 saat** geçerli bir oturum için risk kutusunu işaretle ve **Oturumu aç ve işlemi onayla** düğmesine bas. İlk işlem de bu onayla çalışır. **Bir kez onayla** yalnızca gösterilen işlemi çalıştırır.
 3. **Faturayı resmileştirmek** (`sales.issue`) ve **gelen faturayı kabul veya reddetmek** (`incoming.confirm`) için her seferinde parola ve onay gerekir. Resmileştirmeden önce aynı sohbette `sales.get` ile güncel taslağı kontrol et.
+
+Süre dolduğunda ilk uygun işlemde seçenekler yeniden görünür. Oturumu ayrı başlatmak veya daha kısa bir süre seçmek için “Robom’da iki saatlik oturum aç” diyebilirsin. Ajan `session.start` çağırır. Süre 1–24 tam saattir ve varsayılan değer 24 saattir.
 
 > [!WARNING]
 > Diğer 54 API aracı yeni parola veya onay istemeden çalışır. Fatura iptali, taslak silme, ödeme ve tahsilat da buna dahildir. Canlı ortamda gerçek kayıtlar değişebilir.

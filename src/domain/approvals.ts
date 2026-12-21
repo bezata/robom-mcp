@@ -32,7 +32,7 @@ export class Gate {
       p = plan(name, input, this.profile);
       for (const [id, entry] of this.snapshots) if (entry.until <= this.now()) this.snapshots.delete(id);
       const prior = this.snapshots.get(p.id);
-      const stamp = name === "sales.get" || name === "sales.issue" ? this.generation() : undefined;
+      let stamp = name === "sales.issue" ? this.generation() : undefined;
       if (p.name === "sales.issue" && (!prior || prior.ticket !== p.snapshot || prior.stamp !== stamp))
         throw new Failure("Önce sales.get ile güncel taslağı görüntülemeyi onaylayın.");
       const deadline = Math.min(
@@ -50,7 +50,11 @@ export class Gate {
       if (name === "sales.issue" && stamp !== this.generation())
         throw new Failure("Başka bir işlem yapıldı. sales.get ile taslağı yeniden inceleyin.");
       if (p.operation === "write") this.snapshots.clear();
-      if (name === "sales.get") this.snapshots.delete(p.id);
+      if (name === "sales.get") {
+        // The review may have just created the first shared session.
+        stamp = this.generation();
+        this.snapshots.delete(p.id);
+      }
       const result = await (shared ?? this.execute)(p, signal);
       signal.throwIfAborted();
       if (name === "sales.get") {

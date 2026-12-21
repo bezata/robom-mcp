@@ -1,11 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
+import { z } from "zod";
 import type { Profile } from "../config/env.ts";
 import { dataDir } from "../config/env.ts";
 import { safeIdBody } from "../lib/json.ts";
 import { registry } from "../server/registry.ts";
 export class Failure extends Error {}
-export function plan(name: string, raw: unknown, profile: Pick<Profile, "advanced">) {
+export function plan(
+  name: string,
+  raw: unknown,
+  profile: Pick<Profile, "advanced">,
+  reviewedPdfId?: string,
+) {
   const tool = registry.get(name);
   if (!tool) throw new Failure("Bilinmeyen işlem.");
   const parsed = tool.schema.safeParse(raw);
@@ -46,9 +52,13 @@ export function plan(name: string, raw: unknown, profile: Pick<Profile, "advance
   for (const [key, value] of Object.entries(args))
     if (value !== undefined) query.set(key, String(value));
   const target = path + (query.size ? `?${query.toString()}` : "");
-  const pdf = path.endsWith("/pdf")
-    ? join(dataDir(), "pdf", `${name}-${id}-${randomUUID()}.pdf`)
+  // The worker reconstructs the reviewed filename locally. Never take a path from IPC.
+  const pdfId = path.endsWith("/pdf")
+    ? reviewedPdfId === undefined
+      ? randomUUID()
+      : z.uuidv4().parse(reviewedPdfId)
     : undefined;
+  const pdf = pdfId ? join(dataDir(), "pdf", `${name}-${id}-${pdfId}.pdf`) : undefined;
   return Object.freeze({
     name,
     id,
@@ -57,6 +67,7 @@ export function plan(name: string, raw: unknown, profile: Pick<Profile, "advance
     params: JSON.stringify(args, null, 2),
     body: body ? safeIdBody(body) : undefined,
     pdf,
+    pdfId,
     uuid: body?.uuid,
     snapshot,
     description: tool.description,

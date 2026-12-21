@@ -3,7 +3,7 @@ import { readFileSync, watch } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { isDeepStrictEqual } from "node:util";
 import type { Profile } from "../config/env.ts";
-import { Gate, requiresDecision, TTL } from "../domain/approvals.ts";
+import { type Execute, Gate, requiresDecision, TTL } from "../domain/approvals.ts";
 import { Failure } from "../domain/plan.ts";
 import { type Result, RobomClient } from "../lib/robom-api-client.ts";
 import {
@@ -60,10 +60,15 @@ type Pending = {
   until: number;
   completion?: Promise<void>;
   outcome?: Result | Failure;
+  offerShared: boolean;
+  shared?: SharedSession;
   agentGrant?: AgentGrant;
   delegationRevoked?: boolean;
 };
-export type ReviewLink = { reviewId: string; url: string };
+export type ReviewLink = { reviewId: string; url: string; offerShared?: boolean };
+function link(item: Pending): ReviewLink {
+  return { reviewId: item.id, url: item.url, ...(item.offerShared && { offerShared: true }) };
+}
 
 // One pending review per local MCP process. Only a password-authenticated
 // browser POST can resolve the private decision promise.
@@ -139,6 +144,25 @@ export class Reviews {
       expiresAt: new Date(until).toISOString(),
     };
   }
+  private sharedExecution(shared: SharedSession, input: unknown): Execute {
+    return async (p, signal) => {
+      if (!this.refresh() || signal.aborted || requiresDecision(p.name))
+        throw new Failure("Ortak oturum geçersiz.");
+      // Keep the exact UUID shown to the user, even when the caller omitted it.
+      const params = p.uuid ? { ...(input as object), uuid: p.uuid } : input;
+      const result = await sharedRequest(shared, p.name, params, signal, p.pdfId);
+      if (currentSession()?.id !== shared.id)
+        throw new Failure("Oturum sona erdi. Tekrar denemeden önce kaydı kontrol edin.");
+      return {
+        ...result,
+        automaticApproval: {
+          mode: "shared",
+          environment: shared.environment,
+          expiresAt: summary(shared).expiresAt,
+        },
+      };
+    };
+  }
   private gateFor(access: Profile | SharedSession) {
     // One snapshot cache per encrypted profile, including reads by the shared
     // worker followed by a password-confirmed issue in this MCP process.
@@ -169,12 +193,16 @@ export class Reviews {
               detail,
               this.nonce,
               this.transport === "stdio" && !currentSession(),
+              this.pending?.offerShared,
             ),
           );
         });
       },
       (p, s) => {
         if (!this.refresh() || s.aborted) throw new Failure("Onay artık geçerli değil.");
+        const item = this.pending;
+        if (item?.shared && item.name === p.name)
+          return this.sharedExecution(item.shared, item.args)(p, s);
         if (!this.current?.api) throw new Failure("Oturum geçersiz.");
         const active = this.transport === "stdio" ? currentSession() : undefined;
         if (active && this.current.profile && p.operation === "write") {
@@ -208,7 +236,11 @@ export class Reviews {
       if (ticket !== undefined || !stopSchema.safeParse(args).success)
         throw new Failure("Parametre göndermeyin.");
       if (name === closeName) {
-        if (this.pending?.name === openName) this.pending.cancel();
+        if (
+          this.pending?.name === openName ||
+          (this.pending?.offerShared && !this.pending.shared && !this.pending.outcome)
+        )
+          this.pending.cancel();
         forgetSession();
         return { success: true, data: { active: false } };
       }
@@ -240,7 +272,7 @@ export class Reviews {
         if (!this.refresh() || this.pending !== active)
           throw new Failure("Onay bağlantısı geçersiz veya süresi dolmuş.");
       }
-      if (!active.outcome) return { url: active.url, reviewId: active.id };
+      if (!active.outcome) return link(active);
       const outcome = active.outcome;
       active.cancel();
       if (outcome instanceof Failure) throw outcome;
@@ -265,7 +297,18 @@ export class Reviews {
       throw new Failure(
         "Bekleyen bir işlem var. Aynı işlemi reviewId ile sürdürün veya sürenin dolmasını bekleyin.",
       );
-    const shared = this.transport === "stdio" ? currentSession() : undefined;
+    let shared = this.transport === "stdio" ? currentSession() : undefined;
+    if (shared && !requiresDecision(name)) {
+      // A reboot can leave SQLite metadata without a worker. Check before
+      // dispatch, never replay an API request after an uncertain result.
+      this.autoInFlight = true;
+      try {
+        shared = await sessionStatus();
+        if (!this.refresh()) throw new Failure("Profil değişti. Yeniden deneyin.");
+      } finally {
+        this.autoInFlight = false;
+      }
+    }
     const opening = name === openName ? openSchema.safeParse(args).data : undefined;
     if ((opening || name === startName) && shared)
       throw new Failure("Ortak oturum zaten açık. Önce session.stop ile kapatın.");
@@ -299,27 +342,12 @@ export class Reviews {
       this.autoInFlight = true;
       try {
         const input = structuredClone(args);
-        const result = await this.gateFor(shared).run(
+        return await this.gateFor(shared).run(
           name,
           input,
           AbortSignal.timeout(65000),
-          (p, signal) => {
-            if (!this.refresh() || requiresDecision(p.name)) throw new Failure("Ortak oturum geçersiz.");
-            // Forward the exact UUID selected by the gate, even when the caller omitted it.
-            const params = p.uuid ? { ...(input as object), uuid: p.uuid } : input;
-            return sharedRequest(shared, p.name, params, signal);
-          },
+          this.sharedExecution(shared, input),
         );
-        if (currentSession()?.id !== shared.id)
-          throw new Failure("Oturum sona erdi. Tekrar denemeden önce kaydı kontrol edin.");
-        return {
-          ...result,
-          automaticApproval: {
-            mode: "shared",
-            environment: shared.environment,
-            expiresAt: new Date(shared.until).toISOString(),
-          },
-        };
       } finally {
         this.autoInFlight = false;
       }
@@ -346,6 +374,8 @@ export class Reviews {
       id,
       name,
       args: structuredClone(args),
+      offerShared:
+        this.transport === "stdio" && !shared && !opening && !start && !requiresDecision(name),
       url: "",
       until: Date.now() + TTL,
       cancel: () => {},
@@ -386,7 +416,8 @@ export class Reviews {
       )
         return respond(res, 404, "");
       if (!valid()) return respond(res, 410, page("<h1>Onay bağlantısı artık geçerli değil.</h1>"));
-      if (req.method === "GET" && phase === "login") return respond(res, 200, unlockForm());
+      if (req.method === "GET" && phase === "login")
+        return respond(res, 200, unlockForm(false, item.offerShared));
       if (
         req.method !== "POST" ||
         req.headers.origin !== origin ||
@@ -414,7 +445,7 @@ export class Reviews {
           try {
             profile = unlock(form.get("pass") ?? "");
           } catch {
-            return respond(res, 403, unlockForm(true));
+            return respond(res, 403, unlockForm(true, item.offerShared));
           }
           if (!valid()) return respond(res, 410, page("<h1>Onay bağlantısı artık geçerli değil.</h1>"));
           phase = "waiting";
@@ -435,6 +466,8 @@ export class Reviews {
                 : sharedForm(profile, opening?.hours ?? sessionHours, this.nonce),
             );
           }
+          if (item.offerShared && currentSession()) item.offerShared = false;
+          if (item.offerShared) startProfile = profile;
           this.display = (html) => respond(res, 200, html);
           execution = this.gateFor(profile)
             .run(name, item.args, abort.signal)
@@ -459,29 +492,34 @@ export class Reviews {
           return;
         }
         if (phase === "waiting" && this.nonce && form.get("nonce") === this.nonce) {
-          const yes =
-            form.get("decision") === "allow" &&
-            form.getAll("decision").length === 1 &&
-            form.getAll("nonce").length === 1;
+          const unique = form.getAll("decision").length === 1 && form.getAll("nonce").length === 1;
+          const yes = unique && form.get("decision") === "allow";
+          const inline =
+            unique && form.get("decision") === "shared" && item.offerShared && !form.has("delegate");
           this.nonce = undefined;
-          if (opening) {
+          if (opening || inline) {
+            const decide = this.decide;
             if (
-              !yes ||
+              (opening ? !yes : !decide) ||
               !startProfile ||
               form.get("risk") !== "accepted" ||
               form.getAll("risk").length !== 1 ||
               this.dangerous ||
               currentSession()
             ) {
-              item.outcome = new Failure("Ortak oturum için onay verilmedi.");
-              finish();
+              if (inline) decide?.(false);
+              else {
+                item.outcome = new Failure("Ortak oturum için onay verilmedi.");
+                finish();
+              }
               return respond(res, 200, page("<h1>Ortak oturum açılmadı</h1>"));
             }
             phase = "executing";
+            if (inline) item.completion = execution;
             try {
               const session = await openShared(
                 startProfile,
-                opening.hours ?? sessionHours,
+                opening?.hours ?? sessionHours,
                 abort.signal,
               );
               if (!valid()) {
@@ -489,14 +527,27 @@ export class Reviews {
                 return respond(res, 410, page("<h1>Oturum geçersiz.</h1>"));
               }
               const state = summary(session);
-              item.outcome = { success: true, data: state };
-              finish();
-              return respond(res, 200, sharedStarted(startProfile, state.expiresAt));
+              if (inline) {
+                // Complete the original Gate once. A retry with reviewId only
+                // collects its result, even while the worker is starting.
+                item.shared = session;
+                clearTimeout(timer);
+                item.until = Infinity;
+                this.decide = undefined;
+                decide?.(true);
+              } else {
+                item.outcome = { success: true, data: state };
+                finish();
+              }
+              return respond(res, 200, sharedStarted(startProfile, state.expiresAt, inline));
             } catch {
-              item.outcome = new Failure(
-                "Ortak oturum açılamadı. Durumu session.status ile kontrol edin.",
-              );
-              finish();
+              if (inline) decide?.(false);
+              else if (this.pending === item) {
+                item.outcome = new Failure(
+                  "Ortak oturum açılamadı. Durumu session.status ile kontrol edin.",
+                );
+                finish();
+              }
               return respond(res, 500, page("<h1>Ortak oturum açılamadı</h1>"));
             }
           }
@@ -523,6 +574,7 @@ export class Reviews {
             return respond(res, 200, dangerousStarted(startProfile, status.expiresAt));
           }
           if (!this.decide) return respond(res, 403, "");
+          item.offerShared = false;
           const max = form.get("maxMinutes") ?? "";
           if (
             yes &&
@@ -582,7 +634,7 @@ export class Reviews {
       const a = server.address();
       if (!a || typeof a === "string") throw new Error();
       item.url = `http://127.0.0.1:${a.port}${path}`;
-      return { reviewId: id, url: item.url };
+      return link(item);
     } catch {
       item.cancel();
       throw new Failure("Yerel onay sayfası açılamadı.");
