@@ -1,6 +1,6 @@
 # Robom MCP · Belgeler
 
-[Ana sayfa](../README.md) · [Türkçe kılavuz](tr/README.md) · [Deutsch](de/README.md) · [Araç envanteri](tool-inventory.json)
+[Ana sayfa](../README.md) · [Türkçe kılavuz](tr/README.md) · [Deutsch](de/README.md) · [Araç başvurusu](tools.md)
 
 ## Bir işle başla
 
@@ -19,10 +19,12 @@
 
 - [Mimari](architecture.md) onay akışını, ortak oturumu, kaynak kod düzenini ve veri sınırlarını anlatır.
 - [İşlem akışları](https://bezata.github.io/robom-mcp/) kurulumdan resmileştirmeye on akışı tarayıcıda gösterir.
+- [Araç başvurusu](tools.md) yerel MCP araçlarını, zorunlu alanlarını ve kullanım amaçlarını gösterir.
 - [Araç envanteri](tool-inventory.json) 56 aracın yöntemini, yolunu ve Robom belge bağlantısını içerir.
 
 ## Geliştir ve yayımla
 
+- [Profilsiz doğrulama ve performans](architecture.md#profilsiz-doğrulama-ve-performans) yerel keşif ve Docker testlerini anlatır.
 - [Sürüm ve VirusTotal taraması](release.md) paketlemeyi ve yayın adımlarını anlatır.
 - [Sürüm notları](../CHANGELOG.md) her sürümde değişenleri listeler.
 - [Robom becerisi](../skills/robom/SKILL.md) istemciye sunulan kullanım yönergeleridir.

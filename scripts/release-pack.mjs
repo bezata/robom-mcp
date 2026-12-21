@@ -23,6 +23,11 @@ const required = new Set([
   "THIRD_PARTY_NOTICES.txt",
   "README.md",
   "docs/tool-inventory.json",
+  "docs/README.md",
+  "docs/tools.md",
+  "docs/architecture.md",
+  "docs/release.md",
+  "skills/robom/agents/openai.yaml",
   "docs/tr/README.md",
   "docs/de/README.md",
   "docs/diagrams/architecture.html",
@@ -43,7 +48,7 @@ const required = new Set([
 ]);
 for (const { path } of pack.files) {
   if (required.delete(path) || path === "CHANGELOG.md") continue;
-  if (!/^(docs|skills)\/[\w/-]+\.(md|json|ya?ml|png|svg)$/.test(path)) {
+  if (path !== "docs/virustotal.json" && !/^docs\/images\/[\w-]+\.png$/.test(path)) {
     throw new Error(`Unexpected npm file: ${path}`);
   }
 }

@@ -1,5 +1,12 @@
 # Sürüm notları
 
+## 0.2.2
+
+- Profil ve API anahtarı gerekmeden yerel araçları ve istemleri keşfedebilirsin. MCP istemcisi komutu parametresiz başlatırsa standart giriş üzerinden iletişim kurar. Etkileşimli terminalde yardım ekranı korunur.
+- Araç açıklamaları artık hangi kimliği kullanacağını, işlemin etkisini ve ilişkili araçları anlatıyor. Fatura satırları dahil tüm girdilere açıklama eklendi. Onay almayan oturum komutları artık `reviewId` istemiyor.
+- Yerel MCP bağlantısından [araç başvurusu](docs/tools.md) ve README sayaçları üretiliyor. Dizinler için npm kimliği, yerel başlatma tanımları ve ağsız sınanabilen Docker imajı eklendi.
+- Sürüm iş akışı beş çalıştırılabilir dosyayı da ayrı ayrı VirusTotal taramasına alıyor. CLI, beş MCPB ve npm arşiviyle birlikte toplam 12 rapor bekleniyor.
+
 ## 0.2.1
 
 - İlk uygun yerel işlemde onay ekranı 24 saatlik ortak oturum seçeneğini otomatik sunar. Riskleri kabul edip oturumu açtığında ilk işlem de aynı onayla çalışır. Tek seferlik onay seçeneği korunur.

@@ -1,6 +1,7 @@
 {
   "name": "robom-mcp",
-  "version": "0.2.1",
+  "mcpName": "io.github.bezata/robom-mcp",
+  "version": "0.2.2",
   "description": "Robom invoicing MCP server with per-request approvals by default and opt-in timed automation",
   "type": "module",
   "engines": {
@@ -10,7 +11,8 @@
     "dev:stdio": "bun src/cli.ts stdio",
     "dev:http": "bun src/cli.ts http",
     "build": "bun scripts/build.ts",
-    "inventory": "bun src/server/generate-tool-inventory.ts",
+    "inventory": "bun run build && node src/server/generate-tool-inventory.ts",
+    "smoke": "bun run build && node scripts/smoke.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun run build && vitest run",
     "lint": "biome check src tests scripts",

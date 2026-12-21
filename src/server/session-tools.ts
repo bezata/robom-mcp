@@ -54,14 +54,15 @@ export const sessionTools = [
     name: statusName,
     title: "Ortak oturum durumunu göster",
     schema: stopSchema,
-    description: "Ortak oturumun etkinliğini, ortamını ve bitişini denetler. Süreyi uzatmaz.",
+    description:
+      "Ortak oturumun etkinliğini, ortamını ve bitişini bildirir. Süreyi uzatmaz. Bekleyen tek kullanımlık ajan iznini tüketir.",
   },
   {
     name: closeName,
     title: "Ortak oturumu kapat",
     schema: stopSchema,
     description:
-      "Bu bilgisayardaki tüm yerel istemcilerin ortak oturumunu sonlandırır. Gönderilmiş işlemleri geri almaz.",
+      "Bu bilgisayardaki tüm yerel istemcilerin ortak oturumunu sonlandırır ve bekleyen ajan iznini siler. Gönderilmiş işlemleri geri almaz.",
   },
 
   {
@@ -75,7 +76,7 @@ export const sessionTools = [
     title: "Dangerous Mode · Oturumu hemen durdur",
     schema: stopSchema,
     description:
-      "Otomatik onayı hemen kapatır ve kullanılmamış ajan iznini iptal eder. Önceden gönderilen işlemleri geri almaz.",
+      "Bu süreçte Dangerous Mode’u kapatır ve kullanılmamış ajan iznini iptal eder. Ortak oturum için session.stop kullan. Önceden gönderilen işlemleri geri almaz.",
   },
 ];
 

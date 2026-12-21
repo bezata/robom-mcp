@@ -12,6 +12,9 @@ async function main() {
   if (args.length) throw new Error("Beklenmeyen parametreler.");
   switch (command) {
     case undefined:
+      // Bare invocation by an MCP host must keep stdout exclusively for JSON-RPC.
+      if (process.stdin.isTTY) return help();
+      return startStdio();
     case "help":
     case "-h":
     case "--help":
@@ -25,8 +28,7 @@ async function main() {
         throw new Error("Ortak oturum başlatılamadı.");
       });
     case "stdio":
-      startStdio();
-      return;
+      return startStdio();
     case "http":
       return startHttp();
     default:

@@ -12,7 +12,8 @@ export const warehousesTools: Tool[] = [
     advancedOnly: true,
     source: "https://dev.robom.com/#094a7d27-8b5f-46fd-97bd-dc5777a312f5",
     schema: obj({ ...page }),
-    description: "Depo listesi",
+    description:
+      "Depoları sayfa sayfa getir. Fatura satırı veya stok hareketi sorgusu için depo kimliğini buradan al.",
   },
   {
     name: "warehouses.get",
@@ -24,7 +25,8 @@ export const warehousesTools: Tool[] = [
     advancedOnly: true,
     source: "https://dev.robom.com/#306718ae-bb55-486e-932d-5529c749d49a",
     schema: obj(byId),
-    description: "Depo detayı",
+    description:
+      "warehouses.list sonucundaki deponun ayrıntılarını getir. Stok geçmişi için warehouses.movements kullan.",
   },
   {
     name: "warehouses.movements",
@@ -35,7 +37,12 @@ export const warehousesTools: Tool[] = [
     approval: "always",
     advancedOnly: true,
     source: "https://dev.robom.com/#e7b9d11b-3043-43e9-ab00-d0682b32198b",
-    schema: obj({ id, ...page, type: z.string().optional() }),
-    description: "Depo hareketleri",
+    schema: obj({
+      id: id.describe("Depo kimliği."),
+      ...page,
+      type: z.string().optional().describe("Robom’daki stok hareket türü. Tümü için atla."),
+    }),
+    description:
+      "Belirli bir deponun stok hareketlerini türe göre sayfalar. Bir ürünün hareketleri için products.movements kullan.",
   },
 ];

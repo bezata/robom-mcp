@@ -10,7 +10,10 @@ export const taxpayersTools: Tool[] = [
     approval: "always",
     advancedOnly: false,
     source: "https://dev.robom.com/#accf969f-1520-4662-81a2-56132aab7d93",
-    schema: obj({ body: obj({ tax_number }) }),
-    description: "E-fatura mükellefi sorgula",
+    schema: obj({
+      body: obj({ tax_number }).describe("Mükellefiyeti sorgulanacak alıcının bilgileri."),
+    }),
+    description:
+      "Alıcının vergi numarasıyla e-fatura mükellefiyetini sorgula. Taslaktan önce belge türünü ve posta kutusunu doğrulamak için kullan.",
   },
 ];

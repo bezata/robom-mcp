@@ -7,7 +7,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#5931a41a-ad17-4a13-ac50-8a867b595c59"
+    "source": "https://dev.robom.com/#5931a41a-ad17-4a13-ac50-8a867b595c59",
+    "description": "Satış faturalarını tarihe, müşteriye veya duruma göre ara. Normal modda her sayfa ayrı onay ister."
   },
   {
     "name": "sales.get",
@@ -17,7 +18,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#3e1e5218-3c59-4dd1-9fc8-30156c380f6a"
+    "source": "https://dev.robom.com/#3e1e5218-3c59-4dd1-9fc8-30156c380f6a",
+    "description": "Satış faturasının satırlarını, toplamlarını ve durumunu getir. Uygun taslakta sales.issue için iki dakika geçerli tek kullanımlık snapshot verir."
   },
   {
     "name": "sales.pdf",
@@ -27,7 +29,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#6a389100-07b3-4ae7-adbe-8ad4a7dcdc4f"
+    "source": "https://dev.robom.com/#6a389100-07b3-4ae7-adbe-8ad4a7dcdc4f",
+    "description": "Satış faturasını şifrelenmemiş PDF olarak yerel diske kaydeder. Her çağrı yeni bir dosya oluşturur ve yolunu döndürür."
   },
   {
     "name": "sales.createDraft",
@@ -40,7 +43,8 @@
     "fixedBodyFields": {
       "mode": "draft"
     },
-    "source": "https://dev.robom.com/#b7b499d2-33df-4289-bc14-39be8fdb0c02"
+    "source": "https://dev.robom.com/#b7b499d2-33df-4289-bc14-39be8fdb0c02",
+    "description": "Yalnızca taslak kaydeder. Cari ve ürün kayıtlarını oluşturabilir veya güncelleyebilir, stok ayırabilir ve tahsilat ekleyebilir."
   },
   {
     "name": "sales.updateDraft",
@@ -50,7 +54,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#a81d7377-04c3-4030-b1bd-f631c7b746cc"
+    "source": "https://dev.robom.com/#a81d7377-04c3-4030-b1bd-f631c7b746cc",
+    "description": "Taslağı tüm satırlarıyla değiştirir. Eksik satırlar silinir."
   },
   {
     "name": "sales.issue",
@@ -61,7 +66,8 @@
     "approval": "always",
     "advancedOnly": false,
     "requiresApprovedSnapshot": true,
-    "source": "https://dev.robom.com/#4d31084d-baf0-4b2c-bfaa-634e9525c8b8"
+    "source": "https://dev.robom.com/#4d31084d-baf0-4b2c-bfaa-634e9525c8b8",
+    "description": "Aynı taslağın güncel sales.get önizlemesiyle faturayı resmileştirir. Canlı ortamda kontör harcanır ve GİB’e bildirim yapılır. Sonuç belirsizse tekrar gönderme."
   },
   {
     "name": "sales.deleteDraft",
@@ -71,7 +77,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#110b2563-602e-47f2-9b98-05102047a0d3"
+    "source": "https://dev.robom.com/#110b2563-602e-47f2-9b98-05102047a0d3",
+    "description": "Taslak satış faturasını siler. Önce sales.get ile taslağı doğrula. Resmî belge iptali için sales.cancel koşullarını incele."
   },
   {
     "name": "sales.cancel",
@@ -81,7 +88,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#c5a5a4aa-4211-4572-94d2-38a318941b63"
+    "source": "https://dev.robom.com/#c5a5a4aa-4211-4572-94d2-38a318941b63",
+    "description": "Resmileşmiş e-Arşiv veya e-SMM belgesini geri alınamayacak şekilde iptal eder."
   },
   {
     "name": "collections.list",
@@ -91,7 +99,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#5173b33e-62db-419d-a437-f57e0eb6db52"
+    "source": "https://dev.robom.com/#5173b33e-62db-419d-a437-f57e0eb6db52",
+    "description": "Bir satış faturasının tahsilatlarını sayfa sayfa getir. Yeni tahsilat eklemeden önce aynı kaydı kontrol et."
   },
   {
     "name": "collections.add",
@@ -101,7 +110,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#ef3a350a-3cbc-45f4-bf11-0bbecdca8431"
+    "source": "https://dev.robom.com/#ef3a350a-3cbc-45f4-bf11-0bbecdca8431",
+    "description": "Satış faturasına bir tahsilat kaydeder. Tutarı ve banka hesabını doğrula. Belirsiz sonuçta collections.list ile kontrol et, tekrar gönderme."
   },
   {
     "name": "collections.delete",
@@ -111,7 +121,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#e26e7c56-45c3-43ac-ad43-b760a86ffa56"
+    "source": "https://dev.robom.com/#e26e7c56-45c3-43ac-ad43-b760a86ffa56",
+    "description": "Satış faturası ve tahsilat kimlikleriyle kaydı siler. Diğer faturalara ayrılan paylar da silinir. Önce collections.list ile kontrol et."
   },
   {
     "name": "incoming.list",
@@ -121,7 +132,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#e7014077-9bf3-454f-9698-ebc7a6a43667"
+    "source": "https://dev.robom.com/#e7014077-9bf3-454f-9698-ebc7a6a43667",
+    "description": "Gelen e-faturaları tarih, durum ve arşiv bilgisine göre sayfalar. Kabul veya ret kararı vermeden bekleyen belgeleri bul."
   },
   {
     "name": "incoming.get",
@@ -131,7 +143,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#886542c0-32e9-4f82-b005-5670e45d2b50"
+    "source": "https://dev.robom.com/#886542c0-32e9-4f82-b005-5670e45d2b50",
+    "description": "Gelen e-faturayı kimliğiyle getir. Yanıt vermeden önce göndereni ve tutarı kontrol et. Belgenin durumunu değiştirmez."
   },
   {
     "name": "incoming.pdf",
@@ -141,7 +154,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#b827845e-9a55-4f4e-9fbe-cdb28bba679a"
+    "source": "https://dev.robom.com/#b827845e-9a55-4f4e-9fbe-cdb28bba679a",
+    "description": "Gelen e-faturayı şifrelenmemiş PDF olarak yerel diske kaydeder. Her çağrı yeni bir dosya oluşturur ve yolunu döndürür."
   },
   {
     "name": "incoming.confirm",
@@ -151,7 +165,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#b5661a2b-5db7-4545-937e-dd10db216769"
+    "source": "https://dev.robom.com/#b5661a2b-5db7-4545-937e-dd10db216769",
+    "description": "Ticari e-faturayı kabul eder veya reddeder. Karar geri alınamaz. Önce incoming.get ile belgeyi kontrol et, kullanıcı adına karar verme."
   },
   {
     "name": "incoming.archive",
@@ -161,7 +176,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#8e6f6aae-e4bb-4aed-8a24-240837915147"
+    "source": "https://dev.robom.com/#8e6f6aae-e4bb-4aed-8a24-240837915147",
+    "description": "Gelen e-faturayı arşive taşır. Kabul veya ret kararı için kullanılmaz. Geri almak için incoming.unarchive kullan."
   },
   {
     "name": "incoming.unarchive",
@@ -171,7 +187,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#9d60bfca-0acf-440a-b243-f5e4200a5f8a"
+    "source": "https://dev.robom.com/#9d60bfca-0acf-440a-b243-f5e4200a5f8a",
+    "description": "Arşivdeki gelen e-faturayı yeniden etkin listeye taşır. Belgeyi incoming.list ile is_archived=true kullanarak bul."
   },
   {
     "name": "incoming.moveToExpenses",
@@ -181,7 +198,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#214cf58c-4c25-44f4-bbab-61f86d4ef853"
+    "source": "https://dev.robom.com/#214cf58c-4c25-44f4-bbab-61f86d4ef853",
+    "description": "Gelen e-faturayı giderlere taşır. Stok ve bakiye değişebilir. Sonuç belirsizse tekrar göndermeden önce giderleri kontrol et."
   },
   {
     "name": "expenses.list",
@@ -191,7 +209,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#ba069444-c681-41fd-9822-b32924763fb8"
+    "source": "https://dev.robom.com/#ba069444-c681-41fd-9822-b32924763fb8",
+    "description": "Giderleri belge türüne göre sayfalar. Ödeme kaydı veya gider PDF’i için buradaki gider kimliğini kullan."
   },
   {
     "name": "expenses.get",
@@ -201,7 +220,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#890b8ffc-0cc4-40be-9105-561810f8c542"
+    "source": "https://dev.robom.com/#890b8ffc-0cc4-40be-9105-561810f8c542",
+    "description": "expenses.list sonucundaki giderin ayrıntılarını getir. Ödeme geçmişi için payments.list kullan."
   },
   {
     "name": "expenses.pdf",
@@ -211,7 +231,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#f8f962d1-97c0-46ef-aa29-13aa021c2afc"
+    "source": "https://dev.robom.com/#f8f962d1-97c0-46ef-aa29-13aa021c2afc",
+    "description": "Gider belgesini şifrelenmemiş PDF olarak yerel diske kaydeder. Dosya yolu ve bayt sayısını döndürür. Her çağrı yeni dosya oluşturur."
   },
   {
     "name": "payments.list",
@@ -221,7 +242,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#90363325-1b39-4d45-97cf-7f1c87bd974b"
+    "source": "https://dev.robom.com/#90363325-1b39-4d45-97cf-7f1c87bd974b",
+    "description": "Gider faturasına kaydedilen ödemeleri sayfalar. Yeni ödeme eklemeden önce aynı kaydı kontrol et."
   },
   {
     "name": "payments.add",
@@ -231,7 +253,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#6d47793e-8064-427c-a314-5c8faa177fc3"
+    "source": "https://dev.robom.com/#6d47793e-8064-427c-a314-5c8faa177fc3",
+    "description": "Gider faturasına ödeme kaydı ekler. Hesabı ve tutarı doğrula. Belirsiz sonuçta payments.list ile kontrol et, tekrar gönderme."
   },
   {
     "name": "payments.delete",
@@ -241,7 +264,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#25d4add0-6ed0-41fd-a268-d707c7707553"
+    "source": "https://dev.robom.com/#25d4add0-6ed0-41fd-a268-d707c7707553",
+    "description": "Gider ve ödeme kimlikleriyle ödeme kaydını siler. Diğer giderlere ayrılan paylar da silinir. Önce payments.list ile doğrula."
   },
   {
     "name": "company.get",
@@ -251,7 +275,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#aed05f5d-c54f-4bc8-80e3-ff13ef3fbee3"
+    "source": "https://dev.robom.com/#aed05f5d-c54f-4bc8-80e3-ff13ef3fbee3",
+    "description": "Etkin profildeki firmanın Robom bilgilerini getir. İlk kurulumda hesabı doğrulamak için kullan. Parametre gerekmez."
   },
   {
     "name": "taxpayers.lookup",
@@ -261,7 +286,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#accf969f-1520-4662-81a2-56132aab7d93"
+    "source": "https://dev.robom.com/#accf969f-1520-4662-81a2-56132aab7d93",
+    "description": "Alıcının vergi numarasıyla e-fatura mükellefiyetini sorgula. Taslaktan önce belge türünü ve posta kutusunu doğrulamak için kullan."
   },
   {
     "name": "contacts.list",
@@ -271,7 +297,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#d8229ead-8369-4b8f-a921-65cd4dffd2cc"
+    "source": "https://dev.robom.com/#d8229ead-8369-4b8f-a921-65cd4dffd2cc",
+    "description": "Müşteri veya tedarikçileri ad, rol ya da vergi numarasına göre ara. Fatura için cari kimliğini buradan al."
   },
   {
     "name": "contacts.get",
@@ -281,7 +308,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#2b55c497-f3d6-408a-ae99-9085d0ec7800"
+    "source": "https://dev.robom.com/#2b55c497-f3d6-408a-ae99-9085d0ec7800",
+    "description": "Bir carinin bilgilerini kimliğiyle getir. Faturanın alıcısını doğrulamak için kullan. Bakiye için contacts.balance kullan."
   },
   {
     "name": "contacts.create",
@@ -291,7 +319,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#75a37e4a-d3ee-479d-b521-e252232c7554"
+    "source": "https://dev.robom.com/#75a37e4a-d3ee-479d-b521-e252232c7554",
+    "description": "Müşteri veya tedarikçi kaydı oluşturur. Eşleşen cari kaydının üzerine yazılabilir. Önce contacts.list ile kontrol et."
   },
   {
     "name": "contacts.update",
@@ -301,7 +330,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#0fed48e1-ae1c-408a-9ce1-9ce62378ef79"
+    "source": "https://dev.robom.com/#0fed48e1-ae1c-408a-9ce1-9ce62378ef79",
+    "description": "Mevcut carinin bilgilerini ve rollerini değiştirir. Müşteri veya tedarikçi rollerinden en az birini seç."
   },
   {
     "name": "contacts.delete",
@@ -311,7 +341,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#f2cb8a62-5396-4da6-ae66-cf6bcecb670e"
+    "source": "https://dev.robom.com/#f2cb8a62-5396-4da6-ae66-cf6bcecb670e",
+    "description": "Müşteri veya tedarikçi kaydını siler. Önce contacts.get ile hedefi ve kullanıcının silme isteğini doğrula."
   },
   {
     "name": "contacts.statement",
@@ -321,7 +352,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#a8fbbdfb-feed-43dc-be13-e7f797e46695"
+    "source": "https://dev.robom.com/#a8fbbdfb-feed-43dc-be13-e7f797e46695",
+    "description": "Carinin hareketlerini tarih aralığına göre sayfalar. Yalnızca güncel bakiye gerekiyorsa contacts.balance kullan."
   },
   {
     "name": "contacts.balance",
@@ -331,7 +363,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#9ae0fbf2-dc81-4537-97e1-db137420861b"
+    "source": "https://dev.robom.com/#9ae0fbf2-dc81-4537-97e1-db137420861b",
+    "description": "Kimliği bilinen müşterinin veya tedarikçinin bakiyesini getir. Tek tek hareketler için contacts.statement kullan."
   },
   {
     "name": "products.list",
@@ -341,7 +374,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#b14fee13-b70e-4511-8549-ec5aeac7dc51"
+    "source": "https://dev.robom.com/#b14fee13-b70e-4511-8549-ec5aeac7dc51",
+    "description": "Ad ve stok türüne göre ürün veya hizmet ara. Satış faturası satırında kullanılacak product_id değerini buradan al."
   },
   {
     "name": "products.get",
@@ -351,7 +385,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#3e297761-5702-4932-8b71-516ebbb51f1c"
+    "source": "https://dev.robom.com/#3e297761-5702-4932-8b71-516ebbb51f1c",
+    "description": "products.list ile bulunan ürün veya hizmetin ayrıntılarını getir. Stok geçmişi için products.movements kullan."
   },
   {
     "name": "products.movements",
@@ -361,7 +396,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#3d2a6d9c-d7b9-4880-ba53-716f0e30fe34"
+    "source": "https://dev.robom.com/#3d2a6d9c-d7b9-4880-ba53-716f0e30fe34",
+    "description": "Bir ürünün stok hareketlerini depo veya hareket türüne göre sayfalar. Tüm depo için warehouses.movements kullan."
   },
   {
     "name": "products.create",
@@ -371,7 +407,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#57f7df66-0f69-42a3-8bf6-9f0c1720666c"
+    "source": "https://dev.robom.com/#57f7df66-0f69-42a3-8bf6-9f0c1720666c",
+    "description": "Fiyat, para birimi, birim, stok türü ve KDV bilgisiyle ürün veya hizmet oluşturur. Önce products.list ile mevcut kaydı ara."
   },
   {
     "name": "products.update",
@@ -381,7 +418,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#9858002f-b210-43ac-b6e3-54dac2234f9e"
+    "source": "https://dev.robom.com/#9858002f-b210-43ac-b6e3-54dac2234f9e",
+    "description": "Ürün veya hizmetin kart bilgilerini değiştirir. Yazmadan önce products.get ile kimlik ve güncel fiyatı doğrula."
   },
   {
     "name": "products.delete",
@@ -391,7 +429,8 @@
     "operation": "write",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#d6d55f47-46ef-470f-a2bf-7aa38e0977e9"
+    "source": "https://dev.robom.com/#d6d55f47-46ef-470f-a2bf-7aa38e0977e9",
+    "description": "Ürün veya hizmet kartını siler. Fatura satırı silmek için kullanılmaz. Önce products.get ile kaydı doğrula."
   },
   {
     "name": "accounts.list",
@@ -401,7 +440,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#45366658-acb0-41f8-aabe-aaf456b2a1ef"
+    "source": "https://dev.robom.com/#45366658-acb0-41f8-aabe-aaf456b2a1ef",
+    "description": "Tahsilat veya ödeme kaydı için kullanılacak banka hesabının kimliğini bul. Hesapları sayfa sayfa döndürür."
   },
   {
     "name": "accounts.get",
@@ -411,7 +451,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#8124cb44-c4d2-493d-82c3-7f5babc63dc5"
+    "source": "https://dev.robom.com/#8124cb44-c4d2-493d-82c3-7f5babc63dc5",
+    "description": "accounts.list ile bulunan banka hesabının ayrıntılarını doğrula. Ödeme veya tahsilat kaydetmez."
   },
   {
     "name": "warehouses.list",
@@ -421,7 +462,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#094a7d27-8b5f-46fd-97bd-dc5777a312f5"
+    "source": "https://dev.robom.com/#094a7d27-8b5f-46fd-97bd-dc5777a312f5",
+    "description": "Depoları sayfa sayfa getir. Fatura satırı veya stok hareketi sorgusu için depo kimliğini buradan al."
   },
   {
     "name": "warehouses.get",
@@ -431,7 +473,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#306718ae-bb55-486e-932d-5529c749d49a"
+    "source": "https://dev.robom.com/#306718ae-bb55-486e-932d-5529c749d49a",
+    "description": "warehouses.list sonucundaki deponun ayrıntılarını getir. Stok geçmişi için warehouses.movements kullan."
   },
   {
     "name": "warehouses.movements",
@@ -441,7 +484,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": true,
-    "source": "https://dev.robom.com/#e7b9d11b-3043-43e9-ab00-d0682b32198b"
+    "source": "https://dev.robom.com/#e7b9d11b-3043-43e9-ab00-d0682b32198b",
+    "description": "Belirli bir deponun stok hareketlerini türe göre sayfalar. Bir ürünün hareketleri için products.movements kullan."
   },
   {
     "name": "reference.countries",
@@ -451,7 +495,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#b3e54d5f-28b2-4d81-bf2f-6aa33d9817c2"
+    "source": "https://dev.robom.com/#b3e54d5f-28b2-4d81-bf2f-6aa33d9817c2",
+    "description": "Cari adresindeki country_id alanı için Robom ülke listesini ve kimliklerini getir. Parametre gerekmez."
   },
   {
     "name": "reference.provinces",
@@ -461,7 +506,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#ef4bc611-d5eb-4ac6-bd16-a8ae1f8cdf10"
+    "source": "https://dev.robom.com/#ef4bc611-d5eb-4ac6-bd16-a8ae1f8cdf10",
+    "description": "Adres veya vergi dairesi seçimi için illeri getir. Sonuçtaki kimliği reference.districts veya reference.taxOffices aracına aktar."
   },
   {
     "name": "reference.districts",
@@ -471,7 +517,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#463130c2-b63f-4169-b0df-d8e237d0b1ce"
+    "source": "https://dev.robom.com/#463130c2-b63f-4169-b0df-d8e237d0b1ce",
+    "description": "Seçilen ilin ilçelerini getir. Müşteri adresine ilçe eklerken il ve ilçe kimliklerini birlikte doğrula."
   },
   {
     "name": "reference.taxOffices",
@@ -481,7 +528,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#0bf14c59-dd04-4dff-885a-bd11e487f084"
+    "source": "https://dev.robom.com/#0bf14c59-dd04-4dff-885a-bd11e487f084",
+    "description": "Vergi dairelerini tüm iller veya belirli bir il için getir. Cari kaydındaki tax_office_id değerini seçmek için kullan."
   },
   {
     "name": "reference.units",
@@ -491,7 +539,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#c9862b91-a390-4de0-851f-5d806890081b"
+    "source": "https://dev.robom.com/#c9862b91-a390-4de0-851f-5d806890081b",
+    "description": "Ürün ve fatura satırlarındaki unit alanı için desteklenen ölçü birimlerini getir. Parametre gerekmez."
   },
   {
     "name": "reference.currencies",
@@ -501,7 +550,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#992acc85-097b-4435-98ed-4d18039deed5"
+    "source": "https://dev.robom.com/#992acc85-097b-4435-98ed-4d18039deed5",
+    "description": "Ürün veya fatura için desteklenen para birimlerini getir. Belirli bir tarihin kuru için reference.exchangeRates kullan."
   },
   {
     "name": "reference.vatRates",
@@ -511,7 +561,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#674dc710-59bb-4386-8008-fe7f4f0d2147"
+    "source": "https://dev.robom.com/#674dc710-59bb-4386-8008-fe7f4f0d2147",
+    "description": "Robom’un desteklediği KDV oranlarını getir. Sıfır oranlı satır için ayrıca reference.vatExemptionCodes ile kodları incele."
   },
   {
     "name": "reference.exchangeRates",
@@ -521,7 +572,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#f2b76024-bd97-4409-b1c8-e35392d3e50a"
+    "source": "https://dev.robom.com/#f2b76024-bd97-4409-b1c8-e35392d3e50a",
+    "description": "Seçilen tarihteki döviz kurlarını getir. Para birimi listesini almak için reference.currencies kullan."
   },
   {
     "name": "reference.reverseChargeRates",
@@ -531,7 +583,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#1bc1828d-48b0-4d65-90bb-13d2b31bb8a3"
+    "source": "https://dev.robom.com/#1bc1828d-48b0-4d65-90bb-13d2b31bb8a3",
+    "description": "Fatura satırındaki tevkifat oranlarını getir. Eşleşen kodu bulmak için reference.reverseChargeCodes kullan."
   },
   {
     "name": "reference.reverseChargeCodes",
@@ -541,7 +594,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#6eac3feb-3aae-4f57-bd26-962d45dc5576"
+    "source": "https://dev.robom.com/#6eac3feb-3aae-4f57-bd26-962d45dc5576",
+    "description": "Fatura satırındaki tevkifat kodlarını getir. Oranlar için reference.reverseChargeRates kullan."
   },
   {
     "name": "reference.vatExemptionCodes",
@@ -551,7 +605,8 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#1fd55301-fbf9-476f-9836-842cce635643"
+    "source": "https://dev.robom.com/#1fd55301-fbf9-476f-9836-842cce635643",
+    "description": "Sıfır KDV içeren faturanın vat_exemption alanında kullanılabilen istisna kodlarını getir. Seçimi kullanıcıyla doğrula."
   },
   {
     "name": "reference.whtRates",
@@ -561,6 +616,7 @@
     "operation": "read",
     "approval": "always",
     "advancedOnly": false,
-    "source": "https://dev.robom.com/#66bcc88a-e0d6-4898-97ed-caf84416b9b6"
+    "source": "https://dev.robom.com/#66bcc88a-e0d6-4898-97ed-caf84416b9b6",
+    "description": "Faturanın wht_rate alanı için stopaj oranlarını getir. KDV tevkifatı için reference.reverseChargeRates kullan."
   }
 ]

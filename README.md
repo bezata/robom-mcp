@@ -4,13 +4,23 @@
 
 **Faturanı sohbette bul, taslağını incele ve resmileştirmeyi kendin onayla.**
 
-[![Robom MCP · npm](https://img.shields.io/npm/v/robom-mcp?label=Robom%20MCP&logo=npm&logoColor=white&labelColor=181d27&color=175cd3)](https://www.npmjs.com/package/robom-mcp)
+[![npm sürümü](https://img.shields.io/npm/v/robom-mcp?logo=npm&logoColor=white&labelColor=181d27&color=cb3837)](https://www.npmjs.com/package/robom-mcp)
+[![Son ay npm indirmeleri](https://img.shields.io/npm/dm/robom-mcp?label=downloads&logo=npm&logoColor=white&labelColor=181d27&color=cb3837)](https://www.npmjs.com/package/robom-mcp)
+[![GitHub sürümü](https://img.shields.io/github/v/release/bezata/robom-mcp?label=release&logo=github&sort=semver&labelColor=181d27&color=175cd3)](https://github.com/bezata/robom-mcp/releases/latest)
+[![Bireysel kullanım](https://img.shields.io/badge/license-Individual_Use-175cd3?labelColor=181d27)](LICENSE.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/bezata/robom-mcp/ci.yml?branch=main&event=push&label=CI&logo=githubactions&logoColor=white&labelColor=181d27)](https://github.com/bezata/robom-mcp/actions/workflows/ci.yml)
+
 [![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-175cd3?logo=modelcontextprotocol&logoColor=white&labelColor=181d27)](https://modelcontextprotocol.io/specification/2026-07-28)
 [![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-0c795f?logo=nodedotjs&logoColor=white&labelColor=181d27)](https://nodejs.org/)
+[![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white&labelColor=181d27)](https://github.com/bezata/robom-mcp/blob/main/tsconfig.json)
+<!-- inventory -->
+[![MCP tools](https://img.shields.io/badge/MCP_tools-61-175cd3?labelColor=181d27)](docs/tools.md#araçlar)
+[![MCP resources](https://img.shields.io/badge/MCP_resources-0-175cd3?labelColor=181d27)](docs/tools.md#kaynaklar)
+[![MCP prompts](https://img.shields.io/badge/MCP_prompts-1-175cd3?labelColor=181d27)](docs/tools.md#mcp-istemleri)
+<!-- /inventory -->
 
-[![56 API aracı](https://img.shields.io/badge/API%20ara%C3%A7lar%C4%B1-56-175cd3?labelColor=181d27)](docs/tool-inventory.json)
-[![CI](https://img.shields.io/github/actions/workflow/status/bezata/robom-mcp/ci.yml?branch=main&event=push&label=CI&logo=githubactions&logoColor=white&labelColor=181d27)](https://github.com/bezata/robom-mcp/actions/workflows/ci.yml)
 [![VirusTotal](https://img.shields.io/endpoint?url=https%3A%2F%2Funpkg.com%2Frobom-mcp%40latest%2Fdocs%2Fvirustotal.json)](https://www.npmjs.com/package/robom-mcp#virustotal)
+[![Glama](https://glama.ai/mcp/servers/bezata/robom-mcp/badges/score.svg)](https://glama.ai/mcp/servers/bezata/robom-mcp)
 
 Codex · Claude Code · Gemini CLI · Antigravity
 
@@ -24,7 +34,7 @@ Codex · Claude Code · Gemini CLI · Antigravity
 [**Yapılandırma**](#yapılandırma) ·
 [**Belgeler**](#belgeler)
 
-Kılavuzlar: [Türkçe](docs/tr/README.md) / [Deutsch](docs/de/README.md)
+[Türkçe](docs/tr/README.md) / [Deutsch](docs/de/README.md)
 
 [![Robom MCP server](https://glama.ai/mcp/servers/bezata/robom-mcp/badges/card.svg)](https://glama.ai/mcp/servers/bezata/robom-mcp)
 
@@ -44,11 +54,13 @@ Robom MCP, [Robom API v1](https://dev.robom.com/) ile çalışan bağımsız bir
 - **Anahtar şifreli profilde.** Profil scrypt ile türetilen anahtar ve AES-256-GCM ile korunur. API anahtarı istemci ayarlarına yazılmaz.
 - **Önce test ortamı.** Varsayılan ortam `sandbox`. Canlı ortam açık bir kurulum ayarı ister ve sohbetten değiştirilemez.
 - **Tek komutla kurulum.** Kurucu Codex, Claude Code, Gemini CLI ve Antigravity kayıtlarını senin onayınla ekler.
-- **Taranmış sürümler.** Her npm yayınından önce JavaScript dosyası, beş MCPB paketi ve npm arşivi VirusTotal’da taranır.
+- **Doğrulanabilir sürümler.** [GitHub sürüm notlarında](https://github.com/bezata/robom-mcp/releases/latest) dosya özetlerini ve VirusTotal raporlarını karşılaştırabilirsin.
 
 ---
 
 ## Kurulum
+
+[Bireysel kullanım lisansı](LICENSE.md) yalnızca kendi adına çalışmana izin verir. Şirketler ve şirket adına kullanım kapsam dışıdır.
 
 1. **Robom Destek’ten API erişimi iste.** Panelde **Destek & Yardım → Yeni Talep Oluştur** bölümünü aç. [Örnek talep metni](docs/tr/README.md#1-test-anahtarını-al) hazır.
 2. Erişim açılınca **Ayarlar → API Erişimi** bölümünde bir **Test** anahtarı oluştur. Anahtarı yalnızca kurulum ekranına gir. Sohbette paylaştığın bir anahtar varsa önce yenile.
@@ -60,7 +72,9 @@ npx robom-mcp@latest setup
 
 **Güncelleme** için `npx robom-mcp@latest setup --clients-only --yes` çalıştır ve istemciyi yeniden başlat. Kurucu yerel sunucuyu yeniler. Profil ve mevcut istemci kayıtları korunur.
 
-Kurulum, API bilgilerini ve yeni bir yerel onay parolasını ister. Yüklü `codex`, `claude`, `gemini` ve `agy` komutlarını bulur. Seçimini onayladığında eksik bağlantıları kullanıcı hesabına ekler. Mevcut `robom` kayıtlarını korur. İstemcini yeniden başlat ve **“Robom’da firma bilgilerimi ve kalan kontörü göster”** yaz.
+Kurulum, API bilgilerini ve yeni bir yerel onay parolasını ister. Yüklü `codex`, `claude`, `gemini` ve `agy` komutlarını bulur. Seçimini onayladığında eksik bağlantıları kullanıcı hesabına ekler. Mevcut `robom` kayıtlarını korur. İstemcini yeniden başlat.
+
+Profil olmadan araçları incelemek için bir MCP istemcisinde komut olarak `npx`, argüman olarak `["-y", "robom-mcp@latest", "stdio"]` kullan. Bu adım profil oluşturmaz ve Robom’a bağlanmaz. Fatura işlemleri için aynı bilgisayarda kurulumu tamamla.
 
 <details>
 <summary>Kurulumu önceden görmek veya istemci seçmek için</summary>
@@ -115,7 +129,7 @@ LLM:  sales.get    →  onay  →  önizleme · en çok iki dakika geçerli
       sales.issue  →  alıcıyı ve tutarı gösteren yeni onay  →  resmî fatura
 ```
 
-Adım adım anlatım, örnek girdiler ve sorun giderme [Türkçe kılavuzda](docs/tr/README.md).
+[Adım adım anlatım ve girdi örnekleri](docs/tr/README.md) · [Sorun giderme](docs/tr/README.md#sorun-giderme)
 
 ---
 
@@ -247,7 +261,7 @@ Oturumu hemen sonlandırmak için **“Dangerous Mode’u kapat”** yaz ve `ses
         ~/.robom-mcp/   profile.enc · session.sqlite · pdf/
 ```
 
-Katmanlar, onay sınırları ve veri akışı [`docs/architecture.md`](docs/architecture.md) içinde.
+[Katmanlar ve onay sınırları](docs/architecture.md) · [Profilsiz doğrulama ve performans](docs/architecture.md#profilsiz-doğrulama-ve-performans)
 
 ### İşlem akışları
 
@@ -378,7 +392,7 @@ Katmanlar, onay sınırları ve veri akışı [`docs/architecture.md`](docs/arch
 | `session.start` · `session.status` · `session.stop` | 1–24 saatlik [ortak oturumu](#ortak-oturum--24-saat) açar, gösterir ve kapatır |
 | `session.startDangerous` · `session.stopDangerous` | 1–15 dakikalık [Dangerous Mode](#dangerous-mode--süreli-otomatik-onay) oturumunu açar ve kapatır |
 
-**MCP istem şablonu:** `robom-dangerous-mode`. [Robom becerisi](skills/robom/SKILL.md) API erişimi ve fatura adımları için istemciye rehberlik eder.
+**MCP istem şablonu** `robom-dangerous-mode` ile çağrılır. [Robom becerisi](skills/robom/SKILL.md) API erişimi ve fatura adımları için istemciye rehberlik eder.
 
 ---
 
@@ -399,7 +413,7 @@ Günlük kullanımda ortam değişkeni gerekmez. Kurulum sihirbazı değerleri s
 | `ROBOM_HTTP_TOKEN` | — | İsteğe bağlı yerel HTTP bağlantısı için en az 32 rastgele karakter. Robom anahtarından ayrıdır. |
 | `ROBOM_TEST_CHROME` | — | Geliştirmede tarayıcı testini çalıştıracak Chrome veya Chromium yolu. |
 
-Örnek dosya [`.env.example`](.env.example). Mevcut profili değiştirmek için `npx robom-mcp@latest setup --replace-profile`, yerel kaydı denetlemek için `npx robom-mcp@latest doctor` kullan.
+Örnek dosya [`.env.example`](https://github.com/bezata/robom-mcp/blob/main/.env.example). Mevcut profili değiştirmek için `npx robom-mcp@latest setup --replace-profile`, yerel kaydı denetlemek için `npx robom-mcp@latest doctor` kullan.
 
 ---
 
@@ -411,20 +425,15 @@ Günlük kullanımda ortam değişkeni gerekmez. Kurulum sihirbazı değerleri s
 
 ## VirusTotal
 
-Rozet, sürümdeki JavaScript dosyası ile beş MCPB paketinin tarama sonuçlarını gösterir. Yayın süreci ayrıca son npm arşivini tarar ve doğrulanan dosyayı yayımlar. Sonuçlar tarama anını yansıtır.
+Rozet npm’deki en son sürümün tarama sonuçlarını gösterir. 0.2.2’den itibaren önce JavaScript dosyası, beş çalıştırılabilir dosya ve beş MCPB paketi taranır. On bir rapor paket içine eklenir. Son npm arşivi ayrıca taranır. On ikinci raporu ve SHA-256 değerlerini [GitHub sürüm notlarında](https://github.com/bezata/robom-mcp/releases/latest) bulabilirsin. Sonuçlar tarama anını yansıtır.
 
 <!-- verified-reports -->
 
 ---
 
-## Glama’da dene
+## Glama
 
-[![Robom MCP server](https://glama.ai/mcp/servers/bezata/robom-mcp/badges/score.svg)](https://glama.ai/mcp/servers/bezata/robom-mcp)
-
-[Glama sayfası](https://glama.ai/mcp/servers/bezata/robom-mcp) kurmadan önce sunucuya bakmanı sağlar.
-
-- Araçları incele ve kalite puanını gör.
-- Araç listesini [MCP Inspector](https://glama.ai/mcp/inspector) ile çevrimiçi dene. Robom işlemleri için yine kendi bilgisayarında kurulum ve onay gerekir.
+[Glama sayfasında](https://glama.ai/mcp/servers/bezata/robom-mcp) dizinin güncel değerlendirmesini görebilirsin. Yerel profilini, Robom anahtarlarını ve onay parolanı çevrimiçi inceleme araçlarına verme. [Araç listesini](docs/tools.md) hesap açmadan inceleyebilirsin.
 
 ---
 
@@ -436,6 +445,7 @@ Rozet, sürümdeki JavaScript dosyası ile beş MCPB paketinin tarama sonuçlar�
 | [docs/tr/README.md](docs/tr/README.md) | Türkçe kılavuz: API erişimi, kurulum, fatura adımları ve sorun giderme |
 | [docs/de/README.md](docs/de/README.md) | Deutscher Leitfaden |
 | [docs/architecture.md](docs/architecture.md) | Onay akışı, ortak oturum, kaynak kod düzeni, veri ve bağlantı sınırları |
+| [docs/tools.md](docs/tools.md) | Yerel araçlar, gerekli girdiler, kaynaklar ve istem şablonları |
 | [docs/tool-inventory.json](docs/tool-inventory.json) | Koddan üretilen araç listesi: yöntem, yol ve Robom belge bağlantısı |
 | [docs/release.md](docs/release.md) | Paketleme, VirusTotal taraması ve yayın |
 | [skills/robom/SKILL.md](skills/robom/SKILL.md) | İstemciye sunulan kullanım yönergeleri |
@@ -446,11 +456,12 @@ Rozet, sürümdeki JavaScript dosyası ile beş MCPB paketinin tarama sonuçlar�
 ## Geliştirme
 
 ```sh
+bun install --frozen-lockfile
 bun run check
 node scripts/release-pack.mjs
 ```
 
-İlk komut tipleri, biçimi, derlemeyi, testleri ve araç envanterini doğrular. İkincisi npm arşivini oluşturup içeriğini kontrol eder. Testler gerçek Robom anahtarı gerektirmez.
+`bun run check` tipleri, biçimi, derlemeyi, testleri ve araç envanterini doğrular. Son komut npm arşivini oluşturup içeriğini kontrol eder. Testler gerçek Robom anahtarı gerektirmez.
 
 Yeni araç ekleme adımları [mimari belgesinde](docs/architecture.md).
 

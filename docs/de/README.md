@@ -1,8 +1,10 @@
 # Robom MCP · Deutscher Leitfaden
 
-[Startseite](../../README.md) · [Türkçe](../tr/README.md) · [Architektur auf Türkisch](../architecture.md) · [Werkzeuge](../tool-inventory.json)
+[Startseite](../../README.md) · [Türkçe](../tr/README.md) · [Architektur auf Türkisch](../architecture.md) · [Werkzeuge](../tools.md)
 
 **Beantrage zuerst den API-Zugang bei Robom Destek.** Sobald der Zugang freigeschaltet ist, richtest du die Verbindung einmal im Terminal ein. Danach arbeitest du im Chat. Im Normalbetrieb bestätigst du jeden Vorgang einzeln im Browser, auch eine Suche oder einen PDF-Download.
+
+**Nur zur persönlichen Nutzung.** Die [Lizenz](../../LICENSE.md) schließt die Nutzung im Auftrag eines Unternehmens aus. Du kannst das [Werkzeugverzeichnis auf Türkisch](../tools.md) vorab lesen. Um die Werkzeuge ohne Profil und API-Schlüssel aufzulisten, starte `npx -y robom-mcp@latest stdio` in einem MCP-Client. Für Rechnungen brauchst du die lokale Einrichtung.
 
 ## 1. Testzugang beantragen
 

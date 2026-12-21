@@ -5,7 +5,13 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const api = "https://www.virustotal.com/api/v3";
 export const platforms = ["darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64", "windows-x64"];
-export const payloads = ["dist/cli.js", ...platforms.map((os) => `release/robom-mcp-${os}.mcpb`)];
+export const payloads = [
+  "dist/cli.js",
+  ...platforms.flatMap((os) => {
+    const stem = `release/robom-mcp-${os}`;
+    return [os === "windows-x64" ? `${stem}.exe` : stem, `${stem}.mcpb`];
+  }),
+];
 
 export async function sha256(path) {
   const digest = createHash("sha256");
@@ -13,11 +19,12 @@ export async function sha256(path) {
   return digest.digest("hex");
 }
 
-export function checkResult(file, hash, result, existing = false) {
+export function checkResult(file, hash, result) {
   const attrs = result?.data?.attributes;
-  const sha = existing ? attrs?.sha256 : result?.meta?.file_info?.sha256;
+  if (attrs?.status !== "completed") throw Error(`${file}: incomplete VirusTotal analysis`);
+  const sha = result?.meta?.file_info?.sha256;
   if (sha !== hash || !/^[a-f0-9]{64}$/.test(hash)) throw Error(`${file}: VirusTotal hash mismatch`);
-  const stats = existing ? attrs.last_analysis_stats : attrs.stats;
+  const stats = attrs.stats;
   const counts = ["malicious", "suspicious", "undetected", "harmless"].map((k) => stats?.[k]);
   if (!counts.every((n) => Number.isSafeInteger(n) && n >= 0))
     throw Error(`${file}: incomplete VirusTotal statistics`);
@@ -46,7 +53,7 @@ export function badge(version, reports) {
         ),
     )
   )
-    throw Error("Expected successful scans for the CLI and all five bundles");
+    throw Error("Expected successful scans for the CLI, all binaries and all five bundles");
   return {
     schemaVersion: 1,
     label: "VirusTotal",
@@ -74,6 +81,7 @@ export function reportTable(reports) {
 export function virusTotal(key, send = fetch, interval = 16000) {
   if (!key?.trim()) throw Error("VT_API_KEY is missing. Publication stopped.");
   let next = 0;
+  let remaining = 500;
   async function request(url, body) {
     const dest = new URL(url);
     if (
@@ -85,6 +93,7 @@ export function virusTotal(key, send = fetch, interval = 16000) {
     )
       throw Error("Unexpected VirusTotal upload host");
     for (let attempt = 0; attempt < 4; attempt++) {
+      if (--remaining < 0) throw Error("VirusTotal request budget exceeded");
       const wait = next - Date.now();
       if (wait > 0) await sleep(wait);
       next = Date.now() + interval;
@@ -121,10 +130,11 @@ export function virusTotal(key, send = fetch, interval = 16000) {
       console.log(`Submitting ${file} · ${hash}`);
       const target =
         blob.size > 32_000_000 ? (await request(`${api}/files/upload_url`)).data : `${api}/files`;
-      const uploaded = await request(target, body);
+      // A duplicate upload is not a verdict. Require a completed analysis, even on a retry.
+      const uploaded =
+        (await request(target, body)) ?? (await request(`${api}/files/${hash}/analyse`, new FormData()));
       const id = uploaded?.data?.id;
-      if (uploaded !== null && (typeof id !== "string" || !id))
-        throw Error("Missing VirusTotal analysis id");
+      if (typeof id !== "string" || !id) throw Error("Missing VirusTotal analysis id");
       pending.push({ file, hash, id });
     }
     const reports = [];
@@ -133,24 +143,22 @@ export function virusTotal(key, send = fetch, interval = 16000) {
       if (Date.now() >= deadline) throw Error("VirusTotal analysis timed out. Publication stopped.");
       const item = pending.shift();
       const { file, hash, id } = item;
-      const result = await request(
-        id ? `${api}/analyses/${encodeURIComponent(id)}` : `${api}/files/${hash}`,
-      );
+      const result = await request(`${api}/analyses/${encodeURIComponent(id)}`);
       const attrs = result?.data?.attributes;
-      if (id && ["queued", "in-progress"].includes(attrs?.status)) {
+      if (["queued", "in-progress"].includes(attrs?.status)) {
         console.log(`${file} · ${attrs.status}`);
         pending.push(item);
         continue;
       }
-      if (id && attrs?.status !== "completed") throw Error(`${file}: invalid VirusTotal status`);
+      if (attrs?.status !== "completed") throw Error(`${file}: invalid VirusTotal status`);
       // Older analysis responses omit file_info. Resolve the completed
       // analysis to its file before trusting a verdict for this artifact.
-      if (id && !result.meta?.file_info?.sha256) {
+      if (!result.meta?.file_info?.sha256) {
         const linked = await request(`${api}/analyses/${encodeURIComponent(id)}/item`);
         if (linked.data?.id !== hash) throw Error(`${file}: VirusTotal hash mismatch`);
         result.meta = { file_info: { sha256: linked.data.id } };
       }
-      reports.push(checkResult(file, hash, result, !id));
+      reports.push(checkResult(file, hash, result));
     }
     return reports.sort((a, b) => a.file.localeCompare(b.file));
   };

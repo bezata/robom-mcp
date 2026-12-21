@@ -1,0 +1,12 @@
+**
+!package.json
+!bun.lock
+!bunfig.toml
+!tsconfig.json
+!LICENSE.md
+!THIRD_PARTY_NOTICES.txt
+!scripts/build.ts
+!skills/robom/SKILL.md
+!src/**/*.ts
+!src/assets/manrope.txt
+!src/assets/review.txt

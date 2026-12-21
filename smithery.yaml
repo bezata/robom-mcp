@@ -1,0 +1,13 @@
+# Legacy local launcher only. The profile is configured in a separate terminal.
+version: 1
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties: {}
+    additionalProperties: false
+  commandFunction: |
+    () => ({
+      command: 'npx',
+      args: ['-y', 'robom-mcp@0.2.2', 'stdio']
+    })
