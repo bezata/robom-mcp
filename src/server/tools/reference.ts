@@ -11,7 +11,8 @@ export const referenceTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#b3e54d5f-28b2-4d81-bf2f-6aa33d9817c2",
     schema: obj({}),
-    description: "Ülkeler",
+    description:
+      "Cari adresindeki country_id alanı için Robom ülke listesini ve kimliklerini getir. Parametre gerekmez.",
   },
   {
     name: "reference.provinces",
@@ -23,7 +24,8 @@ export const referenceTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#ef4bc611-d5eb-4ac6-bd16-a8ae1f8cdf10",
     schema: obj({}),
-    description: "İller",
+    description:
+      "Adres veya vergi dairesi seçimi için illeri getir. Sonuçtaki kimliği reference.districts veya reference.taxOffices aracına aktar.",
   },
   {
     name: "reference.districts",
@@ -34,8 +36,9 @@ export const referenceTools: Tool[] = [
     approval: "always",
     advancedOnly: false,
     source: "https://dev.robom.com/#463130c2-b63f-4169-b0df-d8e237d0b1ce",
-    schema: obj({ province_id: id }),
-    description: "İlçeler",
+    schema: obj({ province_id: id.describe("reference.provinces sonucundaki il kimliği.") }),
+    description:
+      "Seçilen ilin ilçelerini getir. Müşteri adresine ilçe eklerken il ve ilçe kimliklerini birlikte doğrula.",
   },
   {
     name: "reference.taxOffices",
@@ -46,8 +49,9 @@ export const referenceTools: Tool[] = [
     approval: "always",
     advancedOnly: false,
     source: "https://dev.robom.com/#0bf14c59-dd04-4dff-885a-bd11e487f084",
-    schema: obj({ province_id: id.optional() }),
-    description: "Vergi daireleri",
+    schema: obj({ province_id: id.optional().describe("reference.provinces sonucundaki il kimliği.") }),
+    description:
+      "Vergi dairelerini tüm iller veya belirli bir il için getir. Cari kaydındaki tax_office_id değerini seçmek için kullan.",
   },
   {
     name: "reference.units",
@@ -59,7 +63,8 @@ export const referenceTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#c9862b91-a390-4de0-851f-5d806890081b",
     schema: obj({}),
-    description: "Birimler",
+    description:
+      "Ürün ve fatura satırlarındaki unit alanı için desteklenen ölçü birimlerini getir. Parametre gerekmez.",
   },
   {
     name: "reference.currencies",
@@ -71,7 +76,8 @@ export const referenceTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#992acc85-097b-4435-98ed-4d18039deed5",
     schema: obj({}),
-    description: "Dövizler",
+    description:
+      "Ürün veya fatura için desteklenen para birimlerini getir. Belirli bir tarihin kuru için reference.exchangeRates kullan.",
   },
   {
     name: "reference.vatRates",
@@ -83,7 +89,8 @@ export const referenceTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#674dc710-59bb-4386-8008-fe7f4f0d2147",
     schema: obj({}),
-    description: "KDV oranları",
+    description:
+      "Robom’un desteklediği KDV oranlarını getir. Sıfır oranlı satır için ayrıca reference.vatExemptionCodes ile kodları incele.",
   },
   {
     name: "reference.exchangeRates",
@@ -94,8 +101,11 @@ export const referenceTools: Tool[] = [
     approval: "always",
     advancedOnly: false,
     source: "https://dev.robom.com/#f2b76024-bd97-4409-b1c8-e35392d3e50a",
-    schema: obj({ date: day }),
-    description: "Döviz kurları",
+    schema: obj({
+      date: day.meta({ description: "Kuru istenen gün (YYYY-AA-GG).", examples: ["2026-01-15"] }),
+    }),
+    description:
+      "Seçilen tarihteki döviz kurlarını getir. Para birimi listesini almak için reference.currencies kullan.",
   },
   {
     name: "reference.reverseChargeRates",
@@ -107,7 +117,8 @@ export const referenceTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#1bc1828d-48b0-4d65-90bb-13d2b31bb8a3",
     schema: obj({}),
-    description: "Tevkifat oranları",
+    description:
+      "Fatura satırındaki tevkifat oranlarını getir. Eşleşen kodu bulmak için reference.reverseChargeCodes kullan.",
   },
   {
     name: "reference.reverseChargeCodes",
@@ -119,7 +130,8 @@ export const referenceTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#6eac3feb-3aae-4f57-bd26-962d45dc5576",
     schema: obj({}),
-    description: "Tevkifat kodları",
+    description:
+      "Fatura satırındaki tevkifat kodlarını getir. Oranlar için reference.reverseChargeRates kullan.",
   },
   {
     name: "reference.vatExemptionCodes",
@@ -131,7 +143,8 @@ export const referenceTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#1fd55301-fbf9-476f-9836-842cce635643",
     schema: obj({}),
-    description: "KDV istisna kodları",
+    description:
+      "Sıfır KDV içeren faturanın vat_exemption alanında kullanılabilen istisna kodlarını getir. Seçimi kullanıcıyla doğrula.",
   },
   {
     name: "reference.whtRates",
@@ -143,6 +156,7 @@ export const referenceTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#66bcc88a-e0d6-4898-97ed-caf84416b9b6",
     schema: obj({}),
-    description: "Stopaj oranları",
+    description:
+      "Faturanın wht_rate alanı için stopaj oranlarını getir. KDV tevkifatı için reference.reverseChargeRates kullan.",
   },
 ];

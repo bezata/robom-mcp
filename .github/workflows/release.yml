@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       scan_only:
-        description: "Scan all five MCPBs, CLI and npm archive without publishing"
+        description: "Scan the CLI, five binaries, five MCPBs and npm archive without publishing"
         required: true
         type: boolean
         default: false
@@ -66,7 +66,7 @@ jobs:
       github.event_name == 'push' ||
       (github.ref == 'refs/heads/main' && (inputs.publish_npm || inputs.scan_only || inputs.github_only))
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
         with:
@@ -82,6 +82,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: release
+          digest-mismatch: error
           pattern: robom-mcp-*
           merge-multiple: true
       - name: Scan release payloads, render badge, pack and scan exact npm tarball
@@ -107,11 +108,13 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: release
+          digest-mismatch: error
           pattern: robom-mcp-*
           merge-multiple: true
       - uses: actions/download-artifact@v8
         with:
           name: verified-npm
+          digest-mismatch: error
           path: verified
       - name: Attach binaries, bundles, npm archive and checksums
         shell: bash
@@ -119,6 +122,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd verified && sha256sum -c npm.sha256)
+          jq -e '(.reports | length == 12) and all(.reports[]; .malicious == 0 and .suspicious == 0 and .engines > 0)' verified/virustotal.json
           cp verified/*.tgz release/
           cd release
           test "$(find . -type f | wc -l)" -eq 11
@@ -161,7 +165,10 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: verified-npm
+          digest-mismatch: error
       - name: Publish the verified archive with npm trusted publishing
         run: |
           sha256sum -c npm.sha256
+          test "$(find . -name '*.tgz' -type f | wc -l)" -eq 1
+          jq -r '.reports[] | select(.file | endswith(".tgz")) | "\(.sha256)  \(.file)"' virustotal.json | sha256sum -c -
           npm publish ./*.tgz --ignore-scripts --access public --registry=https://registry.npmjs.org/

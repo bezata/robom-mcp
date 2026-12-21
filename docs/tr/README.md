@@ -1,8 +1,10 @@
 # Robom MCP · Türkçe kılavuz
 
-[Ana sayfa](../../README.md) · [Deutsch](../de/README.md) · [Mimari](../architecture.md) · [Araç listesi](../tool-inventory.json)
+[Ana sayfa](../../README.md) · [Deutsch](../de/README.md) · [Mimari](../architecture.md) · [Araç listesi](../tools.md)
 
 **İlk adım Robom Destek’ten API erişimi istemek.** Erişim açıldıktan sonra kurulumu bir kez terminalde yaparsın. Sonrasında işlemleri sohbette istersin. Normal modda her birini tarayıcıda ayrı ayrı onaylarsın. Buna fatura aramak ve PDF indirmek de dahil.
+
+**Yalnızca bireysel kullanım.** [Lisans](../../LICENSE.md) şirket adına kullanıma izin vermez. Önce [araçları ve gerekli girdileri](../tools.md) inceleyebilirsin. Bir MCP istemcisinde `npx -y robom-mcp@latest stdio` ile araçları listelemek profil veya API anahtarı gerektirmez. Fatura işlemlerinden önce yerel kurulumu tamamla.
 
 ## 1. Test anahtarını al
 

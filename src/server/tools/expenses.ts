@@ -13,9 +13,13 @@ export const expensesTools: Tool[] = [
     source: "https://dev.robom.com/#ba069444-c681-41fd-9822-b32924763fb8",
     schema: obj({
       ...page,
-      category: z.enum(["receipt", "invoice", "purchase_invoice", "einvoice"]).optional(),
+      category: z
+        .enum(["receipt", "invoice", "purchase_invoice", "einvoice"])
+        .optional()
+        .describe("Fiş, fatura, alış faturası veya e-fatura filtresi."),
     }),
-    description: "Gider listesi",
+    description:
+      "Giderleri belge türüne göre sayfalar. Ödeme kaydı veya gider PDF’i için buradaki gider kimliğini kullan.",
   },
   {
     name: "expenses.get",
@@ -27,7 +31,8 @@ export const expensesTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#890b8ffc-0cc4-40be-9105-561810f8c542",
     schema: obj(byId),
-    description: "Gider detayı",
+    description:
+      "expenses.list sonucundaki giderin ayrıntılarını getir. Ödeme geçmişi için payments.list kullan.",
   },
   {
     name: "expenses.pdf",
@@ -39,6 +44,7 @@ export const expensesTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#f8f962d1-97c0-46ef-aa29-13aa021c2afc",
     schema: obj(byId),
-    description: "PDF dosyasını kullanıcının yerel dizinine indirir.",
+    description:
+      "Gider belgesini şifrelenmemiş PDF olarak yerel diske kaydeder. Dosya yolu ve bayt sayısını döndürür. Her çağrı yeni dosya oluşturur.",
   },
 ];

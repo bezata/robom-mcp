@@ -11,7 +11,8 @@ export const accountsTools: Tool[] = [
     advancedOnly: true,
     source: "https://dev.robom.com/#45366658-acb0-41f8-aabe-aaf456b2a1ef",
     schema: obj({ ...page }),
-    description: "Banka hesapları listesi",
+    description:
+      "Tahsilat veya ödeme kaydı için kullanılacak banka hesabının kimliğini bul. Hesapları sayfa sayfa döndürür.",
   },
   {
     name: "accounts.get",
@@ -23,6 +24,7 @@ export const accountsTools: Tool[] = [
     advancedOnly: true,
     source: "https://dev.robom.com/#8124cb44-c4d2-493d-82c3-7f5babc63dc5",
     schema: obj(byId),
-    description: "Banka hesabı detayı",
+    description:
+      "accounts.list ile bulunan banka hesabının ayrıntılarını doğrula. Ödeme veya tahsilat kaydetmez.",
   },
 ];

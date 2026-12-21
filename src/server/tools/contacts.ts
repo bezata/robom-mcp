@@ -13,11 +13,15 @@ export const contactsTools: Tool[] = [
     source: "https://dev.robom.com/#d8229ead-8369-4b8f-a921-65cd4dffd2cc",
     schema: obj({
       ...page,
-      role: z.enum(["supplier", "customer"]).optional(),
-      name: z.string().optional(),
-      tax_number: tax_number.optional(),
+      role: z
+        .enum(["supplier", "customer"])
+        .optional()
+        .describe("Tedarikçi veya müşteri kayıtlarıyla sınırla."),
+      name: z.string().optional().describe("Aranacak cari unvanı veya kişi adı."),
+      tax_number: tax_number.optional().describe("Aranacak VKN (10 hane) veya TCKN (11 hane)."),
     }),
-    description: "Cari listesi",
+    description:
+      "Müşteri veya tedarikçileri ad, rol ya da vergi numarasına göre ara. Fatura için cari kimliğini buradan al.",
   },
   {
     name: "contacts.get",
@@ -29,7 +33,8 @@ export const contactsTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#2b55c497-f3d6-408a-ae99-9085d0ec7800",
     schema: obj(byId),
-    description: "Cari detayı",
+    description:
+      "Bir carinin bilgilerini kimliğiyle getir. Faturanın alıcısını doğrulamak için kullan. Bakiye için contacts.balance kullan.",
   },
   {
     name: "contacts.create",
@@ -40,8 +45,9 @@ export const contactsTools: Tool[] = [
     approval: "always",
     advancedOnly: false,
     source: "https://dev.robom.com/#75a37e4a-d3ee-479d-b521-e252232c7554",
-    schema: obj({ body: contact }),
-    description: "Eşleşen bir cari kaydının üzerine yazılabilir.",
+    schema: obj({ body: contact.describe("Cari bilgileri ve seçilen roller.") }),
+    description:
+      "Müşteri veya tedarikçi kaydı oluşturur. Eşleşen cari kaydının üzerine yazılabilir. Önce contacts.list ile kontrol et.",
   },
   {
     name: "contacts.update",
@@ -52,8 +58,12 @@ export const contactsTools: Tool[] = [
     approval: "always",
     advancedOnly: false,
     source: "https://dev.robom.com/#0fed48e1-ae1c-408a-9ce1-9ce62378ef79",
-    schema: obj({ id, body: contact }),
-    description: "Cari güncelle",
+    schema: obj({
+      id: id.describe("Güncellenecek cari kimliği."),
+      body: contact.describe("Cari bilgileri ve seçilen roller."),
+    }),
+    description:
+      "Mevcut carinin bilgilerini ve rollerini değiştirir. Müşteri veya tedarikçi rollerinden en az birini seç.",
   },
   {
     name: "contacts.delete",
@@ -65,7 +75,8 @@ export const contactsTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#f2cb8a62-5396-4da6-ae66-cf6bcecb670e",
     schema: obj(byId),
-    description: "Cari sil",
+    description:
+      "Müşteri veya tedarikçi kaydını siler. Önce contacts.get ile hedefi ve kullanıcının silme isteğini doğrula.",
   },
   {
     name: "contacts.statement",
@@ -76,8 +87,14 @@ export const contactsTools: Tool[] = [
     approval: "always",
     advancedOnly: true,
     source: "https://dev.robom.com/#a8fbbdfb-feed-43dc-be13-e7f797e46695",
-    schema: obj({ id, ...page, date_from: day.optional(), date_to: day.optional() }),
-    description: "Cari ekstresi",
+    schema: obj({
+      id: id.describe("Cari kimliği."),
+      ...page,
+      date_from: day.optional().describe("Ekstre başlangıcı (YYYY-AA-GG)."),
+      date_to: day.optional().describe("Ekstre sonu (YYYY-AA-GG)."),
+    }),
+    description:
+      "Carinin hareketlerini tarih aralığına göre sayfalar. Yalnızca güncel bakiye gerekiyorsa contacts.balance kullan.",
   },
   {
     name: "contacts.balance",
@@ -89,6 +106,7 @@ export const contactsTools: Tool[] = [
     advancedOnly: true,
     source: "https://dev.robom.com/#9ae0fbf2-dc81-4537-97e1-db137420861b",
     schema: obj(byId),
-    description: "Cari bakiyesi",
+    description:
+      "Kimliği bilinen müşterinin veya tedarikçinin bakiyesini getir. Tek tek hareketler için contacts.statement kullan.",
   },
 ];

@@ -11,6 +11,7 @@ export const companyTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#aed05f5d-c54f-4bc8-80e3-ff13ef3fbee3",
     schema: obj({}),
-    description: "Şirket bilgisi",
+    description:
+      "Etkin profildeki firmanın Robom bilgilerini getir. İlk kurulumda hesabı doğrulamak için kullan. Parametre gerekmez.",
   },
 ];

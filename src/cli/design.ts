@@ -1,5 +1,7 @@
 import { createInterface } from "node:readline/promises";
 import { VERSION } from "../config/package-version.ts";
+import { tools } from "../server/registry.ts";
+import { sessionTools } from "../server/session-tools.ts";
 
 const paint = (n: number, value: string) =>
   process.stdout.isTTY && !("NO_COLOR" in process.env) ? `\x1b[${n}m${value}\x1b[0m` : value;
@@ -9,7 +11,7 @@ export const bold = (s: string) => paint(1, s);
 export function banner() {
   console.log(`
   ${teal("╭──╮")}   ${bold("Robom")} ${dim(` /  MCP    v${VERSION}`)}
-  ${teal("├─╮│")}   56 API aracı  ·  5 oturum aracı
+  ${teal("├─╮│")}   ${tools.length} API aracı  ·  ${sessionTools.length} oturum aracı
   ${teal("╵ ╰╯")}   ${dim("Varsayılan olarak her işlem ayrı onay ister.")}
 `);
 }

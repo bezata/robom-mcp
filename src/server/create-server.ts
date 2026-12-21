@@ -23,13 +23,19 @@ import {
 } from "./session-tools.ts";
 
 const output = z.strictObject({
-  success: z.boolean(),
+  success: z.boolean().describe("İşlem başarıyla tamamlandıysa true. Onay beklerken false."),
   status: z.union([z.int(), z.literal("approval_required")]).optional(),
-  reviewId: z.uuid().optional(),
-  url: z.string().optional(),
-  file: z.string().optional(),
+  reviewId: z
+    .uuid()
+    .optional()
+    .describe("Karardan sonra aynı çağrıyı sürdürmek için tek kullanımlık kimlik."),
+  url: z.string().optional().describe("Yalnızca kullanıcının açacağı yerel onay bağlantısı."),
+  file: z.string().optional().describe("Kaydedilen PDF dosyasının yerel yolu."),
   bytes: z.int().optional(),
-  snapshot: z.string().optional(),
+  snapshot: z
+    .string()
+    .optional()
+    .describe("sales.issue için iki dakika geçerli taslak önizleme kimliği."),
   agentGrant: z
     .object({
       environment: z.enum(["sandbox", "production"]),
@@ -66,7 +72,10 @@ export function createServer(reviews = new Reviews(), transport: "stdio" | "http
   if (sessions) registerDangerousPrompt(server);
   for (const t of sessions ? [...tools, ...sessionTools] : tools) {
     const local = !("operation" in t);
-    const read = local ? t.name === statusName : t.operation === "read";
+    const noReview = t.name === statusName || t.name === stopName || t.name === closeName;
+    // Status consumes any single-use agent grant. A PDF download creates a new file.
+    const read = !local && t.operation === "read";
+    const readOnly = read && !t.name.endsWith(".pdf");
     const defaultWarning =
       "Normal modda işlemleri sırayla yapın. Her işlem için dönen onay bağlantısını hemen kullanıcıya gösterin ve kendiniz açmayın.";
     server.registerTool(
@@ -84,18 +93,21 @@ export function createServer(reviews = new Reviews(), transport: "stdio" | "http
             ]
               .filter(Boolean)
               .join(" "),
-        inputSchema: t.schema.extend({
-          reviewId: z
-            .uuid()
-            .optional()
-            .describe("Yalnızca kullanıcı onayı sonrasında aynı işlemi sürdürmek için"),
-        }),
+        inputSchema: noReview
+          ? t.schema
+          : t.schema.extend({
+              reviewId: z
+                .uuid()
+                .optional()
+                .describe(
+                  "İlk çağrıda gönderme. Kullanıcının kararından sonra aynı parametrelere dönen reviewId değerini ekle.",
+                ),
+            }),
         outputSchema: output,
         annotations: {
-          readOnlyHint: read && !t.name.endsWith(".pdf"),
+          readOnlyHint: readOnly,
           destructiveHint: !read,
-          idempotentHint:
-            t.name === closeName || t.name === stopName || (read && !t.name.endsWith(".pdf")),
+          idempotentHint: noReview || readOnly,
           openWorldHint: !local,
         },
       },
@@ -193,7 +205,10 @@ export function createServer(reviews = new Reviews(), transport: "stdio" | "http
             content: [
               {
                 type: "text" as const,
-                text: e instanceof Failure ? e.message : "Sonuç geçersiz veya istek kesildi.",
+                text:
+                  e instanceof Failure
+                    ? e.message
+                    : "Sonuç doğrulanamadı. İsteği yinelemeden önce Robom panelinde kaydı kontrol edin.",
               },
             ],
           };

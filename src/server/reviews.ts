@@ -255,7 +255,7 @@ export class Reviews {
     }
     if (!this.refresh())
       throw new Failure(
-        "Robom Destek üzerinden API erişimi isteyin. Ardından robom-mcp setup ile kurulumu tamamlayın. Anahtarları sohbette paylaşmayın.",
+        "Robom Destek üzerinden API erişimi isteyin. Ardından yerel terminalde npx robom-mcp@latest setup ile kurulumu tamamlayın. Anahtarları sohbette paylaşmayın.",
       );
     const active = this.pending;
     if (ticket !== undefined) {

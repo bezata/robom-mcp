@@ -14,10 +14,17 @@ export const incomingTools: Tool[] = [
     schema: obj({
       ...page,
       ...dates,
-      status: z.enum(["pending", "accepted"]).optional(),
-      is_archived: z.boolean().optional(),
+      status: z
+        .enum(["pending", "accepted"])
+        .optional()
+        .describe("Bekleyen veya kabul edilmiş e-faturalar."),
+      is_archived: z
+        .boolean()
+        .optional()
+        .describe("Arşivlenmiş belgeler için true, arşiv dışı için false."),
     }),
-    description: "Gelen e-fatura listesi",
+    description:
+      "Gelen e-faturaları tarih, durum ve arşiv bilgisine göre sayfalar. Kabul veya ret kararı vermeden bekleyen belgeleri bul.",
   },
   {
     name: "incoming.get",
@@ -29,7 +36,8 @@ export const incomingTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#886542c0-32e9-4f82-b005-5670e45d2b50",
     schema: obj(byId),
-    description: "Gelen e-fatura detayı",
+    description:
+      "Gelen e-faturayı kimliğiyle getir. Yanıt vermeden önce göndereni ve tutarı kontrol et. Belgenin durumunu değiştirmez.",
   },
   {
     name: "incoming.pdf",
@@ -41,7 +49,8 @@ export const incomingTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#b827845e-9a55-4f4e-9fbe-cdb28bba679a",
     schema: obj(byId),
-    description: "PDF dosyasını kullanıcının yerel dizinine indirir.",
+    description:
+      "Gelen e-faturayı şifrelenmemiş PDF olarak yerel diske kaydeder. Her çağrı yeni bir dosya oluşturur ve yolunu döndürür.",
   },
   {
     name: "incoming.confirm",
@@ -53,13 +62,16 @@ export const incomingTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#b5661a2b-5db7-4545-937e-dd10db216769",
     schema: obj({
-      id,
+      id: id.describe("Karar verilecek gelen ticari e-fatura kimliği."),
       body: obj({
-        action: z.enum(["accepted", "rejected"]),
-        description: z.string().max(255).nullish(),
-      }),
+        action: z
+          .enum(["accepted", "rejected"])
+          .describe("Kullanıcının açıkça belirttiği kabul veya ret kararı."),
+        description: z.string().max(255).nullish().describe("Kararla birlikte iletilecek açıklama."),
+      }).describe("Geri alınamaz yanıt ve açıklaması."),
     }),
-    description: "Ticari faturayı kabul eder veya reddeder. Karar geri alınamaz.",
+    description:
+      "Ticari e-faturayı kabul eder veya reddeder. Karar geri alınamaz. Önce incoming.get ile belgeyi kontrol et, kullanıcı adına karar verme.",
   },
   {
     name: "incoming.archive",
@@ -71,7 +83,8 @@ export const incomingTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#8e6f6aae-e4bb-4aed-8a24-240837915147",
     schema: obj(byId),
-    description: "Gelen e-faturayı arşivle",
+    description:
+      "Gelen e-faturayı arşive taşır. Kabul veya ret kararı için kullanılmaz. Geri almak için incoming.unarchive kullan.",
   },
   {
     name: "incoming.unarchive",
@@ -83,7 +96,8 @@ export const incomingTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#9d60bfca-0acf-440a-b243-f5e4200a5f8a",
     schema: obj(byId),
-    description: "Gelen e-faturayı arşivden çıkar",
+    description:
+      "Arşivdeki gelen e-faturayı yeniden etkin listeye taşır. Belgeyi incoming.list ile is_archived=true kullanarak bul.",
   },
   {
     name: "incoming.moveToExpenses",
@@ -95,6 +109,7 @@ export const incomingTools: Tool[] = [
     advancedOnly: false,
     source: "https://dev.robom.com/#214cf58c-4c25-44f4-bbab-61f86d4ef853",
     schema: obj(byId),
-    description: "Gelen faturayı giderlere taşır. Stok ve bakiye değişebilir.",
+    description:
+      "Gelen e-faturayı giderlere taşır. Stok ve bakiye değişebilir. Sonuç belirsizse tekrar göndermeden önce giderleri kontrol et.",
   },
 ];

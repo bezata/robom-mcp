@@ -34,6 +34,12 @@ jobs:
           browser="$(command -v google-chrome)"
           echo "ROBOM_TEST_CHROME=$browser" >> "$GITHUB_ENV"
       - run: bun run check
+      - name: Discover tools without credentials or network access
+        if: runner.os == 'Linux'
+        run: |
+          node scripts/smoke.ts
+          docker build -t robom-mcp:discovery .
+          node scripts/smoke.ts --docker
       - name: Verify the npm archive
         if: runner.os == 'Linux'
         run: node scripts/release-pack.mjs

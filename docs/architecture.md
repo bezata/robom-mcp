@@ -109,6 +109,21 @@ Onaylanan her yazma işlemi süreçteki tüm önizlemeleri temizler. Aynı fatur
 
 Bir yazma isteğinin sonucu belirsizse önce Robom panelinden kaydı kontrol et. UUID’yi ve varsa istek kimliğini sakla. Aynı işlemi yeniden göndermek mükerrer kayıt oluşturabilir.
 
+## Profilsiz doğrulama ve performans
+
+MCP keşfi için profil veya Robom anahtarı gerekmez. İstemci `stdio` ile başlatabilir. Parametresiz çağrıda terminal yardım gösterir, standart girişi bir istemci sağlıyorsa sunucu JSON-RPC dinler. [Araç başvurusu](tools.md) bu bağlantıdan üretilir.
+
+```sh
+bun install --frozen-lockfile
+bun run smoke
+docker build -t robom-mcp:discovery .
+node scripts/smoke.ts --docker
+```
+
+Docker testi, salt okunur dosya sistemiyle ve ağ kapalıyken MCP bağlantısı kurar, araçları ve istemleri listeler. İmaj yerel profili içermez. Gerçek işlemler için sunucuyu ve tarayıcıyı aynı bilgisayarda çalıştır. Dizin hizmetlerine profil yükleme.
+
+0.2.2 derlemesinde macOS arm64 ve Node.js 26.15.1 ile yedi yerel keşif çalışmasının ortancası **126 ms** oldu (117–187 ms). Ölçüm, `scripts/smoke.ts` içindeki `discover()` çağrısını kapsar. Her seferinde yeni bir süreç başlar, bağlantı kurulur, listeler alınır ve süreç kapanır. npm indirme, derleme, Docker, insan onayı ve Robom API süreleri ölçüme dahil değildir. Bu değer bilgisayara ve yüke göre değişir.
+
 ## Geliştirme ve doğrulama
 
 Yeni bir araç eklerken `src/server/tools/` altında ilgili tanımı, doğrulama şemasını ve kaynak bağlantısını ekle. Onay, ret, süre aşımı ve hatalı parametre davranışlarını test et. `bun run inventory` ile envanteri güncelle. `bun run check` türleri, biçim kurallarını, derlemeyi, testleri ve envanter tutarlılığını denetler.
