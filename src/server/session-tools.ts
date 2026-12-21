@@ -1,11 +1,26 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { sessionHours } from "../lib/session-store.ts";
 
 export const startName = "session.startDangerous";
 export const stopName = "session.stopDangerous";
 const environment = z
   .enum(["sandbox", "production"])
   .describe("Etkin profilin ortamı. Ortam değiştirmez.");
+export const openName = "session.start";
+export const statusName = "session.status";
+export const closeName = "session.stop";
+export const openSchema = z.strictObject({
+  environment: environment.optional(),
+  hours: z
+    .int()
+    .min(1)
+    .max(sessionHours)
+    .optional()
+    .describe("Ortak oturum süresi (1–24 saat, varsayılan 24)."),
+});
+export const sharedWarning =
+  "Ortak oturumda sales.issue ve incoming.confirm için parola ve onay gerekir. İptal, silme ve para hareketleri dahil diğer API işlemleri otomatik çalışır.";
 export const startSchema = z.strictObject({
   environment,
   minutes: z.int().min(1).max(15).describe("Açıkça onaylanan süre, dakika olarak (1–15)"),
@@ -29,6 +44,26 @@ export const stopSchema = z.strictObject({});
 export const dangerWarning =
   "Dangerous Mode etkinken bu süreçte tüm işlemler otomatik onaylanır. Canlıda gerçek fatura kesilebilir, iptal ve silme yapılabilir.";
 export const sessionTools = [
+  {
+    name: openName,
+    title: "Ortak oturum aç",
+    schema: openSchema,
+    description: `Kullanıcı isterse aynı bilgisayardaki yerel MCP istemcileri için 1–24 saatlik oturum aç. Varsayılan 24 saat. ${sharedWarning} Riski bildir ve bağlantıyı kullanıcıya göster. Parolayı sohbette isteme. Kendin onaylama.`,
+  },
+  {
+    name: statusName,
+    title: "Ortak oturum durumunu göster",
+    schema: stopSchema,
+    description: "Ortak oturumun etkinliğini, ortamını ve bitişini denetler. Süreyi uzatmaz.",
+  },
+  {
+    name: closeName,
+    title: "Ortak oturumu kapat",
+    schema: stopSchema,
+    description:
+      "Bu bilgisayardaki tüm yerel istemcilerin ortak oturumunu sonlandırır. Gönderilmiş işlemleri geri almaz.",
+  },
+
   {
     name: startName,
     title: "Dangerous Mode · Süreli otomatik onay iste",

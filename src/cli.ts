@@ -3,6 +3,7 @@ import { setup } from "./cli/setup.ts";
 import { VERSION } from "./config/package-version.ts";
 
 import { startHttp } from "./server/http.ts";
+import { sessionWorker } from "./server/shared-session.ts";
 import { startStdio } from "./server/stdio.ts";
 
 async function main() {
@@ -19,6 +20,10 @@ async function main() {
     case "--version":
       return console.log(VERSION);
 
+    case "session-worker":
+      return sessionWorker().catch(() => {
+        throw new Error("Ortak oturum başlatılamadı.");
+      });
     case "stdio":
       startStdio();
       return;

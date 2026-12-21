@@ -58,17 +58,22 @@ function registration(id: Client) {
     return "check config";
   }
 }
+const compiled = import.meta.url.includes("/$bunfs/") || import.meta.url.includes("/~BUN/");
+function launcherPath() {
+  return resolve(
+    dataDir(),
+    "bin",
+    compiled ? (process.platform === "win32" ? "robom.exe" : "robom") : "robom.mjs",
+  );
+}
 function installLauncher() {
-  const compiled = import.meta.url.includes("/$bunfs/") || import.meta.url.includes("/~BUN/");
   const source = compiled ? process.execPath : fileURLToPath(import.meta.url);
-  if (!compiled && !source.endsWith(".js"))
+  if (!compiled && !/\.m?js$/.test(source))
     throw new Error("Önce bun run build, ardından node dist/cli.js setup çalıştır.");
   const dir = join(dataDir(), "bin");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const dest = resolve(
-    dir,
-    compiled ? (process.platform === "win32" ? "robom.exe" : "robom") : "robom.mjs",
-  );
+  const dest = launcherPath();
+  if (resolve(source) === dest) return compiled ? [dest, "stdio"] : [process.execPath, dest, "stdio"];
   const temp = `${dest}.${process.pid}`;
   copyFileSync(source, temp);
   chmodSync(temp, 0o700);
@@ -105,6 +110,7 @@ export async function setup(args: string[], doctor = false) {
   console.log(`  Profil · ${existsSync(vaultPath()) ? "hazır" : "kurulmamış"}\n`);
   const pending: Client[] = [];
   let failed = false;
+  let registered = false;
   for (const id of clients.filter((id) => filter.includes(id))) {
     const probe = run(id, ["mcp", "add", "--help"]);
     const status =
@@ -114,6 +120,7 @@ export async function setup(args: string[], doctor = false) {
           ? registration(id)
           : "check CLI";
     if (status === "available") pending.push(id);
+    if (status === "registered") registered = true;
     if (status.startsWith("check") || (values.clients && status === "not installed")) failed = true;
     console.log(
       "  " +
@@ -134,8 +141,10 @@ export async function setup(args: string[], doctor = false) {
   console.log();
   if (!dry && !values["clients-only"] && (!existsSync(vaultPath()) || values["replace-profile"]))
     await setupProfile();
-  if (!dry && pending.length && (values.yes || (await confirm()))) {
+  const refresh = registered && existsSync(launcherPath());
+  if (!dry && (pending.length || refresh) && (values.yes || (await confirm()))) {
     const command = installLauncher();
+    if (refresh) console.log("  ✓  Yerel Robom MCP güncellendi. Mevcut istemci kayıtları korundu.");
     for (const id of pending) {
       if (registration(id) !== "available") {
         failed = true;

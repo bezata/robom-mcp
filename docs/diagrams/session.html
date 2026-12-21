@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robom MCP · Ortak oturum</title>
+  <script>
+    function language() {
+      const german = location.hash === "#de";
+      document.documentElement.lang = german ? "de" : "tr";
+      document.title = "Robom MCP · " + (german ? "Gemeinsame Sitzung" : "Ortak oturum");
+    }
+    language();
+    window.addEventListener("hashchange", language);
+  </script>
+  <link rel="stylesheet" href="flows.css">
+  <style>
+    .map { grid-template-columns: 1fr 5% 1.1fr 7% 1.25fr }
+    .map > .card { align-self: stretch; display: flex; flex-direction: column; justify-content: center }
+    .action { margin-top: .95rem }
+    .action code { display: inline-block; background: var(--sky); padding: .12rem .42rem; border-radius: 6px; margin-bottom: .4rem }
+    small { display: flex; align-items: center; gap: .4rem; color: var(--blue); font-weight: 650; margin-top: 1rem }
+    small svg { width: 17px; height: 17px }
+    .fork { position: relative; height: 2px; width: 50%; background: var(--blue) }
+    .choices { display: grid; gap: 16px; grid-template-rows: 1fr 1fr }
+    .choices .card { position: relative; padding: 1.15rem }
+    .choices .icon { width: 30px; height: 30px; float: left; margin-right: .6rem; border-radius: 10px }
+    .choices svg { width: 19px }
+    .choices h2 { line-height: 1.5; margin: 0 0 .5rem }
+    .choices p { clear: both }
+    .stop .icon { color: var(--muted); background: #eef1f6 }
+    .choices .card::before, .choices .card::after { position: absolute; content: ""; color: var(--teal) }
+    .choices .card::before { width: min(3.248vw, 39px); left: -1px; transform: translateX(-100%); top: 50%; height: calc(50% + 10px); border-left: 2px solid; border-top: 2px solid; border-radius: 10px 0 0 0 }
+    .choices .card::after { top: 50%; transform: translate(-100%, -40%) rotate(45deg); left: -1px; width: 8px; height: 8px; border-right: 2px solid; border-top: 2px solid }
+    .choices .stop::before { top: auto; bottom: 50%; border-radius: 0 0 0 10px; border-top: none; border-bottom: 2px solid }
+    .choices .stop::before, .choices .stop::after { color: var(--muted) }
+    .choices .stop::after { transform: translate(-100%, -60%) rotate(45deg) }
+    @media (max-width: 900px) {
+      .fork { width: 2px; height: 22px; justify-self: center }
+      .choices { padding-left: 23px; position: relative; padding-top: 20px }
+      .choices::before { position: absolute; content: ""; top: 0; left: 0; width: calc(50% - 2px); height: 19px; border-top: 2px solid var(--blue); border-left: 2px solid var(--blue); border-radius: 10px 0 0 }
+      .choices .card::before { width: 21px; height: calc(50% + 3px); top: -1px; border-radius: 0 0 0 10px; border-top: none; border-bottom: 2px solid }
+      .choices .card::after { transform: translate(-100%, -60%) rotate(45deg) }
+      .choices .stop::before { top: auto; height: calc(100% + 25px) }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3l2.3 1.5L9.7 3 12 4.5 14.3 3l2.4 1.5L19 3v18l-2.3-1.5-2.4 1.5-2.3-1.5L9.7 21l-2.4-1.5L5 21Zm4-12h6m-6 4h4"/></svg></span><span>Robom <b>MCP</b></span></div>
+      <nav aria-label="Dil · Sprache">
+        <a href="#tr" hreflang="tr" aria-label="Türkçe">TR</a>
+        <a href="#de" hreflang="de" aria-label="Deutsch">DE</a>
+      </nav>
+    </header>
+    <h1><span lang="tr">Ortak oturum</span><span lang="de">Gemeinsame Sitzung</span></h1>
+    <p class="intro"><span lang="tr">Bir kez giriş yap. Aynı bilgisayarda yeni bir sohbete geçtiğinde hesabın açık kalsın.</span><span lang="de">Melde dich einmal an. Die Sitzung bleibt auch in neuen Chats auf demselben Rechner aktiv.</span></p>
+    <div class="map">
+      <section class="card">
+        <span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13a4 4 0 0 1-4 4H9l-6 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Zm-13-5h8m-8 4h5"/></svg></span>
+    <h2><span lang="tr">Sohbette iste</span><span lang="de">Im Chat starten</span></h2>
+    <p><span lang="tr">“Robom’da ortak oturum aç.”</span><span lang="de">„Starte eine gemeinsame Robom-Sitzung.“</span></p>
+        <p class="action"><code>session.start</code></p>
+    <p><span lang="tr">Süreyi seçmezsen oturum 24 saat sürer. 1–24 saat seçebilirsin.</span><span lang="de">Ohne Zeitangabe gilt die Sitzung 24 Stunden. Du kannst 1–24 Stunden wählen.</span></p>
+      </section>
+      <div class="arrow"></div>
+      <section class="card primary">
+        <span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2Zm-2 5h18M7 6.5h.4M9 14l2 2 4-4"/></svg></span>
+        <h2><span lang="tr">Tarayıcıda incele</span><span lang="de">Im Browser prüfen</span></h2>
+        <p><span lang="tr">Bağlantıyı aynı bilgisayarda aç. Yerel onay parolanı gir.</span><span lang="de">Öffne den Link auf demselben Rechner und gib dein lokales Freigabepasswort ein.</span></p>
+    <p class="action"><span lang="tr">Şirketi, ortamı ve süreyi kontrol et. Riskleri kabul ediyorsan oturumu aç.</span><span lang="de">Prüfe Firma, Umgebung und Dauer. Akzeptiere die Risiken, um die Sitzung zu starten.</span></p>
+        <small><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20ZM12 6v6l4 2"/></svg><span lang="tr">Süre otomatik uzamaz</span><span lang="de">Keine automatische Verlängerung</span></small>
+      </section>
+      <div class="fork" aria-hidden="true"></div>
+      <div class="choices">
+        <section class="card green">
+          <span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span>
+    <h2><span lang="tr">54 otomatik işlem</span><span lang="de">54 automatische Vorgänge</span></h2>
+    <p><span lang="tr">Listeleme, PDF indirme ve taslaklar dahil. İptal, silme, ödeme ve tahsilat da tekrar parola sormadan çalışır.</span><span lang="de">Listen, PDFs und Entwürfe sowie Stornierungen, Löschungen und Zahlungen laufen ohne erneute Passworteingabe.</span></p>
+        </section>
+        <section class="card stop">
+          <span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20Zm-4-10h8"/></svg></span>
+    <h2><span lang="tr">2 ayrı onay</span><span lang="de">2 Einzelfreigaben</span></h2>
+    <p><span lang="tr">Satış faturasını resmileştirmek ve gelen faturayı kabul veya reddetmek için parola ve onay gerekir.</span><span lang="de">Die Ausstellung und die Annahme oder Ablehnung einer Eingangsrechnung erfordern Passwort und Freigabe.</span></p>
+        </section>
+      </div>
+    </div>
+    <aside class="note"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22q-9-4-9-12V5l9-3 9 3v5q0 8-9 12ZM8.5 11.5l2.5 2.5 5-5"/></svg>
+    <div><span lang="tr"><strong>Oturumunu yönet.</strong> Bitiş zamanını <code>session.status</code> ile kontrol et. Tüm yerel istemcilerde kapatmak için <code>session.stop</code> kullan.</span><span lang="de"><strong>Sitzung verwalten.</strong> Prüfe die Ablaufzeit mit <code>session.status</code>. Mit <code>session.stop</code> beendest du die Sitzung für alle lokalen Clients.</span></div>
+    </aside>
+    <details class="browse">
+      <summary><span lang="tr">Diğer akışlar</span><span lang="de">Weitere Abläufe</span></summary>
+      <div class="menu">
+        <a lang="tr" href="approval.html">Tek seferlik onay</a><a lang="de" href="approval.html#de">Einzelfreigabe</a>
+        <a class="" lang="tr" href="setup.html">İlk kurulum</a><a class="" lang="de" href="setup.html#de">Einrichtung</a>
+        <a class="" lang="tr" href="architecture.html">Sistem mimarisi</a><a class="" lang="de" href="architecture.html#de">Systemarchitektur</a>
+        <a class="" lang="tr" href="retrieval.html">Fatura bulma ve indirme</a><a class="" lang="de" href="retrieval.html#de">Rechnungen abrufen</a>
+        <a class="" lang="tr" href="draft.html">Taslak oluşturma</a><a class="" lang="de" href="draft.html#de">Entwurf erstellen</a>
+        <a class="" lang="tr" href="issue.html">Fatura resmileştirme</a><a class="" lang="de" href="issue.html#de">Rechnung ausstellen</a>
+        <a class="" lang="tr" href="incoming.html">Gelen e-faturalar</a><a class="" lang="de" href="incoming.html#de">Eingangsrechnungen</a>
+        <a class="" lang="tr" href="collections.html">Tahsilat ve ödeme</a><a class="" lang="de" href="collections.html#de">Ein- und Auszahlungen</a>
+        <a class="" lang="tr" href="release.html">Sürüm yayını</a><a class="" lang="de" href="release.html#de">Veröffentlichung</a>
+        <a class="" lang="tr" href="dangerous.html">Tehlikeli Mod</a><a class="" lang="de" href="dangerous.html#de">Gefahrenmodus</a>
+      </div>
+    </details>
+    <footer>
+      <div class="links">
+        <a class="home" lang="tr" href="index.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Tüm akışlar</a><a class="home" lang="de" href="index.html#de"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Alle Abläufe</a>
+        <a class="more" lang="tr" href="retrieval.html">Fatura bulma ve indirme<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a class="more" lang="de" href="retrieval.html#de">Rechnungen abrufen<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <a href="https://github.com/bezata" rel="noreferrer">@bezata</a>
+    </footer>
+  </main>
+</body>
+</html>

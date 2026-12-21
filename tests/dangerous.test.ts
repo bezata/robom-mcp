@@ -84,7 +84,7 @@ it.each(["sandbox", "production"] as const)(
     account = {
       ...account,
       environment,
-      base: environment === "production" ? "https://api.robom.com/v1" : profile.base,
+      base: environment === "production" ? "https://api-live.robom.com/v1" : profile.base,
     };
     const state = await activate(15);
     await expect(reviews.call(startName, { environment, minutes: 15 })).rejects.toThrow("zaten açık");

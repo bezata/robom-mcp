@@ -32,6 +32,7 @@ const required = new Set([
     "index",
     "setup",
     "dangerous",
+    "session",
     "draft",
     "issue",
     "retrieval",

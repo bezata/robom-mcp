@@ -2,7 +2,7 @@
 
 # Robom MCP
 
-**Faturanı sohbette bul, taslağını incele, her işlemi kendin onayla.**
+**Faturanı sohbette bul, taslağını incele ve resmileştirmeyi kendin onayla.**
 
 [![Robom MCP · npm](https://img.shields.io/npm/v/robom-mcp?label=Robom%20MCP&logo=npm&logoColor=white&labelColor=181d27&color=175cd3)](https://www.npmjs.com/package/robom-mcp)
 [![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-175cd3?logo=modelcontextprotocol&logoColor=white&labelColor=181d27)](https://modelcontextprotocol.io/specification/2026-07-28)
@@ -32,6 +32,8 @@ Robom MCP, [Robom API v1](https://dev.robom.com/) ile çalışan bağımsız bir
 npx robom-mcp@latest setup
 ```
 
+**Güncelleme** için `npx robom-mcp@latest setup --clients-only --yes` çalıştır ve istemciyi yeniden başlat. Kurucu yerel sunucuyu yeniler. Profil ve mevcut istemci kayıtları korunur.
+
 Kurulum, API bilgilerini ve yeni bir yerel onay parolasını ister. Yüklü `codex`, `claude`, `gemini` ve `agy` komutlarını bulur. Seçimini onayladığında eksik bağlantıları kullanıcı hesabına ekler. Mevcut `robom` kayıtlarını korur. İstemcini yeniden başlat ve **“Robom’da firma bilgilerimi ve kalan kontörü göster”** yaz.
 
 <details>
@@ -59,11 +61,11 @@ node dist/cli.js setup
 
 ### Test ve canlı ortam
 
-Varsayılan ortam `sandbox`. Canlı kullanım için Robom panelinde canlı anahtarını ve adresi doğrula. Kurulumda `ROBOM_ENV=production` ile `ROBOM_PRODUCTION_URL` birlikte ayarlanır. İzin verilen canlı adres `https://api.robom.com/v1`. Aynı anda tek profil etkin olur. Mevcut profili değiştirmek için `setup --replace-profile` kullan. Sohbetten ortam değiştirilemez.
+Varsayılan ortam `sandbox`. Canlı kullanım için Robom panelinde canlı anahtarını ve adresi doğrula. Kurulumda `ROBOM_ENV=production` ile `ROBOM_PRODUCTION_URL` birlikte ayarlanır. Canlı anahtarın yanında gösterilen adresi aynen kullan. Desteklenen adresler `https://api-live.robom.com/v1` ve `https://api.robom.com/v1`. Aynı anda tek profil etkin olur. Mevcut profili değiştirmek için `setup --replace-profile` kullan. Sohbetten ortam değiştirilemez.
 
 ## Normal modda onay ekranı
 
-İstemcinin sunduğu bağlantıyı aynı bilgisayarda aç. Yerel parolanla işlem ayrıntılarını görüntüle. Ortamı, hesabı, alıcıyı ve tutarı kontrol et. **Bir kez onayla** seçildiğinde istek başlar. **Reddet** seçilirse veya karar süresi dolarsa Robom’a istek gitmez.
+Onay bağlantısı varsayılan olarak sohbette görünür. Bağlantıyı Robom MCP’nin çalıştığı bilgisayarda aç. Yerel parolanla işlem ayrıntılarını görüntüle. Ortamı, hesabı, alıcıyı ve tutarı kontrol et. **Bir kez onayla** seçildiğinde istek başlar. **Reddet** seçilirse veya karar süresi dolarsa Robom’a istek gitmez.
 
 <p align="center">
   <picture>
@@ -94,7 +96,22 @@ Taslak oluşturma ve resmileştirme ayrı işlemlerdir. `sales.issue` aynı fatu
 
 [12 alandaki 56 aracın](docs/tool-inventory.json) 37’si okuma, 19’u yazma işlemi yapar. Bunların 14’ü `advanced` modülü gerektirir. [Robom becerisi](skills/robom/SKILL.md) API erişimi ve fatura adımları için istemciye rehberlik eder.
 
-Yerel `stdio` sunucusu ayrıca iki oturum aracı ve bir MCP istem şablonu sunar.
+Yerel `stdio` sunucusu ayrıca beş oturum aracı ve bir MCP istem şablonu sunar.
+
+## Ortak oturum · 24 saat
+
+> Robom’da ortak oturum aç. Riskleri ve hangi işlemlerin ayrı onay isteyeceğini göster.
+
+1. Ajan `session.start` çağırır. Varsayılan süre **24 saat**. Daha kısa bir oturum için 1–24 arasında tam saat belirt. Örneğin `{"environment":"sandbox","hours":2}`.
+2. Bağlantıyı aynı bilgisayarda aç. Yerel parolanı gir, firma ile ortamı kontrol et ve riskleri kabul ediyorsan **Oturumu aç** düğmesine bas. Aynı kullanıcı hesabındaki diğer yerel istemciler ve yeni sohbetler bu yetkiyi paylaşır.
+3. **Faturayı resmileştirmek** (`sales.issue`) ve **gelen faturayı kabul veya reddetmek** (`incoming.confirm`) için her seferinde parola ve onay gerekir. Resmileştirmeden önce aynı sohbette `sales.get` ile güncel taslağı kontrol et.
+
+> [!WARNING]
+> Diğer 54 API aracı yeni parola veya onay istemeden çalışır. Fatura iptali, taslak silme, ödeme ve tahsilat da buna dahildir. Canlı ortamda gerçek kayıtlar değişebilir.
+
+**“Robom oturumum ne zaman bitiyor?”** ile `session.status`, **“Robom ortak oturumunu kapat”** ile `session.stop` çağrılır. Sohbeti kapatmak süreyi durdurmaz. Süre kendiliğinden uzamaz. Profil değişikliği, yerel oturum sürecinin sonlanması veya bilgisayarın yeniden başlatılması oturumu bitirir. HTTP bağlantısı bu yetkiyi kullanamaz. Ortak oturum açıkken Dangerous Mode başlatılamaz.
+
+[Ortak oturum akışını aç](https://bezata.github.io/robom-mcp/session.html)
 
 ## Dangerous Mode · Süreli otomatik onay
 

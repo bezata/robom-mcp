@@ -9,6 +9,7 @@ import { addArgs, clients } from "../src/cli/setup.ts";
 import { saveProfile, vaultPath } from "../src/lib/vault.ts";
 
 import { httpServer } from "../src/server/http.ts";
+import type { ReviewLink } from "../src/server/reviews.ts";
 import { profile } from "./helpers.ts";
 
 async function listen(s: Server) {
@@ -66,7 +67,7 @@ it.each([
         );
       }
       const { tools } = await client.listTools();
-      expect(tools).toHaveLength(kind === "stdio" ? 58 : 56);
+      expect(tools).toHaveLength(kind === "stdio" ? 61 : 56);
       if (kind === "stdio") {
         expect(
           tools
@@ -136,12 +137,18 @@ it.each(clients)("installs %s without trust overrides, API keys or shell parsing
   expect(argv).toContain("robom");
 });
 
-it.each(["stdio", "http"])(
-  "uses native URL elicitation on MCP 2026-07-28 over %s and treats accept only as a retry",
-  async (kind) => {
+it.each([
+  { kind: "stdio", native: false },
+  { kind: "http", native: false },
+  { kind: "stdio", native: true },
+  { kind: "http", native: true },
+])(
+  "keeps browser decisions independent of URL elicitation over $kind (native=$native)",
+  async ({ kind, native }) => {
     const home = mkdtempSync(join(tmpdir(), "robom-native-"));
     vi.stubEnv("HOME", home);
     vi.stubEnv("USERPROFILE", home);
+    vi.stubEnv("ROBOM_APPROVAL_DELIVERY", native ? "native" : undefined);
     const bearer = "x".repeat(64);
     const http = httpServer(bearer);
     const client = new Client(
@@ -155,7 +162,10 @@ it.each(["stdio", "http"])(
     client.setRequestHandler("elicitation/create", async (request) => {
       if (request.params.mode !== "url") throw new Error("Expected URL elicitation");
       urls.push(request.params.url);
-      return { action: urls.length === 1 ? ("cancel" as const) : ("accept" as const) };
+      // Some clients advertise URL prompts but decline them before showing the URL.
+      if (urls.length === 1) return { action: "decline" as const };
+      if (urls.length === 2) return { action: "cancel" as const };
+      return { action: "accept" as const };
     });
     try {
       expect(vaultPath().startsWith(home)).toBe(true);
@@ -172,30 +182,58 @@ it.each(["stdio", "http"])(
           new StdioClientTransport({
             command: process.execPath,
             args: [resolve("dist/cli.js"), "stdio"],
-            env: { HOME: home, USERPROFILE: home },
+            env: {
+              HOME: home,
+              USERPROFILE: home,
+              ...(native ? { ROBOM_APPROVAL_DELIVERY: "native" } : {}),
+            },
           }),
         );
       }
-      const request = { name: "company.get", arguments: {} };
-      const first = await client.callTool(request);
-      expect(urls, JSON.stringify(first)).toHaveLength(1);
-      expect(first.isError).toBe(true);
-      expect(JSON.stringify(first)).toContain("iptal");
-      const second = await client.callTool(request);
-      expect(urls).toHaveLength(2);
-      expect(urls[0]).not.toEqual(urls[1]);
-      expect(second.structuredContent).toMatchObject({
-        success: false,
-        status: "approval_required",
-        url: urls[1],
-        reviewId: expect.any(String),
-      });
-      const retry = await client.callTool({
-        ...request,
-        arguments: { reviewId: (second.structuredContent as { reviewId: string }).reviewId },
-      });
-      expect(retry.structuredContent).toEqual(second.structuredContent);
-      expect(urls).toHaveLength(2);
+      if (native) {
+        for (const message of ["reddetti", "iptal"]) {
+          const refused = await client.callTool({ name: "sales.list", arguments: { limit: 10 } });
+          expect(refused.isError).toBe(true);
+          expect(JSON.stringify(refused)).toContain(message);
+          expect(refused.structuredContent).toBeUndefined();
+          const url = urls.at(-1);
+          if (!url) throw new Error("Expected a native URL request");
+          await expect(fetch(url)).rejects.toThrow();
+        }
+      }
+      for (const name of ["sales.list", "incoming.list"]) {
+        const args = { limit: 10 };
+        const first = await client.callTool({ name, arguments: args });
+        expect(first.structuredContent).toMatchObject({
+          success: false,
+          status: "approval_required",
+          reviewId: expect.any(String),
+          url: expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+\/review\//),
+        });
+        const { url, reviewId } = first.structuredContent as ReviewLink;
+        if (native) expect(url).toBe(urls.at(-1));
+        const text = first.content.find((c) => c.type === "text")?.text;
+        expect(text).toContain(url);
+        expect(text).toContain(reviewId);
+        const retry = () => client.callTool({ name, arguments: { ...args, reviewId } });
+        expect((await retry()).structuredContent).toEqual(first.structuredContent);
+        const post = (fields: Record<string, string>) =>
+          fetch(url, {
+            method: "POST",
+            headers: { Origin: new URL(url).origin },
+            body: new URLSearchParams(fields),
+          });
+        const page = await (await post({ pass: "example-password" })).text();
+        expect(page).toContain(name);
+        const nonce = page.match(/name="nonce" value="([^"]+)"/)?.[1] ?? "";
+        expect(nonce).toBeTruthy();
+        expect((await post({ nonce, decision: "deny" })).status).toBe(200);
+        const rejected = await retry();
+        expect(rejected.isError).toBe(true);
+        expect(JSON.stringify(rejected)).toContain("Onay verilmedi");
+        expect((await retry()).isError).toBe(true);
+      }
+      expect(urls).toHaveLength(native ? 4 : 0);
     } finally {
       await client.close();
       http.close();
@@ -203,5 +241,5 @@ it.each(["stdio", "http"])(
       rmSync(home, { recursive: true, force: true });
     }
   },
-  15000,
+  30000,
 );

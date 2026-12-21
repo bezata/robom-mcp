@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "robom-mcp",
   "display_name": "Robom MCP",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Robom fatura ve muhasebe işlemleri. Varsayılan olarak her işlem ayrı onay gerektirir.",
   "author": {
     "name": "bezata",

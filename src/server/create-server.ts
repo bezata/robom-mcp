@@ -11,10 +11,14 @@ import { Failure } from "../domain/plan.ts";
 import { tools } from "./registry.ts";
 import { Reviews } from "./reviews.ts";
 import {
+  closeName,
   dangerWarning,
+  openName,
   registerDangerousPrompt,
   sessionTools,
+  sharedWarning,
   startName,
+  statusName,
   stopName,
 } from "./session-tools.ts";
 
@@ -34,7 +38,11 @@ const output = z.strictObject({
     })
     .optional(),
   automaticApproval: z
-    .object({ environment: z.enum(["sandbox", "production"]), expiresAt: z.string() })
+    .object({
+      mode: z.literal("shared").optional(),
+      environment: z.enum(["sandbox", "production"]),
+      expiresAt: z.string(),
+    })
     .optional(),
   data: z.unknown().optional(),
   pages: z.unknown().optional(),
@@ -42,22 +50,25 @@ const output = z.strictObject({
 });
 export function createServer(reviews = new Reviews(), transport: "stdio" | "http" = "stdio") {
   const sessions = transport === "stdio";
+  // Some clients advertise URL elicitation but decline it without displaying the link.
+  // Only the delivery method is configurable. The browser still decides each request.
+  const nativeDelivery = process.env.ROBOM_APPROVAL_DELIVERY === "native";
   const server = new McpServer(
     { name: "robom-mcp", version: VERSION },
     {
       capabilities: sessions ? { tools: {}, prompts: {} } : { tools: {} },
       instructions: sessions
         ? guidance
-        : `${guidance.split("## Dangerous Mode")[0]}\nHTTP bağlantısında Dangerous Mode kullanılamaz. Her çağrı ayrı onay gerektirir.`,
+        : `${guidance.split("## Shared session")[0]}\nHTTP bağlantısında Dangerous Mode kullanılamaz. Her çağrı ayrı onay gerektirir.`,
       logger: {},
     },
   );
   if (sessions) registerDangerousPrompt(server);
   for (const t of sessions ? [...tools, ...sessionTools] : tools) {
     const local = !("operation" in t);
-    const read = !local && t.operation === "read";
+    const read = local ? t.name === statusName : t.operation === "read";
     const defaultWarning =
-      "Normal modda her işlem için ayrı onay gerekir. Yerel bağlantıyı kullanıcıya gösterin ve kendiniz açmayın.";
+      "Normal modda işlemleri sırayla yapın. Her işlem için dönen onay bağlantısını hemen kullanıcıya gösterin ve kendiniz açmayın.";
     server.registerTool(
       t.name,
       {
@@ -68,6 +79,7 @@ export function createServer(reviews = new Reviews(), transport: "stdio" | "http
               t.description,
               "advancedOnly" in t && t.advancedOnly ? "Gelişmiş modül gerektirir." : "",
               defaultWarning,
+              sessions ? sharedWarning : "",
               sessions ? dangerWarning : "",
             ]
               .filter(Boolean)
@@ -82,7 +94,8 @@ export function createServer(reviews = new Reviews(), transport: "stdio" | "http
         annotations: {
           readOnlyHint: read && !t.name.endsWith(".pdf"),
           destructiveHint: !read,
-          idempotentHint: t.name === stopName || (read && !t.name.endsWith(".pdf")),
+          idempotentHint:
+            t.name === closeName || t.name === stopName || (read && !t.name.endsWith(".pdf")),
           openWorldHint: !local,
         },
       },
@@ -104,7 +117,10 @@ export function createServer(reviews = new Reviews(), transport: "stdio" | "http
             const action = (req.inputResponses?.approval as { action?: string } | undefined)?.action;
             if (action !== "accept" || req.droppedInputResponseKeys?.length) {
               reviews.cancel(ticket);
-              throw new Failure("Onay isteği iptal edildi.");
+              if (req.droppedInputResponseKeys?.length)
+                throw new Failure("İstemcinin onay yanıtı geçersiz. İstek iptal edildi.");
+              if (action === "decline") throw new Failure("İstemci onay bağlantısı isteğini reddetti.");
+              throw new Failure("İstemcideki onay isteği iptal edildi.");
             }
           }
           req.signal.throwIfAborted();
@@ -123,10 +139,16 @@ export function createServer(reviews = new Reviews(), transport: "stdio" | "http
             const message =
               t.name === startName
                 ? `Dangerous Mode · ${dangerWarning} Etkinleştirmek için tarayıcıda inceleyin.`
-                : "İşlemi tarayıcıda inceleyin";
+                : t.name === openName
+                  ? sharedWarning
+                  : "İşlemi tarayıcıda inceleyin";
             const link = { url: result.url, message };
             const envelope = req.envelope as Record<string, ClientCapabilities> | undefined;
-            if (!ticket && envelope?.[CLIENT_CAPABILITIES_META_KEY]?.elicitation?.url) {
+            if (
+              nativeDelivery &&
+              !ticket &&
+              envelope?.[CLIENT_CAPABILITIES_META_KEY]?.elicitation?.url
+            ) {
               return inputRequired({
                 requestState: result.reviewId,
                 inputRequests: { approval: inputRequired.elicitUrl(link) },
@@ -143,7 +165,7 @@ export function createServer(reviews = new Reviews(), transport: "stdio" | "http
               content: [
                 {
                   type: "text" as const,
-                  text: `${message} · ${result.url}\nBu bağlantıyı yalnızca kullanıcı açmalıdır. Kararından sonra aynı aracı aynı parametrelerle çağırın. Ek parametre olarak reviewId=${result.reviewId} kullanın.`,
+                  text: `${message} · ${t.title}\n${result.url}\nBağlantıyı hemen kullanıcıya iletin. Yalnızca kullanıcı aynı bilgisayarda açmalıdır. Karar süresi en fazla 2 dakika. Karardan sonra aynı aracı aynı parametrelerle ve ek olarak reviewId=${result.reviewId} ile çağırın. Sonuç gelmeden başka işlem başlatmayın.`,
                 },
               ],
             };
@@ -153,9 +175,11 @@ export function createServer(reviews = new Reviews(), transport: "stdio" | "http
             ? "Tek kullanımlık ajan izni var. Dangerous Mode kapalı. Yalnızca kullanıcı açıkça isterse başlat.\n"
             : t.name === startName && data.success
               ? `Dangerous Mode başladı. ${dangerWarning}\n`
-              : automaticApproval
-                ? `Dangerous Mode · Otomatik onay · ${automaticApproval.environment} · Bitiş ${automaticApproval.expiresAt}\n`
-                : "";
+              : data.automaticApproval?.mode === "shared"
+                ? `Ortak oturum · Otomatik onay · ${data.automaticApproval.environment} · Bitiş ${data.automaticApproval.expiresAt}\n`
+                : automaticApproval
+                  ? `Dangerous Mode · Otomatik onay · ${automaticApproval.environment} · Bitiş ${automaticApproval.expiresAt}\n`
+                  : "";
           return {
             content: [{ type: "text" as const, text: warning + JSON.stringify(data) }],
             structuredContent: data,

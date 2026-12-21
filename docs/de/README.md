@@ -22,6 +22,8 @@ Du benötigst Node.js ab Version 24. Führe den folgenden Befehl aus oder wähle
 npx robom-mcp@latest setup
 ```
 
+**Aktualisieren** – Führe `npx robom-mcp@latest setup --clients-only --yes` aus und starte den Client neu. Der Installer aktualisiert den lokalen Starter. Profil und bestehende Einträge bleiben erhalten.
+
 <details>
 <summary>Aus dem Quellcode installieren · Bun und Node.js 24+</summary>
 
@@ -61,13 +63,13 @@ Die Einrichtung verwendet `mcp add` der installierten Clients. Bestehende Eintr�
 
 [Systemarchitektur als HTML öffnen](https://bezata.github.io/robom-mcp/architecture.html#de)
 
-Standard ist `sandbox`. Es ist jeweils ein Profil aktiv. Für den Livebetrieb prüfe den Produktionsschlüssel und die Adresse im Portal. Setze vor der Einrichtung `ROBOM_ENV=production` und `ROBOM_PRODUCTION_URL=https://api.robom.com/v1`. Bei abweichender Adresse brich ab. Ersetze das bestehende Profil mit `setup --replace-profile`.
+Standard ist `sandbox`. Es ist jeweils ein Profil aktiv. Für den Livebetrieb prüfe den Produktionsschlüssel und die Adresse im Portal. Setze vor der Einrichtung `ROBOM_ENV=production`. Übernimm für `ROBOM_PRODUCTION_URL` genau die beim Produktionsschlüssel angezeigte Adresse. Unterstützt werden `https://api-live.robom.com/v1` und `https://api.robom.com/v1`. Ersetze das bestehende Profil mit `setup --replace-profile`.
 
 ## 3. Erste Abfrage freigeben
 
 > Zeige mir mit `company.get` den Namen meines Robom-Kontos, das Modul und mein verbleibendes Guthaben.
 
-1. Öffne den angezeigten Link `http://127.0.0.1:…/review/…` selbst **auf dem Rechner, auf dem MCP läuft**. Das Layout passt sich schmalen Fenstern an. Auf einem anderen Gerät verweist diese Adresse auf das andere Gerät selbst.
+1. Öffne den Link `http://127.0.0.1:…/review/…` aus dem Chat selbst **auf dem Rechner, auf dem MCP läuft**. Das Layout passt sich schmalen Fenstern an. Auf einem anderen Gerät verweist diese Adresse auf das andere Gerät selbst.
 2. Gib das lokale Freigabepasswort ein. Prüfe auf der türkischen Seite Kontoname, Testumgebung, Vorgang und Daten. Lehne den Vorgang bei Abweichungen ab.
 3. Mit der einmaligen Freigabe beginnt die Ausführung. Prüfe das Ergebnis im Chat. Das Schließen des Tabs macht einen gesendeten Auftrag nicht rückgängig.
 
@@ -119,6 +121,21 @@ Prüfe die IDs über `contacts.list` und `products.list` sowie den e-Fatura-Stat
 - **Speichern** kann Kontakte oder Artikel ändern und Bestand reservieren. Im Modul `advanced` ist `body.payment.due_date` erforderlich. Wenn du ein Bankkonto angibst, kann Robom einen Zahlungseingang verbuchen. `sales.updateDraft` ersetzt alle Positionen. Ausgelassene Positionen werden gelöscht.
 - **Prüfen** erfordert ein freigegebenes `sales.get` in derselben Sitzung. Bei einem geeigneten Entwurf ist der erhaltene `snapshot` höchstens zwei Minuten gültig. Die Vorschau sperrt den Entwurf in Robom nicht. Pausiere bei parallelen Änderungen und lade die Details nach der letzten Änderung erneut.
 - **Ausstellen** erfordert im Normalbetrieb eine eigene Freigabe für `sales.issue` mit derselben `id` und dem aktuellen `snapshot`. Im Produktivbetrieb wird Guthaben verbraucht und die türkische Finanzverwaltung GİB benachrichtigt. Bei `formalizing` läuft die Verarbeitung noch. Prüfe den Status mit `sales.get`, bevor du weitere Schritte unternimmst.
+
+## Gemeinsame Sitzung · 24 Stunden
+
+> Starte eine gemeinsame Robom-Sitzung. Erkläre die Risiken und zeige mir, welche Vorgänge ich weiterhin einzeln bestätigen muss.
+
+1. Der Agent ruft `session.start` auf. Die Sitzung dauert standardmäßig **24 Stunden**. Du kannst eine ganze Zahl von 1 bis 24 Stunden wählen, etwa `{"environment":"sandbox","hours":2}`.
+2. Öffne den Link auf demselben Rechner. Gib dein lokales Passwort ein und prüfe Firma und Umgebung. Wenn du das Risiko akzeptierst, bestätige mit **Oturumu aç**. Andere lokale Clients und neue Chats desselben Benutzerkontos teilen diese Berechtigung.
+3. **Rechnungen ausstellen** (`sales.issue`) und **Eingangsrechnungen annehmen oder ablehnen** (`incoming.confirm`) erfordern jedes Mal Passwort und Freigabe. Prüfe den aktuellen Entwurf vor der Ausstellung mit `sales.get` im selben Chat.
+
+> [!WARNING]
+> Die übrigen 54 API-Werkzeuge laufen ohne erneute Passworteingabe und Freigabe. Dazu gehören Stornierungen, das Löschen von Entwürfen sowie Ein- und Auszahlungen. Im Produktivbetrieb ändern sich echte Daten.
+
+Mit **„Wann endet meine Robom-Sitzung?“** rufst du `session.status` auf. **„Beende die gemeinsame Robom-Sitzung“** ruft `session.stop` auf. Das Schließen des Chats beendet die Sitzung nicht. Sie verlängert sich nie automatisch. Ein Profilwechsel, das Ende des lokalen Sitzungsprozesses oder ein Neustart des Rechners beenden die Sitzung. HTTP-Clients haben keinen Zugriff. Dangerous Mode lässt sich während einer gemeinsamen Sitzung nicht starten.
+
+[Gemeinsame Sitzung im Ablaufdiagramm](https://bezata.github.io/robom-mcp/session.html#de)
 
 ## Dangerous Mode · Zeitlich begrenzte automatische Freigabe
 
@@ -273,6 +290,7 @@ Mit **„Beende Dangerous Mode“** kannst du jederzeit `session.stopDangerous` 
 | Beobachtung | Nächster Schritt |
 | --- | --- |
 | Robom fehlt im Client | `npx robom-mcp@latest doctor` prüft die lokale Registrierung und das Vorhandensein des Profils ohne Robom-Anfrage. Prüfe die CLI-Version und die Unterstützung für `mcp add`. |
+| Codex bricht die Anfrage ab, bevor der Link erscheint | Standardmäßig erscheint der Link im Chat. Entferne gegebenenfalls `ROBOM_APPROVAL_DELIVERY=native` aus den Umgebungsvariablen des MCP-Servers und starte den Client neu. Die Freigaberichtlinie von Codex kann unverändert bleiben. |
 | Link abgelaufen | Vor der Freigabe kannst du einen neuen Link anfordern. Nach der Freigabe prüfe zuerst das Ergebnis und den Datensatz im Robom-Portal. |
 | Passwort vergessen oder Schlüssel erneuert | Erstelle das gemeinsam genutzte lokale Profil mit `npx robom-mcp@latest setup --replace-profile` neu. Starte die verbundenen Clients neu. |
 | `403` | Prüfe den Robom-Fehlercode, die API-Berechtigung, das Abonnement und den Vertragsstatus. |

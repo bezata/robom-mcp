@@ -3,13 +3,40 @@ import { readFileSync, watch } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { isDeepStrictEqual } from "node:util";
 import type { Profile } from "../config/env.ts";
-import { Gate, TTL } from "../domain/approvals.ts";
+import { Gate, requiresDecision, TTL } from "../domain/approvals.ts";
 import { Failure } from "../domain/plan.ts";
 import { type Result, RobomClient } from "../lib/robom-api-client.ts";
+import {
+  currentSession,
+  forgetSession,
+  generation,
+  recordWrite,
+  type SharedSession,
+  sessionHours,
+  summary,
+} from "../lib/session-store.ts";
 import { unlock, vaultPath } from "../lib/vault.ts";
-import { dangerousForm, dangerousStarted, page, reviewForm, unlockForm } from "./approval-ui.ts";
+import {
+  dangerousForm,
+  dangerousStarted,
+  page,
+  reviewForm,
+  sharedForm,
+  sharedStarted,
+  unlockForm,
+} from "./approval-ui.ts";
 import { registry } from "./registry.ts";
-import { startName, startSchema, stopName, stopSchema } from "./session-tools.ts";
+import {
+  closeName,
+  openName,
+  openSchema,
+  startName,
+  startSchema,
+  statusName,
+  stopName,
+  stopSchema,
+} from "./session-tools.ts";
+import { openShared, sessionStatus, sharedRequest } from "./shared-session.ts";
 
 type DangerousSession = {
   profile: Profile;
@@ -46,7 +73,7 @@ export class Reviews {
   private agentGrant?: AgentGrant;
   private autoInFlight = false;
   private revision?: Buffer;
-  private current?: { profile: Profile; gate: Gate };
+  private current?: { profile?: Profile; api?: Pick<RobomClient, "execute">; gate: Gate };
   private display?: (html: string) => void;
   private decide?: (yes: boolean) => void;
   private nonce?: string;
@@ -68,7 +95,7 @@ export class Reviews {
       this.close();
       this.revision = revision;
     }
-    if (this.dangerous && Date.now() >= this.dangerous.until) this.stopDangerous();
+    if (this.dangerous && (Date.now() >= this.dangerous.until || currentSession())) this.stopDangerous();
     if (this.agentGrant && Date.now() >= Date.parse(this.agentGrant.expiresAt))
       this.agentGrant = undefined;
     if (this.pending && Date.now() >= this.pending.until) this.pending.cancel();
@@ -112,28 +139,54 @@ export class Reviews {
       expiresAt: new Date(until).toISOString(),
     };
   }
-  private gateFor(profile: Profile) {
-    if (this.current && isDeepStrictEqual(this.current.profile, profile)) return this.current.gate;
-    const api = this.client(profile);
+  private gateFor(access: Profile | SharedSession) {
+    // One snapshot cache per encrypted profile, including reads by the shared
+    // worker followed by a password-confirmed issue in this MCP process.
+    const manual = "clientId" in access ? access : undefined;
+    if (this.current) {
+      if (manual && !this.current.profile) {
+        this.current.profile = manual;
+        this.current.api = this.client(manual);
+      }
+      return this.current.gate;
+    }
     const gate = new Gate(
-      profile,
+      { advanced: access.advanced },
       (plan, detail, signal) => {
         // An authenticated, time-limited session replaces only the per-call
         // prompt. The same Gate enforces plans and one-use draft snapshots.
         if (this.dangerous) return Promise.resolve(!!this.dangerousStatus());
+        const profile = this.current?.profile;
+        if (!profile) throw new Failure("Yerel parola gerekiyor.");
         return new Promise<boolean>((resolve) => {
           this.nonce = randomUUID();
           this.decide = resolve;
           signal.addEventListener("abort", () => resolve(false), { once: true });
-          this.display?.(reviewForm(plan, profile, detail, this.nonce, this.transport === "stdio"));
+          this.display?.(
+            reviewForm(
+              plan,
+              profile,
+              detail,
+              this.nonce,
+              this.transport === "stdio" && !currentSession(),
+            ),
+          );
         });
       },
       (p, s) => {
         if (!this.refresh() || s.aborted) throw new Failure("Onay artık geçerli değil.");
-        return api.execute(p, s);
+        if (!this.current?.api) throw new Failure("Oturum geçersiz.");
+        const active = this.transport === "stdio" ? currentSession() : undefined;
+        if (active && this.current.profile && p.operation === "write") {
+          recordWrite(active.id, true);
+          this.current.api = this.client(this.current.profile);
+        }
+        return this.current.api.execute(p, s);
       },
+      undefined,
+      this.transport === "stdio" ? () => generation()?.stamp : undefined,
     );
-    this.current = { profile, gate };
+    this.current = { profile: manual, api: manual ? this.client(manual) : undefined, gate };
     return gate;
   }
   cancel(id: string) {
@@ -148,8 +201,20 @@ export class Reviews {
     this.revision = undefined;
   }
   async call(name: string, args: unknown, ticket?: string): Promise<Result | ReviewLink> {
-    if (this.transport === "http" && (name === startName || name === stopName))
-      throw new Failure("HTTP bağlantısında Dangerous Mode kullanılamaz.");
+    if (this.transport === "http" && name.startsWith("session."))
+      throw new Failure("HTTP bağlantısında Dangerous Mode veya ortak oturum kullanılamaz.");
+    if (name === closeName || name === statusName) {
+      this.agentGrant = undefined;
+      if (ticket !== undefined || !stopSchema.safeParse(args).success)
+        throw new Failure("Parametre göndermeyin.");
+      if (name === closeName) {
+        if (this.pending?.name === openName) this.pending.cancel();
+        forgetSession();
+        return { success: true, data: { active: false } };
+      }
+      const live = await sessionStatus();
+      return { success: true, data: live ? summary(live) : { active: false } };
+    }
     if (name === stopName) {
       if (ticket !== undefined || !stopSchema.safeParse(args).success)
         throw new Failure("Oturumu kapatmak için parametre göndermeyin.");
@@ -200,8 +265,17 @@ export class Reviews {
       throw new Failure(
         "Bekleyen bir işlem var. Aynı işlemi reviewId ile sürdürün veya sürenin dolmasını bekleyin.",
       );
+    const shared = this.transport === "stdio" ? currentSession() : undefined;
+    const opening = name === openName ? openSchema.safeParse(args).data : undefined;
+    if ((opening || name === startName) && shared)
+      throw new Failure("Ortak oturum zaten açık. Önce session.stop ile kapatın.");
+    if (opening && session) throw new Failure("Önce Dangerous Mode’u kapatın.");
     const start = name === startName ? startSchema.safeParse(args).data : undefined;
-    if (!start && (name === startName || !registry.get(name)?.schema.safeParse(args).success))
+    if (
+      !opening &&
+      !start &&
+      (name === startName || !registry.get(name)?.schema.safeParse(args).success)
+    )
       throw new Failure("Geçersiz işlem.");
     if (start?.activation === "agent" && !start.task)
       throw new Failure("Ajanın başlatması için kullanıcının açıkça istediği görev (task) gerekli.");
@@ -220,6 +294,35 @@ export class Reviews {
       if (start.minutes > grant.maxMinutes)
         throw new Failure("İstenen süre tek kullanımlık ajan iznini aşıyor.");
       return { success: true, data: this.activate(profile, start.minutes, "agent") };
+    }
+    if (shared && !requiresDecision(name)) {
+      this.autoInFlight = true;
+      try {
+        const input = structuredClone(args);
+        const result = await this.gateFor(shared).run(
+          name,
+          input,
+          AbortSignal.timeout(65000),
+          (p, signal) => {
+            if (!this.refresh() || requiresDecision(p.name)) throw new Failure("Ortak oturum geçersiz.");
+            // Forward the exact UUID selected by the gate, even when the caller omitted it.
+            const params = p.uuid ? { ...(input as object), uuid: p.uuid } : input;
+            return sharedRequest(shared, p.name, params, signal);
+          },
+        );
+        if (currentSession()?.id !== shared.id)
+          throw new Failure("Oturum sona erdi. Tekrar denemeden önce kaydı kontrol edin.");
+        return {
+          ...result,
+          automaticApproval: {
+            mode: "shared",
+            environment: shared.environment,
+            expiresAt: new Date(shared.until).toISOString(),
+          },
+        };
+      } finally {
+        this.autoInFlight = false;
+      }
     }
     if (session) {
       this.autoInFlight = true;
@@ -315,15 +418,22 @@ export class Reviews {
           }
           if (!valid()) return respond(res, 410, page("<h1>Onay bağlantısı artık geçerli değil.</h1>"));
           phase = "waiting";
-          if (start) {
-            if (profile.environment !== start.environment) {
+          if (start || opening) {
+            const environment = start?.environment ?? opening?.environment;
+            if (environment && profile.environment !== environment) {
               item.outcome = new Failure("Seçilen ortam kayıtlı Robom profiliyle eşleşmiyor.");
               finish();
-              return respond(res, 403, page("<h1>Ortam eşleşmiyor</h1><p>Dangerous Mode açılmadı.</p>"));
+              return respond(res, 403, page("<h1>Ortam eşleşmiyor</h1><p>Oturum açılmadı.</p>"));
             }
             startProfile = profile;
             this.nonce = randomUUID();
-            return respond(res, 200, dangerousForm(profile, start.minutes, this.nonce, start.task));
+            return respond(
+              res,
+              200,
+              start
+                ? dangerousForm(profile, start.minutes, this.nonce, start.task)
+                : sharedForm(profile, opening?.hours ?? sessionHours, this.nonce),
+            );
           }
           this.display = (html) => respond(res, 200, html);
           execution = this.gateFor(profile)
@@ -354,8 +464,45 @@ export class Reviews {
             form.getAll("decision").length === 1 &&
             form.getAll("nonce").length === 1;
           this.nonce = undefined;
+          if (opening) {
+            if (
+              !yes ||
+              !startProfile ||
+              form.get("risk") !== "accepted" ||
+              form.getAll("risk").length !== 1 ||
+              this.dangerous ||
+              currentSession()
+            ) {
+              item.outcome = new Failure("Ortak oturum için onay verilmedi.");
+              finish();
+              return respond(res, 200, page("<h1>Ortak oturum açılmadı</h1>"));
+            }
+            phase = "executing";
+            try {
+              const session = await openShared(
+                startProfile,
+                opening.hours ?? sessionHours,
+                abort.signal,
+              );
+              if (!valid()) {
+                forgetSession(session.id);
+                return respond(res, 410, page("<h1>Oturum geçersiz.</h1>"));
+              }
+              const state = summary(session);
+              item.outcome = { success: true, data: state };
+              finish();
+              return respond(res, 200, sharedStarted(startProfile, state.expiresAt));
+            } catch {
+              item.outcome = new Failure(
+                "Ortak oturum açılamadı. Durumu session.status ile kontrol edin.",
+              );
+              finish();
+              return respond(res, 500, page("<h1>Ortak oturum açılamadı</h1>"));
+            }
+          }
           if (start) {
             if (
+              currentSession() ||
               !yes ||
               !startProfile ||
               form.get("risk") !== "accepted" ||
@@ -381,7 +528,8 @@ export class Reviews {
             yes &&
             this.transport === "stdio" &&
             !item.delegationRevoked &&
-            this.current &&
+            this.current?.profile &&
+            !currentSession() &&
             form.getAll("delegate").length === 1 &&
             form.get("delegate") === "once" &&
             form.getAll("maxMinutes").length === 1 &&

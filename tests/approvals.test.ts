@@ -114,6 +114,32 @@ describe("mandatory human review", () => {
     expect(prompt).toHaveBeenCalledTimes(2);
     expect(send).toHaveBeenCalledTimes(2);
   });
+  it("preserves exact live endpoints, rejects lookalikes and keeps sandbox isolated", () => {
+    const env = {
+      ROBOM_COMPANY: "Example",
+      ROBOM_CLIENT_ID: crypto.randomUUID(),
+      ROBOM_CLIENT_SECRET: "EXAMPLE-000000",
+      ROBOM_ENV: "production",
+    };
+    const live = "https://api-live.robom.com/v1";
+    const sandbox = "https://api-sandbox.robom.com/v1";
+    const read = (url?: string) => readProfile({ ...env, ROBOM_PRODUCTION_URL: url });
+    for (const url of [live, "https://api.robom.com/v1"]) {
+      expect(read(url)).toMatchObject({ environment: "production", base: url });
+    }
+    for (const url of [
+      undefined,
+      sandbox,
+      "http://api-live.robom.com/v1",
+      "https://api-live.robom.com.example.org/v1",
+      "https://api-live.robom.com@example.org/v1",
+      `${live}?x`,
+      `${live}\n`,
+      `${live}/`,
+    ])
+      expect(() => read(url)).toThrow("Canlı ortam");
+    expect(readProfile({ ...env, ROBOM_ENV: "sandbox", ROBOM_PRODUCTION_URL: live }).base).toBe(sandbox);
+  });
   it("rejects path, origin, filter and display injection", () => {
     expect(() => plan("sales.get", { id: "../contacts" }, profile)).toThrow();
     expect(() => plan("sales.list", { baseURL: "https://example.org" }, profile)).toThrow();

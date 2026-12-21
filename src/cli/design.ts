@@ -9,7 +9,7 @@ export const bold = (s: string) => paint(1, s);
 export function banner() {
   console.log(`
   ${teal("╭──╮")}   ${bold("Robom")} ${dim(` /  MCP    v${VERSION}`)}
-  ${teal("├─╮│")}   56 API aracı  ·  2 oturum aracı
+  ${teal("├─╮│")}   56 API aracı  ·  5 oturum aracı
   ${teal("╵ ╰╯")}   ${dim("Varsayılan olarak her işlem ayrı onay ister.")}
 `);
 }
@@ -38,7 +38,11 @@ export async function confirm() {
   const term = createInterface({ input: process.stdin, output: process.stdout });
   try {
     return /^(?:e(?:vet)?|y(?:es)?)$/i.test(
-      (await term.question("  Listede + işaretli istemcilere Robom MCP eklensin mi? [e/H] ")).trim(),
+      (
+        await term.question(
+          "  Robom MCP kurulsun veya güncellensin ve + işaretli istemciler bağlansın mı? [e/H] ",
+        )
+      ).trim(),
     );
   } finally {
     term.close();

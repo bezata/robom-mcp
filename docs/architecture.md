@@ -24,8 +24,19 @@ Robom MCP, [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-0
 
 - **Bağlantı** her çağrı için `127.0.0.1` üzerinde rastgele bir bağlantı noktası ve ayrı bir `/review/<uuid>` yolu kullanır. Sayfa dar ekranlara uyumludur. Tarayıcı ve MCP aynı bilgisayarda olmalıdır.
 - **Karar** yerel parolayla açılan sayfada alınır. Sunucu `Host`, `Origin`, form türü ve tek kullanımlık form değerini denetler. Bağlantıyı açmak veya istemcideki araç iznini kabul etmek, sunucuya işlem yetkisi vermez.
-- **Devam** için URL tabanlı kullanıcı girdisini destekleyen istemcilere `inputRequired` ve `requestState` gönderilir. Diğerleri `approval_required`, `url` ve `reviewId` alır. İstemci aynı aracı ve özgün parametreleri `reviewId` ekleyerek yeniden çağırır. Sonuç hazır değilse bekleyen bağlantı döner. Parametre değişikliği reddedilir.
+- **İletim** varsayılan olarak araç yanıtı üzerinden yapılır. Yanıtta `approval_required`, `url` ve `reviewId` bulunur. Bağlantı ayrıca metinde yer alır. Böylece istemci URL istemlerini otomatik reddetse bile kullanıcı bağlantıyı sohbette görebilir.
+- **İstemcinin kendi penceresi** için MCP sunucusunun ortamında `ROBOM_APPROVAL_DELIVERY=native` ayarlanabilir. URL istemlerini destekleyen istemciler bu durumda `inputRequired` ve `requestState` alır. Ret veya iptal isteği sonlandırır. Kabulden sonra da tarayıcıda karar vermek gerekir. URL desteği yoksa bağlantı araç yanıtında gelir.
+- **Devam** için istemci aynı aracı özgün parametrelere `reviewId` ekleyerek yeniden çağırır. Sonuç hazır değilse bekleyen bağlantı döner. Parametre değişikliği reddedilir.
 - **Süre** her süreçte tek bir bekleyen çağrı için en çok 120 saniyedir. İstek onay üzerine başlar. Tamamlanınca sonucu bir kez almak için 120 saniyelik yeni bir süre başlar. İstemci bağlantısının kopması gönderilmiş bir işlemi geri almaz.
+
+## Ortak oturum ve SQLite
+
+`session.start` yalnızca yerel `stdio` istemcilerinde, tarayıcıda parola ve açık risk onayıyla çalışır. [Ortak oturum akışı](https://bezata.github.io/robom-mcp/session.html) 1–24 saat sürer. Varsayılan 24 saattir. `session.status` etkin ortamı ve bitişi gösterir. `session.stop` paylaşılan izni kaldırır.
+
+- `~/.robom-mcp/session.sqlite` tek oturumun kimliğini, şifreli profilin özetini, ortamı, modülü ve zaman sınırlarını tutar. Bu özel dosyayı paylaşma. Parola, istemci anahtarı, OAuth belirteci ve işlem verileri bu veritabanına yazılmaz.
+- Yerel yardımcı süreç açık profili yalnızca bellekte tutar. İstemciler işletim sisteminin yerel iletişim kanalı üzerinden işlem adı ve parametreleri gönderir. Yardımcı süreç araç şemasını, oturumu ve profil eşleşmesini yeniden denetler. Ağda yeni bir API açılmaz.
+- `sales.issue` ve `incoming.confirm` yardımcı süreçte çalıştırılamaz. Kullanıcı bu işlemleri kendi tarayıcısında ayrıca onaylar. Diğer 54 araç otomatik çalışır. Başka bir istemcide yapılan yazma işlemi önceki taslak önizlemelerini geçersiz kılar. İptal, silme ve finansal kayıtlar da bu kapsamdadır.
+- Profil değiştiğinde, süre dolduğunda veya oturum kapatıldığında yetki sona erer. İstemci yeniden başlatılabilir. Yardımcı süreç sonlanırsa veya bilgisayar yeniden başlarsa yeniden giriş gerekir. Yetkiyi aynı işletim sistemi kullanıcısıyla çalışan yerel süreçler paylaşır. HTTP oturumları bu yetkiyi devralmaz.
 
 ## Süreli otomatik onay
 
@@ -37,7 +48,7 @@ Kullanıcı normal bir tarayıcı onayında isteğe bağlı olarak ajana tek kul
 
 Kullanıcının açık talebi üzerine ajan `session.startDangerous` aracına `activation: "agent"`, `task`, `environment` ve `minutes` ile başvurur. İzin geçerliyse `startedBy: "agent"` döner. Ortam veya süre sınırı uyuşmazsa çağrı reddedilir. İzin yoksa kullanıcıya görev ve riskleri içeren tarayıcı ekranı sunulur. Sunucu, sohbet metninin kaynağını doğrulayamaz. İstemciye verilen görev, yetkileri daraltmaz. `session.stopDangerous` kullanılmamış ajan iznini de iptal eder.
 
-`session.stopDangerous`, süre sonu, profil değişikliği veya süreç kapanışı yetkiyi sonlandırır. Süre uzatmak için yeni bir kullanıcı kararı gerekir. Sekmeyi kapatmak yetkiyi kaldırmaz. İletilmiş istekler geri alınamaz. Şema, modül ve resmileştirme önizlemesi kontrolleri iki modda da uygulanır. HTTP bağlantısında süreli oturum araçları ve istemi sunulmaz.
+`session.stopDangerous`, süre sonu, profil değişikliği veya süreç kapanışı yetkiyi sonlandırır. Süre uzatmak için yeni bir kullanıcı kararı gerekir. Sekmeyi kapatmak yetkiyi kaldırmaz. İletilmiş istekler geri alınamaz. Şema, modül ve resmileştirme önizlemesi kontrolleri tüm modlarda uygulanır. HTTP bağlantısında süreli oturum araçları ve istemi sunulmaz.
 
 ## Kaynak kodun düzeni
 
@@ -61,6 +72,7 @@ src/
     ├── tools/             İş alanına göre araç tanımları
     ├── registry.ts        Araçları toplar ve ad çakışmasını denetler
     ├── create-server.ts   MCP araçlarını ve devam akışını kaydeder
+    ├── shared-session.ts  Yerel ortak oturum süreci
     ├── session-tools.ts   Süreli oturum araçları ve istem şablonu
     ├── reviews.ts         Geçici yerel HTTP sunucusu ve sonuç teslimi
     ├── approval-ui.ts     Türkçe onay sayfaları
@@ -88,7 +100,7 @@ Onaylanan her yazma işlemi süreçteki tüm önizlemeleri temizler. Aynı fatur
 | Konu | Davranış |
 | --- | --- |
 | Yerel profil | `~/.robom-mcp/profile.enc` dosyası scrypt ile türetilen anahtar ve AES-256-GCM ile korunur. Aynı işletim sistemi hesabındaki istemciler tek profili kullanır. Açılan profil ve belirteç süreç belleğinde kalabilir. Profil değişikliği algılandığında bekleyen karar, belirteç ve önizlemeler temizlenir. |
-| Ortam | Varsayılan `sandbox` adresi `https://api-sandbox.robom.com/v1`. Canlı profil oluştururken `ROBOM_ENV=production` ve `ROBOM_PRODUCTION_URL` açıkça gerekir. Kod yalnızca `https://api.robom.com/v1` değerini kabul eder. Geçişten önce adresi ve yetkiyi kendi panelinden doğrula. |
+| Ortam | Varsayılan `sandbox` adresi `https://api-sandbox.robom.com/v1`. Canlı profil oluştururken `ROBOM_ENV=production` ve `ROBOM_PRODUCTION_URL` açıkça gerekir. İzin verilen adresler `https://api-live.robom.com/v1` ve `https://api.robom.com/v1`. Sunucu yalnızca profilde seçilen adrese bağlanır ve diğer adrese geçmez. Geçişten önce adresi ve yetkiyi kendi panelinden doğrula. |
 | API | Onaydan sonra `client_credentials` kullanılır. Belirteç süreçte saklanır. Son 60 saniyesinde yenilenir. `401` önbelleği temizler. `429` bekleme süresini başlatır. Her ağ isteğinin süre sınırı 25 saniyedir. |
 | Sonuçlar | Başarılı JSON yanıtları en çok 8 MiB olabilir ve istemciye iletilir. PDF’ler en çok 20 MiB olabilir. `~/.robom-mcp/pdf/` altına kaydedilir. İstemci dosya yolunu ve bayt sayısını alır. PDF’ler ayrıca şifrelenmez. |
 | İsteğe bağlı HTTP | `http://127.0.0.1:3789/mcp` yerel MCP bağlantısı için ayrı bir `ROBOM_HTTP_TOKEN` gerekir. `Origin` içeren istekler reddedilir. Bu uç nokta geçici onay sayfasından bağımsızdır. |

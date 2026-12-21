@@ -1,5 +1,12 @@
 # Sürüm notları
 
+## 0.2.0
+
+- Yeni `session.start`, `session.status` ve `session.stop` araçları aynı bilgisayarda paylaşılan, varsayılan 24 saatlik bir oturum sağlar. Resmileştirme ile gelen faturanın kabul ve reddi ayrı onay gerektirir. Kalan 54 araç etkin oturumda otomatik çalışır.
+- Kurucu kayıtlı istemciler için de yerel sunucuyu günceller. Canlı profillerde `api-live.robom.com` adresi desteklenir.
+
+- Robom MCP artık onay bağlantısını varsayılan olarak araç yanıtında döndürüyor. Codex gibi istemciler kendi onay pencerelerini kapatsa bile bağlantı sohbette gösterilebiliyor. Tarayıcıda tek seferlik onay koşulu korunuyor.
+
 ## 0.1.1
 
 - Kullanıcı isterse ajan, önceden verilen tek kullanımlık izinle Dangerous Mode’u başlatabilir. İzin aynı profil ve MCP sürecinde, 15 dakika içindeki bir sonraki çağrı için geçerlidir.

@@ -5,7 +5,7 @@ import { dataDir } from "../config/env.ts";
 import { safeIdBody } from "../lib/json.ts";
 import { registry } from "../server/registry.ts";
 export class Failure extends Error {}
-export function plan(name: string, raw: unknown, profile: Profile) {
+export function plan(name: string, raw: unknown, profile: Pick<Profile, "advanced">) {
   const tool = registry.get(name);
   if (!tool) throw new Failure("Bilinmeyen işlem.");
   const parsed = tool.schema.safeParse(raw);

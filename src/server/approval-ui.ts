@@ -43,6 +43,30 @@ const obj = (v: unknown): Record<string, unknown> =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 const row = (key: string, value: unknown) =>
   `<div class="row"><span>${esc(key)}</span><b>${esc(value)}</b></div>`;
+export function sharedForm(profile: Profile, hours: number, nonce: string) {
+  const live = profile.environment === "production";
+  return page(
+    `<div class="danger-heading">${info} Ortak erişim</div>
+ <h1>${hours} saatlik oturum aç</h1>
+ <p>Bu bilgisayarda aynı kullanıcı hesabına bağlı tüm yerel Robom MCP istemcileri ve yeni sohbetler bu oturumu paylaşır.</p>
+ <section class="receipt inside">${row("Firma etiketi", profile.company)}${row("Ortam", live ? "Canlı · production" : "Test · sandbox")}${row("Süre", `${hours} saat`)}</section>
+ <div class="warning-block"><strong>Fatura resmileştirme, gelen faturayı kabul veya ret</strong> için her seferinde parola ve onay istenir. Diğer işlemler otomatik çalışır. Buna fatura iptali, kayıt silme, ödeme ve tahsilat da dahildir. ${live ? "Canlı hesaptaki kayıtlar değişebilir." : ""}</div>
+ <p>Sohbeti kapatsan da süre devam eder. Erken kapatmak için “Robom ortak oturumunu kapat” yaz.</p>
+ <form method="post"><input type="hidden" name="nonce" value="${esc(nonce)}">
+ <label class="risk"><input type="checkbox" name="risk" value="accepted" required><span>${hours} saat boyunca diğer işlemlerin parola ve yeni onay olmadan çalışmasını kabul ediyorum.</span></label>
+ <div class="actions"><button name="decision" value="deny" formnovalidate>Vazgeç</button>
+ <button class="enable" name="decision" value="allow">Oturumu aç</button></div></form>`,
+    profile.environment,
+  );
+}
+export function sharedStarted(profile: Profile, expiresAt: string) {
+  return page(
+    `<h1>Ortak oturum açık</h1>
+ <section class="receipt inside">${row("Firma etiketi", profile.company)}${row("Bitiş", new Date(expiresAt).toLocaleString("tr-TR", { timeZoneName: "short" }))}</section>
+ <p>Resmileştirme ve gelen fatura kararlarında tekrar onay istenir. Tüm istemcilerde kapatmak için <code>session.stop</code> kullan.</p>`,
+    profile.environment,
+  );
+}
 export function dangerousForm(profile: Profile, minutes: number, nonce: string, task?: string) {
   const live = profile.environment === "production";
   return page(
