@@ -7,7 +7,7 @@
 [![npm sürümü](https://img.shields.io/npm/v/robom-mcp?logo=npm&logoColor=white&labelColor=181d27&color=cb3837)](https://www.npmjs.com/package/robom-mcp)
 [![Son ay npm indirmeleri](https://img.shields.io/npm/dm/robom-mcp?label=downloads&logo=npm&logoColor=white&labelColor=181d27&color=cb3837)](https://www.npmjs.com/package/robom-mcp)
 [![GitHub sürümü](https://img.shields.io/github/v/release/bezata/robom-mcp?label=release&logo=github&sort=semver&labelColor=181d27&color=175cd3)](https://github.com/bezata/robom-mcp/releases/latest)
-[![Bireysel kullanım](https://img.shields.io/badge/license-Individual_Use-175cd3?labelColor=181d27)](LICENSE.md)
+[![PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm_Noncommercial_1.0.0-175cd3?labelColor=181d27)](LICENSE.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/bezata/robom-mcp/ci.yml?branch=main&event=push&label=CI&logo=githubactions&logoColor=white&labelColor=181d27)](https://github.com/bezata/robom-mcp/actions/workflows/ci.yml)
 
 [![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-175cd3?logo=modelcontextprotocol&logoColor=white&labelColor=181d27)](https://modelcontextprotocol.io/specification/2026-07-28)
@@ -61,7 +61,7 @@ Robom MCP, [Robom API v1](https://dev.robom.com/) ile çalışan bağımsız bir
 
 ## Kurulum
 
-[Bireysel kullanım lisansı](LICENSE.md) yalnızca kendi adına çalışmana izin verir. Şirketler ve şirket adına kullanım kapsam dışıdır.
+**0.3.0 ile lisans değişti.** [PolyForm Noncommercial 1.0.0](LICENSE.md) ticari olmayan kullanıma izin verir. Ücretli serbest çalışmaların için kendi adına fatura düzenleme izni bu sürümde yoktur.
 
 1. **Robom Destek’ten API erişimi iste.** Panelde **Destek & Yardım → Yeni Talep Oluştur** bölümünü aç. [Örnek talep metni](docs/tr/README.md#1-test-anahtarını-al) hazır.
 2. Erişim açılınca **Ayarlar → API Erişimi** bölümünde bir **Test** anahtarı oluştur. Anahtarı yalnızca kurulum ekranına gir. Sohbette paylaştığın bir anahtar varsa önce yenile.
@@ -472,7 +472,9 @@ Yeni araç ekleme adımları [mimari belgesinde](docs/architecture.md).
 
 ## Lisans
 
-Robom MCP Individual Use License. Bireyler kendi kullanımları için ücretsiz kurabilir, çalıştırabilir ve değiştirebilir. Şirketler kullanamaz. Yeniden dağıtım ve diğer kullanımlar için telif sahibinin yazılı izni gerekir. Tam metin [LICENSE.md](LICENSE.md), bağımlılıkların lisansları [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) içinde.
+0.3.0 sürümünden itibaren [PolyForm Noncommercial License 1.0.0](LICENSE.md) geçerlidir. Yazılımı ticari olmayan amaçlarla kullanabilir ve değiştirebilirsin. Kopyaları dağıtırken lisans metnini veya bağlantısını ve `Required Notice:` ile başlayan bildirimleri alıcıya ilet.
+
+[0.2.2 sürümünün lisansı](https://github.com/bezata/robom-mcp/blob/v0.2.2/LICENSE.md) o sürüm için geçerlidir. [Üçüncü taraf bileşenler](THIRD_PARTY_NOTICES.txt) kendi lisanslarına tabidir.
 
 ---
 

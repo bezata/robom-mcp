@@ -1,8 +1,8 @@
 {
   "name": "robom-mcp",
   "mcpName": "io.github.bezata/robom-mcp",
-  "version": "0.2.2",
-  "description": "Robom invoicing MCP server with per-request approvals by default and opt-in timed automation",
+  "version": "0.3.0",
+  "description": "Robom invoicing MCP server for noncommercial use with per-request approvals and opt-in timed automation",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -49,7 +49,7 @@
     "type": "git",
     "url": "git+https://github.com/bezata/robom-mcp.git"
   },
-  "license": "SEE LICENSE IN LICENSE.md",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "publishConfig": {
     "access": "public"
   },

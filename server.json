@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.bezata/robom-mcp",
   "title": "Robom MCP",
-  "description": "Local Robom invoicing tools with browser approvals by default. Individual use only.",
-  "version": "0.2.2",
+  "description": "Local Robom invoicing tools with browser approvals by default. Noncommercial use only.",
+  "version": "0.3.0",
   "repository": {
     "url": "https://github.com/bezata/robom-mcp",
     "source": "github"
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "robom-mcp",
-      "version": "0.2.2",
+      "version": "0.3.0",
       "runtimeHint": "npx",
       "transport": { "type": "stdio" },
       "packageArguments": [{ "type": "positional", "value": "stdio" }]
