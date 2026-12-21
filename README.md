@@ -26,6 +26,8 @@ Codex · Claude Code · Gemini CLI · Antigravity
 
 Kılavuzlar: [Türkçe](docs/tr/README.md) / [Deutsch](docs/de/README.md)
 
+[![Robom MCP server](https://glama.ai/mcp/servers/bezata/robom-mcp/badges/card.svg)](https://glama.ai/mcp/servers/bezata/robom-mcp)
+
 </div>
 
 ---
@@ -412,6 +414,17 @@ Günlük kullanımda ortam değişkeni gerekmez. Kurulum sihirbazı değerleri s
 Rozet, sürümdeki JavaScript dosyası ile beş MCPB paketinin tarama sonuçlarını gösterir. Yayın süreci ayrıca son npm arşivini tarar ve doğrulanan dosyayı yayımlar. Sonuçlar tarama anını yansıtır.
 
 <!-- verified-reports -->
+
+---
+
+## Glama’da dene
+
+[![Robom MCP server](https://glama.ai/mcp/servers/bezata/robom-mcp/badges/score.svg)](https://glama.ai/mcp/servers/bezata/robom-mcp)
+
+[Glama sayfası](https://glama.ai/mcp/servers/bezata/robom-mcp) kurmadan önce sunucuya bakmanı sağlar.
+
+- Araçları incele ve kalite puanını gör.
+- Araç listesini [MCP Inspector](https://glama.ai/mcp/inspector) ile çevrimiçi dene. Robom işlemleri için yine kendi bilgisayarında kurulum ve onay gerekir.
 
 ---
 
