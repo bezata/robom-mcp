@@ -12,7 +12,7 @@
 
 Rozet npm’deki son sürümün `docs/virustotal.json` dosyasından beslenir. npm sayfası on bir dosyanın rapor bağlantılarını gösterir. Son arşivin kendi özeti paketleme sonrasında hesaplandığı için on ikinci rapor, GitHub Actions özetinde ve etiketli sürümün notlarındadır.
 
-GitHub ve npm arşivlerini indirdikten sonra SHA-256 değerlerini karşılaştır. İki arşiv aynıysa **Actions → MCP Registry** iş akışını `main` dalında, sürümün başına `v` eklemeden çalıştır. İş akışı etiket, paket kimliği, tarama raporları ve yayımlanan dosyaları denetler. Ardından GitHub OIDC ile kayıt yapar ve herkese açık kaydı yeniden okur. Glama’da depoyu eşitle ve derleme raporunu ayrı kontrol et. Bireysel kullanım lisansını koru.
+GitHub ve npm arşivlerini indirdikten sonra SHA-256 değerlerini karşılaştır. İki arşiv aynıysa **Actions → MCP Registry** iş akışını `main` dalında, sürümün başına `v` eklemeden çalıştır. İş akışı etiket, paket kimliği, tarama raporları ve yayımlanan dosyaları denetler. Ardından GitHub OIDC ile kayıt yapar ve herkese açık kaydı yeniden okur. Glama’da depoyu eşitle ve derleme raporunu ayrı kontrol et. npm ve MCPB paketlerinde `PolyForm-Noncommercial-1.0.0` kimliğini ve `LICENSE.md` dosyasını doğrula.
 
 ## Deutsch
 
@@ -26,7 +26,7 @@ GitHub ve npm arşivlerini indirdikten sonra SHA-256 değerlerini karşılaştı
 
 Das Badge verwendet `docs/virustotal.json` aus der neuesten npm-Version. Die npm-Seite enthält elf Berichte. Der Bericht zum fertigen Archiv steht in der Actions-Zusammenfassung und bei getaggten Versionen in den Release Notes.
 
-Vergleiche die SHA-256-Werte der veröffentlichten Archive auf GitHub und npm. Führe bei Übereinstimmung **Actions → MCP Registry** auf `main` mit der Version ohne `v` aus. Der Workflow prüft Tag, Paketkennung, Berichte und Archive vor der Veröffentlichung per GitHub OIDC. Danach liest er den öffentlichen Eintrag erneut. Synchronisiere das Repository auf Glama und überprüfe dort den Build. Die Lizenz für Einzelnutzer bleibt erhalten.
+Vergleiche die SHA-256-Werte der veröffentlichten Archive auf GitHub und npm. Führe bei Übereinstimmung **Actions → MCP Registry** auf `main` mit der Version ohne `v` aus. Der Workflow prüft Tag, Paketkennung, Berichte und Archive vor der Veröffentlichung per GitHub OIDC. Danach liest er den öffentlichen Eintrag erneut. Synchronisiere das Repository auf Glama und überprüfe dort den Build. Prüfe in den npm- und MCPB-Paketen die Kennung `PolyForm-Noncommercial-1.0.0` und die Datei `LICENSE.md`.
 
 ## Yerel prova / Lokaler Probelauf
 

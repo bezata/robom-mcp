@@ -4,7 +4,9 @@
 
 **İlk adım Robom Destek’ten API erişimi istemek.** Erişim açıldıktan sonra kurulumu bir kez terminalde yaparsın. Sonrasında işlemleri sohbette istersin. Normal modda her birini tarayıcıda ayrı ayrı onaylarsın. Buna fatura aramak ve PDF indirmek de dahil.
 
-**Yalnızca bireysel kullanım.** [Lisans](../../LICENSE.md) şirket adına kullanıma izin vermez. Önce [araçları ve gerekli girdileri](../tools.md) inceleyebilirsin. Bir MCP istemcisinde `npx -y robom-mcp@latest stdio` ile araçları listelemek profil veya API anahtarı gerektirmez. Fatura işlemlerinden önce yerel kurulumu tamamla.
+**0.3.0 ile lisans değişti.** [PolyForm Noncommercial 1.0.0](../../LICENSE.md) ticari olmayan kullanıma izin verir. Önceki sürümün ücretli serbest çalışmalar için tanıdığı özel izin artık geçerli değildir. Yeniden dağıtımda lisans metnini veya bağlantısını ve zorunlu bildirimleri ekle.
+
+Önce [araçları ve gerekli girdileri](../tools.md) inceleyebilirsin. Bir MCP istemcisinde `npx -y robom-mcp@latest stdio` ile araçları listelemek profil veya API anahtarı gerektirmez. Fatura işlemlerinden önce yerel kurulumu tamamla.
 
 ## 1. Test anahtarını al
 

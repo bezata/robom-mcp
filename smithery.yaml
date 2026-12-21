@@ -9,5 +9,5 @@ startCommand:
   commandFunction: |
     () => ({
       command: 'npx',
-      args: ['-y', 'robom-mcp@0.2.2', 'stdio']
+      args: ['-y', 'robom-mcp@0.3.0', 'stdio']
     })

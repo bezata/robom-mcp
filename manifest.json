@@ -2,7 +2,8 @@
   "manifest_version": "0.2",
   "name": "robom-mcp",
   "display_name": "Robom MCP",
-  "version": "0.2.2",
+  "version": "0.3.0",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "description": "Robom fatura ve muhasebe işlemleri. Varsayılan olarak her işlem ayrı onay gerektirir.",
   "author": {
     "name": "bezata",

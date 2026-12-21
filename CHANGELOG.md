@@ -1,5 +1,10 @@
 # Sürüm notları
 
+## 0.3.0
+
+- **Lisans değişikliği.** Bu sürüm [PolyForm Noncommercial 1.0.0](LICENSE.md) ile yayımlanır. Ticari olmayan kullanım ve değişiklikler ile lisansın bildirim koşullarına uygun yeniden dağıtım mümkündür. Ücretli serbest çalışmalar için tanınan özel faturalama izni bu sürümde yoktur.
+- [0.2.2 sürümünün koşulları](https://github.com/bezata/robom-mcp/blob/v0.2.2/LICENSE.md) değişmedi. Araçlar, işlem onayları ve oturum kuralları aynı kaldı.
+
 ## 0.2.2
 
 - Profil ve API anahtarı gerekmeden yerel araçları ve istemleri keşfedebilirsin. MCP istemcisi komutu parametresiz başlatırsa standart giriş üzerinden iletişim kurar. Etkileşimli terminalde yardım ekranı korunur.
